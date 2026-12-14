@@ -53,6 +53,7 @@ textarea{width:100%;min-height:120px;font:inherit;font-size:16px;padding:12px;bo
 .fb{margin-top:16px;padding:14px 16px;border-radius:14px;background:var(--bg);border-inline-start:6px solid var(--deep)}
 .fb.ok{border-color:var(--ok)}.fb.bad{border-color:var(--bad)}
 .fb strong{display:block;margin-bottom:4px}
+.resumed{margin:12px 0 0;padding:8px 14px;border-radius:12px;background:var(--sky);font-weight:500}
 .nav{margin-top:18px;justify-content:space-between}
 .score{font-size:clamp(56px,12vw,96px);font-weight:800;line-height:1;color:var(--acc)}
 .tbars{display:grid;gap:10px;margin:18px 0}
@@ -96,6 +97,7 @@ textarea{width:100%;min-height:120px;font:inherit;font-size:16px;padding:12px;bo
 <section id="quiz" hidden>
 <div class="meta"><span id="pos"></span><span id="pts"></span></div>
 <div class="bar"><i id="prog"></i></div>
+<p class="resumed" id="resumed" hidden>ממשיכים מאיפה שהפסקת ✓</p>
 
 <div class="card" id="qcard">
 <span class="tag" id="qt"></span> <span class="tag try" id="tries"></span>
@@ -251,11 +253,40 @@ let list=[],cur=0,res=[],q=null,tries=0,remedial=false,asked=new Set(),extra=0,l
 const API='https://script.google.com/macros/s/AKfycbxNTGdVFziQPFmHD2yVDT9pTBzzsY6saPoJoygi6Q441PlFA7QG62xEa4dOQF-80Dfkig/exec';
 let run=null,E=null;
 function sync(){
- if(!API||!run)return;
+ if(!run)return;
+ if(!API){persist();return}
  const got=res.filter(Boolean).reduce((s,r)=>s+r.s,0);
  run.answered=res.filter(Boolean).length;run.score=got;
  if(run.status!=='completed'&&run.status!=='quit early')run.pct=list.length?Math.round(got/list.length*100):0;
  run.seq=(run.seq||0)+1;dirty=true;pump();
+ persist();
+}
+// שמירת המבחן הפתוח במכשיר, כדי שאפשר יהיה לסגור את הדפדפן ולהמשיך מאותה נקודה
+const CUR='sci7cur';
+function persist(){
+ if(!run)return;
+ if(run.status!=='in progress'){try{localStorage.removeItem(CUR)}catch(e){}return}
+ const snap={v:1,list:list.map(x=>x.id),cur,res:res.map(r=>r&&{...r,q:r.q.id}),q:q&&{id:q.id,o:q.o,a:q.a},tries,remedial,asked:[...asked],extra,lessonsSeen,sel:[...sel],run};
+ try{localStorage.setItem(CUR,JSON.stringify(snap))}catch(e){}
+}
+function restoreQ(s){const b=Q[s.id];return b.o===TF?{...b}:b.o?{...b,o:s.o,a:s.a}:{...b}}
+function resume(){
+ let s;try{s=JSON.parse(localStorage.getItem(CUR))}catch(e){}
+ if(!s||s.v!==1||!s.run||s.run.status!=='in progress'||!s.q)return false;
+ try{
+  list=s.list.map(id=>Q[id]);cur=s.cur;res=s.res.map(r=>r&&{...r,q:Q[r.q]});
+  tries=s.tries;remedial=s.remedial;asked=new Set(s.asked);extra=s.extra;lessonsSeen=s.lessonsSeen;
+  sel.clear();s.sel.forEach(i=>sel.add(i));run=s.run;
+  const last=run.items[run.items.length-1];
+  show('quiz');
+  const failedNow=last&&(last.result==='failed'||(last.result==='self'&&last.self===0));
+  if(!last||!last.result){load(null,restoreQ(s.q))}           // באמצע שאלה: אותה שאלה, אותו סדר תשובות
+  else if(last.lesson){q=restoreQ(s.q);E=last;showLesson(true)} // באמצע קטע לימוד
+  else if(failedNow){q=restoreQ(s.q);E=last;showLesson()}       // נכשלה ועוד לא פתחה את קטע הלימוד
+  else{q=restoreQ(s.q);E=last;next()}                            // ענתה נכון: ממשיכים לשאלה הבאה
+  if(run.status==='in progress')$('#resumed').hidden=false;
+  return true;
+ }catch(e){try{localStorage.removeItem(CUR)}catch(x){}return false}
 }
 // שליחה אחת בכל פעם, תמיד של המצב העדכני ביותר
 let sending=false,dirty=false;
@@ -301,10 +332,13 @@ function start(pool,n,kind){
  run={id:Date.now().toString(36)+Math.random().toString(36).slice(2,8),started:Date.now(),testId:'science-grade7',test:'מדעים ז׳ – גזים, נוזלים, מוצקים ומתכות',kind:kind||(sel.size===T.length?'כל הנושאים':'נושאים נבחרים'),topics:[...new Set(list.map(x=>T[x.t]))],total:list.length,status:'in progress',items:[]};
  show('quiz');load(list[0]);
 }
-function load(src){
- q=mix(src);tries=0;asked.add(src.id);markSeen(src.id);
- E={n:cur+1,kind:remedial?'followup':'main',topic:T[q.t],q:q.q,type:q.o?(q.o===TF?'tf':'mc'):'open',right:q.o?q.o[q.a]:q.e,picks:[],result:'',lesson:false,page:q.p||null,at:Date.now()};
- run.items.push(E);
+function load(src,resumed){
+ if(resumed){q=resumed;E=run.items[run.items.length-1];tries=E.picks.length}
+ else{
+  q=mix(src);tries=0;asked.add(src.id);markSeen(src.id);
+  E={n:cur+1,kind:remedial?'followup':'main',topic:T[q.t],q:q.q,type:q.o?(q.o===TF?'tf':'mc'):'open',right:q.o?q.o[q.a]:q.e,picks:[],result:'',lesson:false,page:q.p||null,at:Date.now()};
+  run.items.push(E);$('#resumed').hidden=true;
+ }
  $('#lesson').hidden=true;$('#qcard').hidden=false;
  const got=res.reduce((s,r)=>s+r.s,0);
  $('#pos').textContent=remedial?`שאלת חיזוק · אחרי שאלה ${cur+1} מתוך ${list.length}`:`שאלה ${cur+1} מתוך ${list.length}`;
@@ -320,7 +354,13 @@ function load(src){
  }else{
   $('#qo').innerHTML='';$('#open').hidden=false;$('#ta').value='';$('#show').disabled=false;
  }
+ if(resumed&&q.o&&tries){ // ניסיון שגוי שכבר נעשה לפני הסגירה
+  const btns=[...$('#qo').children];
+  for(const p of E.picks){const k=q.o.indexOf(p);if(k>=0){btns[k].classList.add('bad');btns[k].disabled=true}}
+  fb(false,'לא נכון. נסי שוב, נשאר לך ניסיון אחד.','חשבי שוב על מה שלמדת בנושא הזה.');
+ }
  drawTries();
+ persist();
 }
 function drawTries(){
  const left=q.o?(q.o===TF?1:2)-tries:null;
@@ -367,9 +407,9 @@ function failed(){
  $('#next').dataset.mode='lesson';$('#next').focus();
 }
 function nextLabel(){$('#next').dataset.mode='';return remedial||cur<list.length-1?'לשאלה הבאה':'לסיכום'}
-function showLesson(){
+function showLesson(again){
  const k=q.l,[title,paras,pages]=L[k];
- lessonsSeen++;E.lesson=true;sync();
+ if(!again){lessonsSeen++;E.lesson=true;sync()}
  $('#qcard').hidden=true;$('#lesson').hidden=false;
  $('#lt').textContent=title;
  $('#lx').innerHTML=paras.map(p=>`<p>${p}</p>`).join('');
@@ -440,12 +480,14 @@ $('#self').onclick=e=>{const b=e.target.closest('[data-s]');if(b)selfGrade(+b.da
 $('#next').onclick=next;
 $('#learned').onclick=()=>{remedial=true;load(pickFollowUp())};
 $('#quit').onclick=finish;
+addEventListener('pagehide',persist);
 let redoSel=new Set();
 $('#bytopic').onclick=e=>{const b=e.target.closest('.chip');if(!b)return;const i=+b.dataset.i;redoSel.has(i)?redoSel.delete(i):redoSel.add(i);const on=redoSel.has(i);b.setAttribute('aria-pressed',on);b.textContent=on?'✓ להיבחן שוב':'להיבחן שוב';$('#redo').disabled=!redoSel.size};
 $('#redo').onclick=()=>{sel.clear();redoSel.forEach(i=>sel.add(i));start(Q.filter(x=>sel.has(x.t)))};
 $('#again').onclick=()=>{sel.clear();T.forEach((_,i)=>sel.add(i));start(Q)};
 $('#retry').onclick=()=>{const w=list.filter((x,k)=>!res[k]||res[k].s<1);start(w,w.length,'תרגול טעויות')};
 drawTopics();
+resume();
 }
 </script>
 </body>

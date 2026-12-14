@@ -54,6 +54,13 @@ tr.fu td:first-child{border-inline-start:4px solid var(--acc)}
 .res.first{color:var(--ok)}.res.second{color:var(--mid)}.res.failed{color:var(--bad)}
 .open{white-space:pre-wrap;font-size:14px}
 .msg{padding:14px 16px;border-radius:14px;background:var(--sky)}
+.picks{display:grid;gap:12px;margin-top:18px}
+.tcard{display:block;width:100%;text-align:start;font:inherit;color:inherit;cursor:pointer;background:var(--bg);border:2px solid var(--line);border-radius:16px;padding:16px 18px}
+.tcard:hover{border-color:var(--deep)}
+.tcard b{display:block;font-size:20px;color:var(--deep)}
+@media(prefers-color-scheme:dark){.tcard b{color:#7cc6e3}}
+.back{margin:18px 0 4px}
+h2.tname{font-size:24px;margin:6px 0 0}
 [hidden]{display:none!important}
 @media(max-width:700px){table{font-size:14px}.stack thead{display:none}.stack tr{display:grid;padding-block:10px;border-bottom:1px solid var(--line)}.stack td{display:flow-root;border:0;padding:3px 0;padding-inline-start:7.5em}.stack td::before{content:attr(data-l);float:inline-start;width:7em;margin-inline-start:-7.5em;color:var(--mute);font-size:13px}.stack td:empty{display:none}.stack tr.fu{padding-inline-start:8px}}
 </style>
@@ -61,7 +68,7 @@ tr.fu td:first-child{border-inline-start:4px solid var(--acc)}
 <body>
 <header><div class="wrap">
 <h1>תוצאות מבחני התרגול</h1>
-<p>מדעים כיתה ז · כל מבחן עם תאריך, ציון, וכל שאלה: מה נבחר בכל ניסיון ומה התשובה הנכונה</p>
+<p id="sub">בחרו מבחן כדי לראות את התוצאות שלו</p>
 </div></header>
 <main class="wrap">
 <form class="row" id="login">
@@ -83,6 +90,12 @@ const tm=new Intl.DateTimeFormat('he-IL',{hour:'2-digit',minute:'2-digit'});
 const dur=ms=>{const m=Math.round(ms/60000);return m<1?'פחות מדקה':m<60?`${m} דק׳`:`${Math.floor(m/60)} שע׳ ${m%60} דק׳`};
 const RES={first:'נכון בניסיון 1',second:'נכון בניסיון 2',failed:'לא הצליחה'};
 const ST={completed:['done','הושלם'],'quit early':['quit','הופסק באמצע'],'in progress':['prog','לא הסתיים']};
+// כל מבחן חדש מתווסף כאן (id = שם התיקייה באתר)
+const TESTS=[
+ {id:'science-grade7',name:'מדעים, כיתה ז׳: גזים, נוזלים, מוצקים ומתכות',created:'14.12.2026'}
+];
+const tid=x=>x.testId||'science-grade7'; // תוצאות ישנות, לפני שנשמר שם המבחן
+let all=[];
 let key='';try{key=localStorage.getItem('sci7admin')||''}catch(e){}
 $('#key').value=key;
 
@@ -95,7 +108,7 @@ async function load(){
   const j=await r.json();
   if(!j.ok){msg('המפתח שגוי.');return}
   try{localStorage.setItem('sci7admin',key)}catch(e){}
-  $('#refresh').hidden=false;msg('');render(j.results||[]);
+  $('#refresh').hidden=false;msg('');all=j.results||[];show();
  }catch(e){msg('לא הצלחתי לטעון את התוצאות. בדקו חיבור לאינטרנט ונסו שוב.')}
 }
 function result(it){
@@ -103,8 +116,29 @@ function result(it){
  return RES[it.result]||'לא נענתה';
 }
 function cls(it){if(it.type==='open')return it.self===1?'first':it.self===0.5?'second':it.result?'failed':'';return it.result||''}
+// שלב 1: בחירת מבחן. שלב 2: התוצאות שלו. הבחירה נשמרת בכתובת (#id) כדי שרענון ו"אחורה" יעבדו.
+function show(){
+ const id=decodeURIComponent(location.hash.slice(1));
+ const t=TESTS.find(t=>t.id===id);
+ if(!t){picker();return}
+ $('#sub').textContent=t.name;
+ const list=all.filter(x=>tid(x)===t.id);
+ render(list);
+ $('#out').insertAdjacentHTML('afterbegin',`<button class="btn alt back" type="button" id="back">→ כל המבחנים</button><h2 class="tname">${esc(t.name)}</h2><p class="small">נוצר: ${esc(t.created)}</p>`);
+ $('#back').onclick=()=>{location.hash=''};
+}
+function picker(){
+ $('#sub').textContent='בחרו מבחן כדי לראות את התוצאות שלו';
+ $('#out').innerHTML='<div class="picks">'+TESTS.map(t=>{
+  const l=all.filter(x=>tid(x)===t.id);
+  const last=l.reduce((m,x)=>Math.max(m,x.started||0),0);
+  return `<button class="tcard" type="button" data-id="${esc(t.id)}"><b>${esc(t.name)}</b><span class="small">נוצר: ${esc(t.created)} · ${l.length?`${l.length} מבחנים שמורים · אחרון: ${esc(dt.format(new Date(last)))}`:'עוד אין תוצאות'}</span></button>`;
+ }).join('')+'</div>';
+ for(const b of document.querySelectorAll('.tcard'))b.onclick=()=>{location.hash=b.dataset.id};
+}
+addEventListener('hashchange',()=>{if(key&&all)show()});
 function render(list){
- if(!list.length){$('#out').innerHTML='<p class="msg">עוד אין מבחנים שמורים.</p>';return}
+ if(!list.length){$('#out').innerHTML='<p class="msg">עוד אין מבחנים שמורים למבחן הזה.</p>';return}
  const fin=list.filter(x=>x.status==='completed');
  const avg=fin.length?Math.round(fin.reduce((s,x)=>s+(x.pct||0),0)/fin.length):null;
  let html=`<div class="stats"><div class="stat"><b>${list.length}</b>מבחנים</div><div class="stat"><b>${fin.length}</b>הושלמו עד הסוף</div><div class="stat"><b>${avg==null?'–':avg+'%'}</b>ממוצע במבחנים שהושלמו</div><div class="stat"><b>${esc(list[0].pct??'–')}${list[0].pct==null?'':'%'}</b>במבחן האחרון</div></div>`;

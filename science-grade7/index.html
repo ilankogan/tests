@@ -298,7 +298,7 @@ function start(pool,n,kind){
  n=Math.min(n||N,pool.length);
  list=pick(pool,n).sort((a,b)=>a.t-b.t);
  cur=0;res=[];asked=new Set();extra=0;lessonsSeen=0;remedial=false;
- run={id:Date.now().toString(36)+Math.random().toString(36).slice(2,8),started:Date.now(),test:'מדעים ז׳ – גזים, נוזלים, מוצקים ומתכות',kind:kind||(sel.size===T.length?'כל הנושאים':'נושאים נבחרים'),topics:[...new Set(list.map(x=>T[x.t]))],total:list.length,status:'in progress',items:[]};
+ run={id:Date.now().toString(36)+Math.random().toString(36).slice(2,8),started:Date.now(),testId:'science-grade7',test:'מדעים ז׳ – גזים, נוזלים, מוצקים ומתכות',kind:kind||(sel.size===T.length?'כל הנושאים':'נושאים נבחרים'),topics:[...new Set(list.map(x=>T[x.t]))],total:list.length,status:'in progress',items:[]};
  show('quiz');load(list[0]);
 }
 function load(src){

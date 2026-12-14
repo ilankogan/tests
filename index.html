@@ -1,0 +1,424 @@
+<!DOCTYPE html>
+<html lang="he" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>מבחן תרגול במדעים – כיתה ז</title>
+<meta name="claude:search" content="אפליקציית תרגול אינטראקטיבית למבחן במדעים לכיתה ז: גזים באוויר, פוטוסינתזה, נוזלים, מוצקים ומתכות. התלמידה בוחרת נושאים, עונה על שאלות אמריקאיות, נכון/לא נכון ושאלות פתוחות, מקבלת משוב והסבר מיידי וציון בסוף. מעין חידון או בוחן תרגול עם מפתח תשובות.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Rubik:wght@400;500;700;800&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light dark;
+--bg:light-dark(#ffffff,#0c1a22);--ink:light-dark(#10252f,#e8f1f4);--mute:light-dark(#4d6470,#9bb3bd);
+--deep:light-dark(#0b4f6c,#0b4f6c);--sky:light-dark(#e3f3f8,#143340);--line:light-dark(#cfe3ea,#24485a);
+--acc:#ff6b4a;--ok:light-dark(#1d8a52,#4fd18c);--okbg:light-dark(#e2f6ea,#123a27);--bad:light-dark(#c63b2b,#ff8a78);--badbg:light-dark(#fde7e3,#43201b)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.55 Rubik,"Segoe UI",Arial,sans-serif;overflow-x:clip}
+header{background:var(--deep);color:#fff;padding:22px 16px 26px}
+.wrap{max-width:860px;margin:0 auto;padding:0 16px}
+header .wrap{padding:0}
+h1{font-size:clamp(28px,5vw,44px);line-height:1.05;margin:0 0 6px;font-weight:800}
+header p{margin:0;color:#bfe3ef}
+main{padding:22px 0 60px}
+h2{font-size:22px;margin:0 0 10px}
+.chips{display:flex;flex-wrap:wrap;gap:8px;margin:8px 0 18px}
+.chip{font:inherit;font-size:16px;min-height:44px;padding:8px 16px;border-radius:999px;border:2px solid var(--line);background:var(--bg);color:var(--ink);cursor:pointer}
+.chip[aria-pressed=true]{background:var(--deep);border-color:var(--deep);color:#fff}
+.row{display:flex;flex-wrap:wrap;gap:10px;align-items:center}
+button{font:inherit}
+.btn{min-height:48px;padding:10px 22px;border-radius:12px;border:0;background:var(--acc);color:#fff;font-weight:700;font-size:17px;cursor:pointer}
+.btn.alt{background:transparent;color:var(--ink);border:2px solid var(--line)}
+.btn:disabled{opacity:.45;cursor:default}
+button:focus-visible,textarea:focus-visible,select:focus-visible{outline:3px solid var(--acc);outline-offset:2px}
+select{font:inherit;font-size:16px;min-height:44px;padding:6px 10px;border-radius:10px;border:2px solid var(--line);background:var(--bg);color:var(--ink)}
+.facts{display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:10px;margin:26px 0 0}
+.fact{background:var(--sky);border-radius:14px;padding:14px}
+.fact b{display:block;font-size:30px;line-height:1.1;color:var(--deep)}
+:root[data-theme=dark] .fact b{color:#8fd3ff}
+@media(prefers-color-scheme:dark){:root:not([data-theme=light]) .fact b{color:#8fd3ff}}
+.bar{height:10px;background:var(--sky);border-radius:99px;overflow:hidden;margin:4px 0 16px}
+.bar i{display:block;height:100%;background:var(--acc);transition:width .3s}
+.meta{display:flex;justify-content:space-between;color:var(--mute);font-size:15px}
+.card{background:var(--sky);border-radius:20px;padding:clamp(18px,4vw,30px)}
+.tag{display:inline-block;background:var(--deep);color:#fff;border-radius:8px;padding:2px 10px;font-size:14px;margin-bottom:10px}
+.q{font-size:clamp(20px,3.2vw,25px);line-height:1.35;font-weight:600;margin:0 0 18px}
+.opts{display:grid;gap:10px}
+.opt{text-align:start;min-height:52px;padding:12px 16px;border-radius:14px;border:2px solid var(--line);background:var(--bg);color:var(--ink);font-size:17px;cursor:pointer}
+.opt:hover:not(:disabled){border-color:var(--deep)}
+.opt.ok{background:var(--okbg);border-color:var(--ok)}
+.opt.bad{background:var(--badbg);border-color:var(--bad)}
+.opt:disabled{cursor:default}
+textarea{width:100%;min-height:120px;font:inherit;font-size:16px;padding:12px;border-radius:14px;border:2px solid var(--line);background:var(--bg);color:var(--ink);resize:vertical}
+.fb{margin-top:16px;padding:14px 16px;border-radius:14px;background:var(--bg);border-inline-start:6px solid var(--deep)}
+.fb.ok{border-color:var(--ok)}.fb.bad{border-color:var(--bad)}
+.fb strong{display:block;margin-bottom:4px}
+.nav{margin-top:18px;justify-content:space-between}
+.score{font-size:clamp(56px,12vw,96px);font-weight:800;line-height:1;color:var(--acc)}
+.tbars{display:grid;gap:10px;margin:18px 0}
+.tb{display:grid;grid-template-columns:8em minmax(0,1fr) 3.5em auto;gap:10px;align-items:center}
+.chip.sm{min-height:40px;font-size:14px;padding:6px 12px}
+@media(max-width:520px){.tb{grid-template-columns:minmax(0,1fr) 3.5em;row-gap:6px}.tb .bar{grid-column:1/-1;grid-row:2}.tb .chip{grid-column:1/-1}}
+.tb .bar{margin:0;height:14px}
+.tb .bar i{background:var(--deep)}
+.rev{display:grid;gap:12px;margin-top:12px}
+.rev .card{padding:16px}
+.small{font-size:14px;color:var(--mute)}
+[hidden]{display:none!important}
+@media(prefers-reduced-motion:reduce){.bar i{transition:none}}
+.rules{background:var(--sky);border-radius:14px;padding:12px 16px;margin:14px 0 0}
+.tag.try{background:var(--acc)}
+.lesson{border:3px solid var(--acc);background:var(--bg)}
+.lesson h2{font-size:clamp(22px,3.4vw,28px);margin:6px 0 12px}
+.lesson p{margin:0 0 10px}
+#learned{margin-top:8px}
+</style>
+</head>
+<body>
+<header><div class="wrap">
+<h1>מבחן תרגול במדעים</h1>
+<p>כיתה ז · מבוסס על החוברת "מדעי החומר לכיתה ז", עמ' 79–86, 90–92, 95–98 · גזים באוויר, פוטוסינתזה, נוזלים, מוצקים ומתכות</p>
+</div></header>
+<main class="wrap">
+
+<section id="home">
+<div id="pickT" hidden>
+<h2>על מה מתרגלים?</h2>
+<div class="chips" id="topics"></div>
+</div>
+<h2 id="firstT">מבחן של 30 שאלות על כל הנושאים</h2>
+<div class="row">
+<button class="btn" id="start">התחילי מבחן</button>
+</div>
+<p class="small" id="avail"></p>
+</section>
+
+<section id="quiz" hidden>
+<div class="meta"><span id="pos"></span><span id="pts"></span></div>
+<div class="bar"><i id="prog"></i></div>
+
+<div class="card" id="qcard">
+<span class="tag" id="qt"></span> <span class="tag try" id="tries"></span>
+<p class="q" id="qq"></p>
+<div class="opts" id="qo"></div>
+<div id="open" hidden>
+<textarea id="ta" placeholder="כתבי כאן את התשובה שלך…"></textarea>
+<div class="row" style="margin-top:10px"><button class="btn alt" id="show">הצג תשובה לדוגמה</button></div>
+</div>
+<div class="fb" id="fb" hidden></div>
+<div class="row" id="self" hidden style="margin-top:12px">
+<span>איך הלך?</span>
+<button class="btn alt" data-s="1">עניתי נכון</button>
+<button class="btn alt" data-s="0.5">חלקית</button>
+<button class="btn alt" data-s="0">לא ידעתי</button>
+</div>
+</div>
+
+<div class="card lesson" id="lesson" hidden>
+<span class="tag">קטע לימוד</span>
+<h2 id="lt"></h2>
+<div id="lx"></div>
+<p class="small" id="lp"></p>
+<button class="btn" id="learned">קראתי ושיננתי, תנו לי שאלה נוספת</button>
+</div>
+
+<div class="row nav">
+<button class="btn alt" id="quit">סיום מוקדם</button>
+<button class="btn" id="next" disabled>לשאלה הבאה</button>
+</div>
+</section>
+
+<section id="done" hidden>
+<h2>הציון שלך</h2>
+<div class="score" id="final"></div>
+<p id="msg"></p>
+<p class="small">ציון: תשובה נכונה בניסיון הראשון = נקודה מלאה, בניסיון השני = חצי נקודה. שאלות החיזוק שאחרי קטע לימוד לא נכנסות לציון.</p>
+<h2 style="margin-top:24px">ציון לפי נושאים</h2>
+<p class="small">מהנושא החלש לחזק. סמני נושאים כדי להיבחן עליהם שוב (נושאים מתחת ל-80% מסומנים מראש). בכל מבחן חוזר יופיעו שאלות אחרות.</p>
+<div class="tbars" id="bytopic"></div>
+<div class="row">
+<button class="btn" id="redo">היבחני שוב על הנושאים שסומנו</button>
+<button class="btn alt" id="again">מבחן חדש על כל הנושאים</button>
+<button class="btn alt" id="retry">תרגול רק של הטעויות</button>
+</div>
+<h2 style="margin-top:28px" id="revh">שאלות לחזרה</h2>
+<div class="rev" id="rev"></div>
+</section>
+
+</main>
+<script>
+{
+const T=['גזים באוויר','פוטוסינתזה','נוזלים','מוצקים','מתכות'];
+const TF=['נכון','לא נכון'];
+
+// קטעי לימוד – סיכום תוכן החוברת
+const L={
+air:['הרכב האוויר',['האוויר הוא תערובת של גזים. כ-99% ממנו הם שני גזים: <b>חנקן (כ-78%)</b> ו<b>חמצן (כ-21%)</b>.','האחוז הנותר הוא בעיקר <b>ארגון (כ-0.9%)</b>, ועוד כמויות זעירות של גזים נוספים: <b>פחמן דו-חמצני (כ-0.04%)</b>, ניאון, מימן, מתאן ועוד.','רוב הגזים חסרי צבע, טעם וריח, ולכן קשה לנו להבחין בהם.'],'82'],
+n2:['חנקן',['חנקן הוא <b>הגז העיקרי באוויר</b> (כ-78%).','הוא <b>אינו מאפשר נשימה ואינו מאפשר בעירה</b>.','חנקן חשוב ליצורים חיים: הוא מרכיב חשוב בחלבונים. <b>חיידקים בקרקע</b> קולטים חנקן מהאוויר והופכים אותו לזמין לצמחים, וגם <b>דשנים</b> מכילים חנקן.','כשמקררים חנקן לטמפרטורה נמוכה מאוד הוא הופך לנוזל. משתמשים ב<b>חנקן נוזלי להקפאה עמוקה</b> במחקר וברפואה.'],'82'],
+o2:['חמצן',['חמצן מהווה <b>כ-21%</b> מהאוויר.','הוא <b>חיוני לבעירה ולנשימה</b>. רוב היצורים החיים זקוקים לחמצן כדי להפיק אנרגיה.','יצורים ביבשה קולטים חמצן מהאוויר, ויצורים במים קולטים <b>חמצן המומס במים</b>.','<b>צמחים ירוקים פולטים חמצן</b> לאוויר בתהליך הפוטוסינתזה.'],'83'],
+co2:['פחמן דו-חמצני (פד״ח)',['ריכוזו באוויר <b>כ-0.04%</b> בלבד.','הוא <b>נפלט בבעירה ובנשימה</b> של כל היצורים החיים.','צפיפותו <b>גבוהה מזו של האוויר</b> (הוא "כבד"), ולכן הוא <b>מצטבר במקומות נמוכים וסגורים</b> כמו מערות, בורות ובארות. שם ריכוז החמצן נמוך, ואי אפשר לנשום או לבעור. כך קורה במערת הכלבים: הפד״ח מצטבר ליד הרצפה, והכלבים הנמוכים מתעלפים.','הוא כבד ו<b>אינו מאפשר בעירה</b>, ולכן משתמשים בו ב<b>מטפים</b>. הוא נמצא גם ב<b>משקאות מוגזים</b>.','צמחים ירוקים <b>קולטים פד״ח</b> ומייצרים ממנו סוכר בפוטוסינתזה.','בשנים האחרונות ריכוזו עולה בגלל <b>שריפת דלקים</b> (תחנות כוח, תעשייה, תחבורה) ו<b>כריתת יערות</b>, וזה תורם להתחממות כדור הארץ.'],'83, 85, 86'],
+h2:['מימן',['מימן נמצא באוויר ב<b>ריכוז נמוך מאוד</b>.','צפיפותו <b>נמוכה בהרבה מזו של האוויר</b> (הוא "קל"), ולכן בעבר מילאו בו כדורים פורחים וספינות אוויר.','מימן <b>דליק מאוד</b>. ב-1937 נשרפה ספינת האוויר <b>הינדנבורג</b>, ובעקבות זאת הפסיקו להשתמש בו. היום ממלאים כדורים פורחים ב<b>הליום</b>.','כשבודקים מימן מחזיקים את המבחנה <b>כשהפתח כלפי מטה</b>, כי הוא קל ויברח למעלה.'],'83–84'],
+id:['זיהוי גזים במעבדה',['<b>חמצן</b>: מכניסים <b>קיסם עומם</b> (גחלת בלי להבה) והוא <b>מתלקח מחדש</b>, כי חמצן מעודד בעירה.','<b>מימן</b>: מקרבים <b>קיסם דולק</b> לפתח המבחנה והגז <b>נדלק</b>, כי מימן דליק.','<b>פחמן דו-חמצני</b>: קיסם דולק <b>נכבה</b>, ו<b>מי סיד צלולים נעשים עכורים</b>. מי סיד הם חומר בוחן (אינדיקטור) לפד״ח.'],'84'],
+gas:['תכונות הגזים',['גז הוא אחד ממצבי הצבירה. <b>גז הוא חומר</b>: יש לו <b>מסה</b> ויש לו <b>נפח</b>. גם לאוויר יש מסה ונפח.','גזים <b>זורמים, מתפשטים וממלאים את כל נפח הכלי</b>, ולכן אפשר לשנות גם את נפחם וגם את צורתם.','<b>אפשר לדחוס גז</b>: אפשר להוסיף אוויר לכדור שכבר מלא. נפח הכדור כמעט לא משתנה, אבל <b>כמות האוויר והמסה שלו גדלות</b>. לכן את כמות הגז מודדים ביחידות מסה (גרם, ק״ג).'],'80–82, 90'],
+photo:['פוטוסינתזה',['פוטוסינתזה היא התהליך שבו <b>צמחים ירוקים מייצרים מזון</b>.','<b>נקלט:</b> פחמן דו-חמצני מהאוויר (וגם מים). <b>נדרש:</b> אור.','<b>נוצר:</b> סוכר (חומר מזון). <b>נפלט:</b> חמצן לאוויר.','פחמן דו-חמצני + מים ← (אור) ← סוכר + חמצן','כך הצמחים מחזירים חמצן לאוויר ומורידים את ריכוז הפד״ח. לכן <b>כריתת יערות מעלה את ריכוז הפד״ח</b>.'],'83, 86'],
+liq:['תכונות הנוזלים',['נוזלים <b>זורמים</b> ממקום למקום ו<b>מקבלים את צורת הכלי</b> שבו הם נמצאים.','כשמעבירים נוזל מכלי לכלי <b>הצורה משתנה, אבל הנפח נשאר קבוע</b>.','בשונה מגזים, <b>אי אפשר לדחוס נוזלים</b>: אם סוגרים את פתח המזרק עם מים ולוחצים על הבוכנה, היא כמעט לא זזה. גז, לעומת זאת, נדחס וממלא את כל נפח הכלי.'],'91–92'],
+water:['המים: תכונות וחשיבות',['מים <b>ממיסים חומרים רבים</b>, כמו סוכר ומלח.','<b>מים מינרליים</b>: מים שעברו באדמה והמיסו חומרים שונים (מינרלים).','<b>מים מזוקקים</b>: מים שעברו תהליך שהרחיק מהם את המומסים. משתמשים בהם במגהצי קיטור ובמעבדה, ו<b>הם אינם מומלצים לשתייה</b>.'],'95'],
+solid:['תכונות ושימושים של מוצקים',['מוצקים <b>אינם זורמים</b>, ו<b>צורתם ונפחם קבועים</b>.','יש מוצקים רכים, כמו פלסטלינה וגומי. אפשר לשנות את צורתם כשמפעילים עליהם כוח, אבל <b>הנפח לא משתנה</b>.','בזכות הצורה הקבועה משתמשים במוצקים לייצור <b>כלים, רהיטים ובניינים</b>.','<b>ג׳לי</b> נראה כמו מוצק, אבל רובו נוזל שכלוא ברשת של סיבים.','תכונות נוספות של מוצקים: <b>קשיות</b> (יהלום חותך זכוכית), שבירות, גמישות.'],'96–97'],
+powder:['אבקות: נוזל או מוצק?',['<b>אבקות</b> כמו קמח, מלח וחול <b>הן מוצקים</b>.','הן נראות זורמות כמו נוזל, אבל הן בנויות מ<b>גרגירים קטנים מאוד של מוצק</b>, וכל גרגר שומר על צורה ונפח קבועים.','<b>גרגר חול</b> הוא חתיכה קטנטנה של סלע.'],'96'],
+metal:['מתכות',['דוגמאות למתכות: <b>ברזל, אלומיניום, נחושת, כסף, זהב, פלטינה</b>.','בטמפרטורת החדר <b>כל המתכות מוצקות, חוץ מכספית</b>, שהיא נוזל.','האדם משתמש במתכות כבר <b>כ-6,000 שנה</b>.','מתכות <b>מוליכות היטב חשמל וחום</b> ויש להן <b>ברק</b>. לכן חוטי חשמל עשויים מנחושת, וסירים עשויים ממתכת.','<b>סגסוגת</b> היא תערובת מוצקה של מתכת עם חומרים אחרים, שנועדה לתת תכונות טובות יותר. <b>פלדה</b> = ברזל + פחמן, והיא חזקה יותר מברזל.','בתקופת שאול <b>הפלשתים שמרו בסוד</b> את ייצור כלי הברזל (שמואל א׳ פרק י״ג).'],'98']
+};
+
+const Q=[
+// t, lesson, question, options, answer, explanation, page
+[0,'air','מהו הגז הנפוץ ביותר באוויר?',['חמצן','חנקן','פחמן דו-חמצני','ארגון'],1,'חנקן מהווה כ-78% מהאוויר.',82],
+[0,'air','מה ריכוז החמצן באוויר, בקירוב?',['כ-78%','כ-50%','כ-21%','כ-1%'],2,'חמצן מהווה כ-21% מהאוויר.',82],
+[0,'air','מה ריכוז הפחמן הדו-חמצני באוויר, בקירוב?',['כ-0.04%','כ-4%','כ-21%','כ-0.9%'],0,'ריכוז הפד״ח באטמוספרה הוא כ-0.04% בלבד, כמות זעירה.',86],
+[0,'air','חנקן וחמצן יחד מהווים כ-99% מהאוויר. איזה גז הוא עיקר האחוז הנותר?',['פחמן דו-חמצני','מימן','ארגון','ניאון'],2,'האחוז הנותר הוא בעיקר ארגון (כ-0.9%).',82],
+[0,'n2','איזה מהגזים הבאים הוא הגז העיקרי באוויר, אבל אינו מאפשר נשימה או בעירה?',['חמצן','חנקן','פחמן דו-חמצני','מימן'],1,'חנקן הוא הגז העיקרי באוויר, אך אינו מאפשר נשימה או בעירה.',82],
+[0,'n2','החנקן חשוב ליצורים חיים כי הוא מרכיב בחלבונים. איך צמחים מקבלים חנקן?',['קולטים אותו ישירות מהאוויר דרך העלים','בעזרת חיידקים בקרקע שקולטים חנקן מהאוויר, ובעזרת דשנים','מהשמש','צמחים אינם זקוקים לחנקן'],1,'חיידקים בקרקע קולטים חנקן מהאוויר והופכים אותו לזמין לצמחים. גם דשנים מכילים חנקן.',82],
+[0,'n2','לאיזו מטרה משתמשים בחנקן נוזלי?',['למילוי כדורים פורחים','לכיבוי שרפות','להקפאה עמוקה לצורכי מחקר ורפואה','להכנת משקאות מוגזים'],2,'חנקן שקורר מאוד הופך לנוזל, ומשמש להקפאה עמוקה במחקר וברפואה.',82],
+[0,'o2','יצורים החיים במים זקוקים לחמצן. מאיפה הם מקבלים אותו?',['הם אינם זקוקים לחמצן','מחמצן המומס במים','מפחמן דו-חמצני','מהחנקן שבמים'],1,'יצורים יבשתיים קולטים חמצן מהאוויר, ויצורים במים קולטים חמצן המומס במים.',83],
+[0,'o2','איזה גז חיוני לבעירה ולנשימה?',['חנקן','חמצן','ארגון','פחמן דו-חמצני'],1,'חמצן הוא גז חיוני לבעירה ולנשימה.',83],
+[0,'co2','באילו תהליכים נפלט פחמן דו-חמצני?',['בעירה ונשימה','פוטוסינתזה בלבד','המסה במים','הקפאה'],0,'פחמן דו-חמצני נפלט בתהליכי בעירה ובתהליכי נשימה של כל היצורים החיים.',83],
+[0,'co2','מדוע עלולה להיות סכנה במקומות נמוכים וסגורים כמו מערות, בורות ובארות?',['כי יש שם יותר מדי חמצן','כי פחמן דו-חמצני כבד מהאוויר, מצטבר בהם ומפחית את ריכוז החמצן','כי מימן מצטבר שם','כי החנקן שם רעיל'],1,'צפיפות הפד״ח גבוהה מזו של האוויר, ולכן הוא מצטבר במקומות נמוכים. ריכוז החמצן שם נמוך.',83],
+[0,'co2','במערת הכלבים באיטליה כלבים מתעלפים, ובני אדם לא. מדוע?',['כלבים רגישים יותר לריח','הפד״ח הכבד מצטבר ליד הקרקע, והכלבים הנמוכים נושמים אוויר דל בחמצן','בני אדם אינם נושמים חמצן','הכלבים נושמים מימן'],1,'פחמן דו-חמצני כבד מהאוויר ומצטבר בשכבה ליד רצפת המערה. ראשי בני האדם נמצאים גבוה מעליה.',85],
+[0,'co2','למה משתמשים בפחמן דו-חמצני במטפים לכיבוי שרפות?',['כי הוא קל מהאוויר','כי צפיפותו גבוהה מזו של האוויר והוא אינו מאפשר בעירה','כי הוא דליק','כי הוא מגיב עם האש והופך למים'],1,'הפד״ח "כבד" מהאוויר, מכסה את האש ואינו מאפשר בעירה, ולכן הוא מתאים למטפים.',83],
+[0,'co2','בחיי היומיום אנחנו נתקלים בפחמן דו-חמצני במשקאות מוגזים.',TF,0,'נכון. הבועות במשקאות מוגזים הן פחמן דו-חמצני.',83],
+[0,'co2','מה הגורמים העיקריים לעלייה בריכוז הפחמן הדו-חמצני באוויר בשנים האחרונות?',['נשימה של בעלי חיים בלבד','שריפת דלקים (תחנות כוח, תעשייה, תחבורה) וכריתת יערות','פוטוסינתזה','פריחת צמחים'],1,'העלייה נובעת בעיקר משריפת דלקים, וגם מהצטמצמות היערות שקולטים פד״ח. היא תורמת להתחממות כדור הארץ.',86],
+[0,'h2','בעבר מילאו במימן כדורים פורחים וספינות אוויר. מדוע הפסיקו?',['כי המימן כבד מדי','כי המימן דליק מאוד וגרם לאסונות','כי המימן נגמר','כי המימן רעיל לנשימה'],1,'המימן קל מאוד, אבל דליק מאוד. ב-1937 נשרפה ספינת האוויר הינדנבורג.',83],
+[0,'h2','באיזה גז ממלאים היום כדורים פורחים, במקום מימן?',['חמצן','הליום','פחמן דו-חמצני','חנקן'],1,'הליום, שגם הוא קל מהאוויר אבל אינו דליק.',84],
+[0,'h2','מדוע מחזיקים את מבחנת המימן כשפתחה כלפי מטה?',['כי המימן כבד מהאוויר','כי המימן קל מהאוויר, ואם הפתח יפנה למעלה הוא יברח','כדי שלא יתלקח','אין לכך סיבה'],1,'צפיפות המימן נמוכה בהרבה מזו של האוויר, ולכן הוא עולה ובורח אם פתח המבחנה פונה כלפי מעלה.',84],
+[0,'h2','מהו הגז הקל ביותר מבין הגזים האלה?',['חמצן','פחמן דו-חמצני','מימן','חנקן'],2,'צפיפות המימן נמוכה בהרבה מזו של האוויר.',83],
+[0,'id','הכניסו קיסם עומם (בלי להבה, רק גחלת) למבחנה, והקיסם התלקח מחדש. איזה גז יש במבחנה?',['מימן','חנקן','חמצן','פחמן דו-חמצני'],2,'חמצן מעודד בעירה, ולכן קיסם עומם הוא אמצעי טוב לזיהויו.',84],
+[0,'id','הזרימו גז לתוך מי סיד צלולים, ומי הסיד נעשו עכורים. מהו הגז?',['פחמן דו-חמצני','חמצן','מימן','חנקן'],0,'מי סיד צלולים הם חומר בוחן (אינדיקטור) לפחמן דו-חמצני: הם נעשים עכורים.',84],
+[0,'id','קרבו קיסם דולק לפתח מבחנה, והגז שבה נדלק. מהו הגז?',['מימן','חמצן','חנקן','פחמן דו-חמצני'],0,'מימן הוא גז דליק.',84],
+[0,'id','הכניסו קיסם דולק למבחנה, והוא נכבה מיד. איזה גז מתאים לתוצאה הזו?',['חמצן','פחמן דו-חמצני','מימן','אוויר רגיל'],1,'פחמן דו-חמצני אינו מאפשר בעירה, ולכן הקיסם נכבה.',84],
+[0,'gas','לאוויר יש מסה ויש לו נפח, כלומר האוויר הוא חומר.',TF,0,'נכון. לכל חומר יש מסה ונפח, וניסויים מראים שגם לאוויר יש.',80],
+[0,'gas','מנפחים כדור כדורגל שכבר מלא באוויר. מה משתנה?',['נפח הכדור גדל מאוד','כמות האוויר בכדור גדלה, ונפח הכדור כמעט לא משתנה','שום דבר','כמות האוויר קטנה'],1,'אפשר להכניס עוד גז לכלי מלא כי הגז נדחס. נפח הכדור כמעט קבוע, אבל כמות האוויר (ומסתו) גדלה.',90],
+[0,'gas','גזים זורמים, מתפשטים וממלאים את כל נפח הכלי שבו הם נמצאים.',TF,0,'נכון. לכן אפשר לשנות גם את נפח הגז וגם את צורתו.',90],
+[0,'gas','למה רושמים את כמות הגז במכל גז לפיקניק בגרמים או בק״ג ולא בליטרים?',['כי גז אין לו מסה','כי גז נדחס, ולכן באותו נפח יכולה להיות כמות גז שונה','כי ליטר הוא יחידה של אורך','אין לכך סיבה'],1,'מכיוון שאפשר לדחוס גז, הנפח לא מלמד על הכמות. המסה כן.',90],
+[0,'co2','השוו בין חמצן לפחמן דו-חמצני: ריכוז באוויר, חשיבות, צפיפות ביחס לאוויר ודרך זיהוי.',null,null,'חמצן: כ-21%; חיוני לנשימה ולבעירה; מזוהה בקיסם עומם שמתלקח. פחמן דו-חמצני: כ-0.04%; נפלט בנשימה ובבעירה; צמחים מייצרים ממנו סוכר; משמש במטפים ובמשקאות מוגזים; כבד מהאוויר; מזוהה במי סיד שנעשים עכורים.',86],
+[0,'id','הסבירו מדוע קיסם עומם הוא אמצעי טוב לזיהוי חמצן, ואיך מזהים מימן.',null,null,'חמצן מעודד בעירה, ולכן הגחלת של הקיסם העומם מתלקחת מחדש. מימן הוא גז דליק, ולכן מזהים אותו בעזרת קיסם דולק שמקרבים לפתח המבחנה: הגז נדלק.',84],
+// פוטוסינתזה
+[1,'photo','איזה גז הצמחים הירוקים קולטים מהאוויר בתהליך הפוטוסינתזה?',['חמצן','חנקן','פחמן דו-חמצני','מימן'],2,'פחמן דו-חמצני נקלט מהאוויר על ידי הצמחים הירוקים.',83],
+[1,'photo','איזה גז הצמחים הירוקים פולטים לאוויר בתהליך הפוטוסינתזה?',['חמצן','פחמן דו-חמצני','חנקן','מימן'],0,'צמחים ירוקים פולטים חמצן לאוויר בתהליך הפוטוסינתזה.',83],
+[1,'photo','מה הצמחים מייצרים מהפחמן הדו-חמצני בפוטוסינתזה?',['מים','חלבון','חומרי מזון (סוכר)','חנקן'],2,'הצמחים משתמשים בפד״ח לייצור חומרי מזון (סוכר).',83],
+[1,'photo','בפוטוסינתזה הצמח קולט חמצן ופולט פחמן דו-חמצני.',TF,1,'לא נכון, זה הפוך: הצמח קולט פחמן דו-חמצני ופולט חמצן.',83],
+[1,'photo','מה, מלבד פחמן דו-חמצני, הצמח צריך לפוטוסינתזה?',['חמצן וחושך','מים ואור','חנקן ומלח','מימן וחום'],1,'הצמח צריך גם מים ואור. בלי אור אין פוטוסינתזה.',null],
+[1,'photo','מדוע כריתת יערות מעלה את ריכוז הפחמן הדו-חמצני באוויר?',['כי עצים פולטים חנקן','כי יש פחות עצים שקולטים פחמן דו-חמצני מהאוויר בפוטוסינתזה','כי עצים כרותים פולטים מימן','כריתת יערות מורידה את ריכוז הפד״ח'],1,'העצים קולטים פד״ח בפוטוסינתזה. כשיש פחות יערות, נקלט פחות פד״ח מהאוויר.',86],
+[1,'photo','מדוע הפוטוסינתזה חשובה לבעלי החיים ולבני האדם?',['כי היא מוסיפה חנקן לאוויר','כי היא מוסיפה חמצן לאוויר ומייצרת מזון','כי היא מעלה את ריכוז הפד״ח','כי היא מקררת את כדור הארץ'],1,'הפוטוסינתזה מחזירה חמצן לאוויר (לנשימה) ומייצרת סוכר, שהוא בסיס המזון.',83],
+[1,'photo','תארו את תהליך הפוטוסינתזה: מה נקלט, מה נפלט, ומה הצמח מייצר.',null,null,'הצמח הירוק קולט פחמן דו-חמצני מהאוויר (וגם מים), ובעזרת אור השמש מייצר סוכר. בתהליך נפלט חמצן לאוויר. פחמן דו-חמצני + מים ← (אור) ← סוכר + חמצן.',83],
+// נוזלים
+[2,'liq','מהן התכונות של נוזל?',['צורה ונפח קבועים','זורם, מקבל את צורת הכלי, ונפחו קבוע','צורה ונפח משתנים','צורה קבועה ונפח משתנה'],1,'נוזלים זורמים ומקבלים את צורת הכלי, אך אינם משנים את נפחם.',92],
+[2,'liq','אפשר לדחוס נוזלים, בדיוק כמו גזים.',TF,1,'לא נכון. בשונה מגזים, אי אפשר לדחוס נוזלים.',92],
+[2,'liq','מים נשפכים מכוס לבקבוק. מה משתנה?',['הנפח','הצורה','גם הנפח וגם הצורה','שום דבר'],1,'הצורה משתנה לפי הכלי, והנפח נשאר זהה.',92],
+[2,'water','אילו מים משמשים במגהצי קיטור ובניסויים במעבדה, ואינם מומלצים לשתייה?',['מים מינרליים','מי ברז','מים מזוקקים','מי ים'],2,'מים מזוקקים עברו תהליך שהרחיק מהם את המומסים.',95],
+[2,'water','מדוע נקראים מים מינרליים בשם זה?',['כי הם מגיעים מבקבוק','כי מומסים בהם חומרים (מינרלים) מהאדמה שבה עברו','כי הם מזוקקים','כי הם מים קפואים'],1,'המים עברו בין שכבות האדמה והמיסו בהן חומרים שונים, מינרלים.',95],
+[2,'water','מים ממיסים חומרים רבים, כמו סוכר ומלח.',TF,0,'נכון. זו אחת התכונות החשובות של המים.',95],
+[2,'liq','מה ההבדל בין נוזל לגז מבחינת הצורה, הנפח והאפשרות לדחוס אותם?',null,null,'נוזל: זורם ומקבל את צורת הכלי, אבל נפחו קבוע ואי אפשר לדחוס אותו. גז: זורם, מתפשט וממלא את כל נפח הכלי, ולכן אפשר לשנות גם את צורתו וגם את נפחו, ואפשר לדחוס אותו.',92],
+// מוצקים
+[3,'solid','מהן התכונות של מוצק?',['זורם, וצורתו משתנה','אינו זורם, וצורתו ונפחו קבועים','צורה ונפח משתנים','ממלא את כל הכלי'],1,'מוצקים אינם זורמים, והנפח והצורה שלהם קבועים.',96],
+[3,'solid','לוחצים על גוש פלסטלינה ומשנים את צורתו. מה קורה לנפח שלו?',['גדל','קטן','אינו משתנה','הפלסטלינה הופכת לנוזל'],2,'צורת הפלסטלינה משתנה כשמופעל עליה כוח, אבל נפחה אינו משתנה.',96],
+[3,'solid','ג׳לי נראה כמו מוצק, אבל רובו מורכב מנוזל.',TF,0,'נכון. ג׳ל הוא רשת של סיבים שלוכדת בתוכה נוזל (מים, בג׳לי למאכל).',97],
+[3,'solid','מדוע אנחנו משתמשים במוצקים לבניית כלים, רהיטים ובניינים?',['כי הם זורמים','כי יש להם צורה ונפח קבועים','כי אפשר לדחוס אותם','כי הם שקופים'],1,'הצורה והנפח הקבועים של מוצקים מאפשרים לייצר מהם חפצים שצורתם קבועה.',96],
+[3,'solid','משתמשים ביהלום לחיתוך זכוכית. איזו תכונה מתאימה לכך?',['שבירות','קשיות גבוהה','גמישות','מוליכות חשמל'],1,'יהלום הוא חומר קשה מאוד ושורט חומרים אחרים.',null],
+[3,'solid','איזה מהבאים הוא מוצק?',['שמן','אוויר','גומי','דבש'],2,'גומי הוא מוצק רך: אפשר לשנות את צורתו בכוח, אבל הוא אינו זורם.',96],
+[3,'powder','קמח, מלח וחול זורמים כשמטים את הכלי. האם הם נוזלים?',['כן, כי הם זורמים','לא, הם מוצקים שבנויים מגרגירים קטנים מאוד','הם גזים','הם חצי נוזל וחצי גז'],1,'אבקות הן מוצקים הבנויים מגרגרי מוצק קטנים. כל גרגר שומר על צורה ונפח קבועים.',96],
+[3,'powder','מהו גרגר חול?',['טיפת מים קפואה','חתיכה קטנטנה של סלע, שיש לה כל תכונות המוצק','גז דחוס','חלקיק של נוזל'],1,'גרגר חול הוא חתיכה קטנטנה של סלע.',96],
+[3,'powder','אבקות הן נוזלים, כי אפשר לשפוך אותן.',TF,1,'לא נכון. אבקות הן מוצקים הבנויים מגרגירים קטנים.',96],
+[3,'powder','הסבירו: חול נשפך מכלי לכלי כמו נוזל, ובכל זאת הוא מוצק. מדוע?',null,null,'חול הוא אבקה, כלומר אוסף של גרגרי מוצק קטנים מאוד. האבקה כולה נראית "זורמת", אבל כל גרגר בודד שומר על צורה ונפח קבועים ואינו זורם, ולכן חול הוא מוצק.',96],
+// מתכות
+[4,'metal','מה מהבאים אינו מתכת?',['ברזל','אלומיניום','נחושת','זכוכית'],3,'דוגמאות למתכות: ברזל, אלומיניום, נחושת, כסף, זהב ופלטינה. זכוכית אינה מתכת.',98],
+[4,'metal','איזו מתכת היא נוזל בטמפרטורת החדר?',['ברזל','כספית','נחושת','זהב'],1,'בטמפרטורת החדר כל המתכות מוצקות, מלבד כספית שהיא נוזלית.',98],
+[4,'metal','כל המתכות נמצאות במצב מוצק בטמפרטורת החדר.',TF,1,'לא נכון. הכספית היא מתכת נוזלית בטמפרטורת החדר.',98],
+[4,'metal','מהי סגסוגת?',['מתכת טהורה','תערובת מוצקה של מתכת עם חומרים אחרים, למשל מתכות אחרות','סוג של פלסטיק','נוזל'],1,'סגסוגת היא תערובת מוצקה של מתכת עם חומרים שונים, שמייצרים כדי לקבל תכונות טובות יותר.',98],
+[4,'metal','פלדה היא סגסוגת של ברזל ו...',['נחושת','פחמן','כספית','זהב'],1,'פלדה היא תערובת של ברזל ופחמן, והיא חזקה יותר מן הברזל.',98],
+[4,'metal','אילו תכונות משותפות למתכות ולסגסוגות?',['מבודדות חום וחשמל ועמומות','מוליכות טובות של חשמל ושל חום, ובעלות ברק','שקופות ושבירות','זורמות בטמפרטורת החדר'],1,'מתכות וסגסוגות הן מוליכות טובות של חשמל ושל חום, ורובן מבריקות.',98],
+[4,'metal','לפני כמה שנים, בערך, החל האדם להשתמש במתכות?',['כ-100 שנה','כ-600 שנה','כ-6,000 שנה','כ-60,000 שנה'],2,'השימוש במתכות החל כבר לפני כ-6,000 שנים.',98],
+[4,'metal','לפי ספר שמואל, מדוע לא היו לבני ישראל כלי נשק מברזל בתקופת שאול?',['כי לא היה ברזל בארץ','כי הפלשתים שמרו בסוד את ייצור הברזל ולא הרשו לבני ישראל לייצר כלי נשק','כי הברזל היה רעיל','כי העדיפו כלי עץ'],1,'הפלשתים ידעו להפיק מתכות ולייצר מהן כלי נשק, והקפידו לשמור את הידע כסוד צבאי.',98],
+[4,'metal','למה חוטי חשמל עשויים מנחושת?',['כי היא מוליכה חשמל היטב','כי היא מבודדת חשמל','כי היא שקופה','כי היא נוזלית'],0,'מתכות, ובהן נחושת, הן מוליכות טובות של חשמל.',98],
+[4,'metal','פלדה חזקה יותר מברזל טהור.',TF,0,'נכון. זו הסיבה שמייצרים סגסוגות: כדי לקבל תכונות טובות יותר.',98],
+[4,'metal','סיר בישול עשוי מתכת, אבל הידית שלו מפלסטיק. הסבירו מדוע, בעזרת התכונות של החומרים.',null,null,'גוף הסיר ממתכת כי מתכות מוליכות חום היטב, והחום עובר מהאש לאוכל. הידית מפלסטיק כי פלסטיק אינו מוליך חום טוב (הוא מבודד), ולכן היא לא מתחממת ואפשר לאחוז בה בלי להיכוות.',98]
+].map((r,i)=>({id:i,t:r[0],l:r[1],q:r[2],o:r[3],a:r[4],e:r[5],p:r[6]}));
+
+const $=s=>document.querySelector(s);
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const pg=q=>q.p?` (חוברת עמ' ${q.p})`:'';
+const fmt=n=>n%1?n.toFixed(1):n;
+const sel=new Set(T.map((_,i)=>i));
+let list=[],cur=0,res=[],q=null,tries=0,remedial=false,asked=new Set(),extra=0,lessonsSeen=0;
+
+function shuffle(a){a=a.slice();for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a}
+function mix(x){if(!x.o||x.o===TF)return x;const idx=shuffle(x.o.map((_,i)=>i));return{...x,o:idx.map(i=>x.o[i]),a:idx.indexOf(x.a)}}
+// זיכרון בדפדפן: האם הושלם מבחן ראשון, ואילו שאלות כבר הוצגו
+const ST=(()=>{try{return JSON.parse(localStorage.getItem('sci7'))||{}}catch(e){return{}}})();
+ST.seen=ST.seen||[];
+const save=()=>{try{localStorage.setItem('sci7',JSON.stringify(ST))}catch(e){}};
+const seen=new Set(ST.seen);
+function markSeen(id){if(!seen.has(id)){seen.add(id);ST.seen=[...seen];save()}}
+const N=30;
+// בחירה מאוזנת בין נושאים, קודם שאלות שעוד לא הוצגו
+function pick(pool,n){
+ const by=T.map((_,t)=>{const p=pool.filter(x=>x.t===t);return[...shuffle(p.filter(x=>!seen.has(x.id))),...shuffle(p.filter(x=>seen.has(x.id)))]}).filter(a=>a.length);
+ const out=[];
+ while(out.length<n&&by.some(a=>a.length))for(const a of shuffle(by)){if(out.length>=n)break;if(a.length)out.push(a.shift())}
+ return out;
+}
+function drawTopics(){
+ $('#pickT').hidden=!ST.done;
+ $('#topics').innerHTML=T.map((t,i)=>`<button class="chip" data-i="${i}" aria-pressed="${sel.has(i)}">${t}</button>`).join('');
+ const n=Math.min(N,Q.filter(x=>sel.has(x.t)).length);
+ $('#firstT').textContent=ST.done?`מבחן של ${n} שאלות על הנושאים שנבחרו`:'מבחן של 30 שאלות על כל הנושאים';
+ $('#avail').textContent=ST.done?'בכל מבחן חוזר יופיעו שאלות שעוד לא ראית, כל עוד יש כאלה.':'';
+ $('#start').disabled=!n;
+}
+function show(id){for(const s of ['home','quiz','done'])$('#'+s).hidden=s!==id;scrollTo(0,0)}
+
+function start(pool,n){
+ n=Math.min(n||N,pool.length);
+ list=pick(pool,n).sort((a,b)=>a.t-b.t);
+ cur=0;res=[];asked=new Set();extra=0;lessonsSeen=0;remedial=false;
+ show('quiz');load(list[0]);
+}
+function load(src){
+ q=mix(src);tries=0;asked.add(src.id);markSeen(src.id);
+ $('#lesson').hidden=true;$('#qcard').hidden=false;
+ const got=res.reduce((s,r)=>s+r.s,0);
+ $('#pos').textContent=remedial?`שאלת חיזוק · אחרי שאלה ${cur+1} מתוך ${list.length}`:`שאלה ${cur+1} מתוך ${list.length}`;
+ $('#pts').textContent=`נקודות: ${fmt(got)}`;
+ $('#prog').style.width=(cur/list.length*100)+'%';
+ $('#qt').textContent=(remedial?'שאלת חיזוק · ':'')+T[q.t]+(q.o?(q.o===TF?' · נכון / לא נכון':''):' · שאלה פתוחה');
+ $('#qq').textContent=q.q;
+ $('#fb').hidden=true;$('#self').hidden=true;$('#next').disabled=true;$('#next').textContent='לשאלה הבאה';
+ if(q.o){
+  $('#open').hidden=true;
+  $('#qo').innerHTML=q.o.map((_,i)=>`<button class="opt" data-i="${i}"></button>`).join('');
+  [...$('#qo').children].forEach((b,i)=>b.textContent=(q.o===TF?'':'אבגד'[i]+'. ')+q.o[i]);
+ }else{
+  $('#qo').innerHTML='';$('#open').hidden=false;$('#ta').value='';$('#show').disabled=false;
+ }
+ drawTries();
+}
+function drawTries(){
+ const left=q.o?(q.o===TF?1:2)-tries:null;
+ $('#tries').hidden=left===null;
+ if(left!==null)$('#tries').textContent=left===2?'2 ניסיונות':left===1?(q.o===TF?'ניסיון אחד':'נשאר ניסיון אחד'):'';
+}
+function fb(ok,title,text){
+ const f=$('#fb');f.hidden=false;f.className='fb '+(ok===null?'':ok?'ok':'bad');
+ f.innerHTML='<strong></strong><span></span>';
+ f.firstChild.textContent=title;f.lastChild.textContent=text;
+}
+function record(s){
+ if(remedial){extra++;return}
+ res[cur]={q:list[cur],s,pick:res[cur]?.pick};
+}
+function answer(i){
+ const ok=i===q.a,btns=[...$('#qo').children],max=q.o===TF?1:2;
+ if(ok){
+  btns.forEach((b,j)=>{b.disabled=true;if(j===q.a)b.classList.add('ok')});
+  const s=tries===0?1:0.5;
+  if(!remedial)res[cur]={q:list[cur],s,pick:q.o[i],tries:tries+1};else extra++;
+  fb(true,tries===0?'נכון! ✓':'נכון, בניסיון השני ✓',q.e+pg(q));
+  $('#tries').hidden=true;
+  $('#next').disabled=false;$('#next').textContent=nextLabel();$('#next').focus();
+  return;
+ }
+ tries++;
+ btns[i].classList.add('bad');btns[i].disabled=true;
+ if(tries<max){
+  fb(false,'לא נכון. נסי שוב, נשאר לך ניסיון אחד.','חשבי שוב על מה שלמדת בנושא הזה.');
+  drawTries();
+  return;
+ }
+ btns.forEach((b,j)=>{b.disabled=true;if(j===q.a)b.classList.add('ok')});
+ if(!remedial&&!res[cur])res[cur]={q:list[cur],s:0,pick:q.o[i],tries:max};
+ fb(false,'לא הצלחת הפעם. התשובה הנכונה: '+q.o[q.a],q.e+pg(q));
+ $('#tries').hidden=true;
+ failed();
+}
+function failed(){
+ $('#next').disabled=false;$('#next').textContent='לקטע הלימוד';
+ $('#next').dataset.mode='lesson';$('#next').focus();
+}
+function nextLabel(){$('#next').dataset.mode='';return remedial||cur<list.length-1?'לשאלה הבאה':'לסיכום'}
+function showLesson(){
+ const k=q.l,[title,paras,pages]=L[k];
+ lessonsSeen++;
+ $('#qcard').hidden=true;$('#lesson').hidden=false;
+ $('#lt').textContent=title;
+ $('#lx').innerHTML=paras.map(p=>`<p>${p}</p>`).join('');
+ $('#lp').textContent=`מתוך החוברת "מדעי החומר לכיתה ז", עמ' ${pages}`;
+ $('#next').disabled=true;$('#next').textContent='לשאלה הבאה';$('#next').dataset.mode='';
+ scrollTo(0,0);$('#learned').focus();
+}
+function pickFollowUp(){
+ const closed=x=>x.o&&x.id!==q.id;
+ const inList=new Set(list.map(x=>x.id));
+ const tiers=[
+  x=>closed(x)&&x.l===q.l&&!asked.has(x.id)&&!inList.has(x.id),
+  x=>closed(x)&&x.l===q.l&&!asked.has(x.id),
+  x=>closed(x)&&x.t===q.t&&!asked.has(x.id)&&!inList.has(x.id),
+  x=>closed(x)&&x.t===q.t&&!asked.has(x.id),
+  x=>closed(x)&&x.l===q.l,
+  x=>closed(x)&&x.t===q.t
+ ];
+ for(const f of tiers){const c=Q.filter(f);if(c.length)return shuffle(c)[0]}
+ return Q.find(x=>x.id===q.id);
+}
+function showOpen(){
+ $('#show').disabled=true;
+ fb(null,'תשובה לדוגמה',q.e+pg(q));
+ $('#self').hidden=false;
+}
+function selfGrade(s){
+ $('#self').hidden=true;
+ const pick=$('#ta').value.trim()||'(לא נכתבה תשובה)';
+ if(s>0){
+  if(!remedial)res[cur]={q:list[cur],s,pick};else extra++;
+  $('#next').disabled=false;$('#next').textContent=nextLabel();$('#next').focus();
+ }else{
+  if(!remedial&&!res[cur])res[cur]={q:list[cur],s:0,pick};
+  failed();
+ }
+}
+function next(){
+ if($('#next').dataset.mode==='lesson'){showLesson();return}
+ remedial=false;cur++;
+ cur<list.length?load(list[cur]):finish();
+}
+function finish(){
+ const done=res.filter(Boolean),tot=list.length,got=done.reduce((s,r)=>s+r.s,0);
+ const pct=Math.round(got/tot*100);
+ $('#final').textContent=pct;
+ $('#msg').textContent=`${fmt(got)} נקודות מתוך ${tot}. קטעי לימוד שנקראו: ${lessonsSeen}. שאלות חיזוק שנפתרו: ${extra}. `+(pct>=90?'מצוין! את מוכנה למבחן.':pct>=75?'יפה מאוד! כדאי לעבור שוב על השאלות למטה.':pct>=55?'בכיוון הנכון. חזרי על הנושאים החלשים ונסי שוב.':'כדאי לחזור על החומר בחוברת ולנסות שוב.');
+ ST.done=true;save();
+ const by=T.map((t,i)=>{const r=list.map((x,k)=>[x,res[k]]).filter(([x])=>x.t===i);const s=r.reduce((a,[,x])=>a+(x?x.s:0),0);return{t,i,n:r.length,s,pc:r.length?Math.round(s/r.length*100):0}}).filter(x=>x.n).sort((a,b)=>a.pc-b.pc);
+ redoSel=new Set(by.filter(x=>x.pc<80).map(x=>x.i));
+ if(!redoSel.size&&by.length)redoSel.add(by[0].i);
+ $('#bytopic').innerHTML=by.map(x=>`<div class="tb"><span>${x.t}</span><div class="bar"><i style="width:${x.pc}%"></i></div><span>${x.pc}%</span><button class="chip sm" data-i="${x.i}" aria-pressed="${redoSel.has(x.i)}">${redoSel.has(x.i)?'✓ להיבחן שוב':'להיבחן שוב'}</button></div>`).join('');
+ $('#redo').disabled=!redoSel.size;
+ const wrong=list.map((x,k)=>({x,r:res[k]})).filter(o=>!o.r||o.r.s<1);
+ $('#revh').hidden=!wrong.length;$('#retry').hidden=!wrong.length;
+ $('#rev').innerHTML=wrong.map(({x,r})=>`<div class="card"><span class="tag">${T[x.t]}</span><p style="margin:0 0 6px;font-weight:600">${esc(x.q)}</p>${r?`<p class="small" style="margin:0 0 6px">${r.s===0.5?'נענתה נכון בניסיון השני':r.s===0?'לא נענתה נכון':'תשובה חלקית'}</p>`:'<p class="small" style="margin:0 0 6px">לא נענתה</p>'}<p style="margin:0">${x.o?`<b>תשובה נכונה: ${esc(x.o[x.a])}.</b> `:''}${esc(x.e+pg(x))}</p></div>`).join('');
+ show('done');
+}
+
+$('#topics').onclick=e=>{const b=e.target.closest('.chip');if(!b)return;const i=+b.dataset.i;sel.has(i)?sel.delete(i):sel.add(i);drawTopics()};
+$('#start').onclick=()=>start(Q.filter(x=>sel.has(x.t)));
+$('#qo').onclick=e=>{const b=e.target.closest('.opt');if(b&&!b.disabled)answer(+b.dataset.i)};
+$('#show').onclick=showOpen;
+$('#self').onclick=e=>{const b=e.target.closest('[data-s]');if(b)selfGrade(+b.dataset.s)};
+$('#next').onclick=next;
+$('#learned').onclick=()=>{remedial=true;load(pickFollowUp())};
+$('#quit').onclick=finish;
+let redoSel=new Set();
+$('#bytopic').onclick=e=>{const b=e.target.closest('.chip');if(!b)return;const i=+b.dataset.i;redoSel.has(i)?redoSel.delete(i):redoSel.add(i);const on=redoSel.has(i);b.setAttribute('aria-pressed',on);b.textContent=on?'✓ להיבחן שוב':'להיבחן שוב';$('#redo').disabled=!redoSel.size};
+$('#redo').onclick=()=>{sel.clear();redoSel.forEach(i=>sel.add(i));start(Q.filter(x=>sel.has(x.t)))};
+$('#again').onclick=()=>{sel.clear();T.forEach((_,i)=>sel.add(i));start(Q)};
+$('#retry').onclick=()=>{const w=list.filter((x,k)=>!res[k]||res[k].s<1);start(w,w.length)};
+drawTopics();
+}
+</script>
+</body>
+</html>

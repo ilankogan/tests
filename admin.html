@@ -1,0 +1,139 @@
+<!DOCTYPE html>
+<html lang="he" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex">
+<title>תוצאות מבחני התרגול</title>
+<link href="https://fonts.googleapis.com/css2?family=Rubik:wght@400;500;700;800&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light dark;
+--bg:light-dark(#ffffff,#0c1a22);--ink:light-dark(#10252f,#e8f1f4);--mute:light-dark(#4d6470,#9bb3bd);
+--deep:#0b4f6c;--sky:light-dark(#e3f3f8,#143340);--line:light-dark(#cfe3ea,#24485a);
+--acc:#ff6b4a;--ok:light-dark(#1d8a52,#4fd18c);--okbg:light-dark(#e2f6ea,#123a27);--bad:light-dark(#c63b2b,#ff8a78);--badbg:light-dark(#fde7e3,#43201b);--mid:light-dark(#a86a00,#f5c463);--midbg:light-dark(#fff3d6,#3a2e10)}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 Rubik,"Segoe UI",Arial,sans-serif;overflow-x:clip}
+header{background:var(--deep);color:#fff;padding:20px 16px 22px}
+.wrap{max-width:1100px;margin:0 auto;padding:0 16px}
+header .wrap{padding:0}
+h1{font-size:clamp(26px,4.5vw,40px);line-height:1.05;margin:0 0 4px;font-weight:800}
+header p{margin:0;color:#bfe3ef}
+main{padding:20px 0 60px}
+.row{display:flex;flex-wrap:wrap;gap:10px;align-items:center}
+input{font:inherit;font-size:16px;min-height:44px;padding:8px 12px;border-radius:10px;border:2px solid var(--line);background:var(--bg);color:var(--ink)}
+.btn{font:inherit;min-height:44px;padding:8px 18px;border-radius:10px;border:0;background:var(--acc);color:#fff;font-weight:700;cursor:pointer}
+.btn.alt{background:transparent;color:var(--ink);border:2px solid var(--line)}
+button:focus-visible,input:focus-visible,summary:focus-visible{outline:3px solid var(--acc);outline-offset:2px}
+.small{font-size:14px;color:var(--mute)}
+.stats{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:10px;margin:18px 0}
+.stat{background:var(--sky);border-radius:14px;padding:12px 14px}
+.stat b{display:block;font-size:28px;line-height:1.1}
+details.test{border:2px solid var(--line);border-radius:16px;margin:12px 0;overflow:hidden}
+details.test[open]{border-color:var(--deep)}
+summary{list-style:none;cursor:pointer;padding:14px 16px;display:grid;grid-template-columns:minmax(0,1fr) auto;gap:4px 14px;align-items:center}
+summary::-webkit-details-marker{display:none}
+.when{font-weight:700;font-size:17px}
+.pct{grid-row:span 2;font-size:34px;font-weight:800;color:var(--acc)}
+.badge{display:inline-block;border-radius:8px;padding:1px 8px;font-size:13px;margin-inline-start:6px;background:var(--sky)}
+.badge.done{background:var(--okbg);color:var(--ok)}.badge.quit{background:var(--midbg);color:var(--mid)}.badge.prog{background:var(--badbg);color:var(--bad)}
+.body{padding:4px 16px 18px;border-top:2px solid var(--line)}
+.tbars{display:grid;gap:8px;margin:12px 0 18px;max-width:560px}
+.tb{display:grid;grid-template-columns:8em minmax(0,1fr) 3.5em;gap:10px;align-items:center}
+.bar{height:12px;background:var(--sky);border-radius:99px;overflow:hidden}.bar i{display:block;height:100%;background:var(--deep)}
+.scroll{overflow-x:auto}
+table{border-collapse:collapse;width:100%;font-size:15px}
+th,td{text-align:start;vertical-align:top;padding:8px 8px;border-bottom:1px solid var(--line)}
+th{font-size:13px;color:var(--mute);font-weight:500;white-space:nowrap}
+td:nth-child(3){min-width:14em}td:nth-child(4),td:nth-child(6){min-width:9em}
+tr.fu td{background:var(--sky)}
+tr.fu td:first-child{border-inline-start:4px solid var(--acc)}
+.pk{display:inline-block;border-radius:6px;padding:1px 7px;margin:1px 0;font-size:14px}
+.pk.w{background:var(--badbg);color:var(--bad);text-decoration:line-through}
+.pk.r{background:var(--okbg);color:var(--ok)}
+.res{white-space:nowrap;font-weight:500}
+.res.first{color:var(--ok)}.res.second{color:var(--mid)}.res.failed{color:var(--bad)}
+.open{white-space:pre-wrap;font-size:14px}
+.msg{padding:14px 16px;border-radius:14px;background:var(--sky)}
+[hidden]{display:none!important}
+@media(max-width:700px){table{font-size:14px}.stack thead{display:none}.stack tr{display:grid;padding-block:10px;border-bottom:1px solid var(--line)}.stack td{display:flow-root;border:0;padding:3px 0;padding-inline-start:7.5em}.stack td::before{content:attr(data-l);float:inline-start;width:7em;margin-inline-start:-7.5em;color:var(--mute);font-size:13px}.stack td:empty{display:none}.stack tr.fu{padding-inline-start:8px}}
+</style>
+</head>
+<body>
+<header><div class="wrap">
+<h1>תוצאות מבחני התרגול</h1>
+<p>מדעים כיתה ז · כל מבחן עם תאריך, ציון, וכל שאלה: מה נבחר בכל ניסיון ומה התשובה הנכונה</p>
+</div></header>
+<main class="wrap">
+<form class="row" id="login">
+<label for="key">מפתח מנהל:</label>
+<input id="key" type="password" autocomplete="current-password" required>
+<button class="btn">הצג תוצאות</button>
+<button class="btn alt" type="button" id="refresh" hidden>רענון</button>
+</form>
+<p class="msg" id="msg" hidden></p>
+<div id="out"></div>
+</main>
+<script>
+{
+const API='https://script.google.com/macros/s/AKfycbxNTGdVFziQPFmHD2yVDT9pTBzzsY6saPoJoygi6Q441PlFA7QG62xEa4dOQF-80Dfkig/exec';
+const $=s=>document.querySelector(s);
+const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const dt=new Intl.DateTimeFormat('he-IL',{weekday:'long',day:'numeric',month:'numeric',year:'numeric',hour:'2-digit',minute:'2-digit'});
+const tm=new Intl.DateTimeFormat('he-IL',{hour:'2-digit',minute:'2-digit'});
+const dur=ms=>{const m=Math.round(ms/60000);return m<1?'פחות מדקה':m<60?`${m} דק׳`:`${Math.floor(m/60)} שע׳ ${m%60} דק׳`};
+const RES={first:'נכון בניסיון 1',second:'נכון בניסיון 2',failed:'לא הצליחה'};
+const ST={completed:['done','הושלם'],'quit early':['quit','הופסק באמצע'],'in progress':['prog','לא הסתיים']};
+let key='';try{key=localStorage.getItem('sci7admin')||''}catch(e){}
+$('#key').value=key;
+
+function msg(t){$('#msg').hidden=!t;$('#msg').textContent=t||''}
+async function load(){
+ if(!API){msg('עדיין לא חובר גיליון התוצאות.');return}
+ msg('טוען…');
+ try{
+  const r=await fetch(API+'?key='+encodeURIComponent(key));
+  const j=await r.json();
+  if(!j.ok){msg('המפתח שגוי.');return}
+  try{localStorage.setItem('sci7admin',key)}catch(e){}
+  $('#refresh').hidden=false;msg('');render(j.results||[]);
+ }catch(e){msg('לא הצלחתי לטעון את התוצאות. בדקו חיבור לאינטרנט ונסו שוב.')}
+}
+function result(it){
+ if(it.type==='open')return it.result==='self'?(it.self===1?'סימנה: נכון':it.self===0.5?'סימנה: חלקית':'סימנה: לא ידעה'):'לא נענתה';
+ return RES[it.result]||'לא נענתה';
+}
+function cls(it){if(it.type==='open')return it.self===1?'first':it.self===0.5?'second':it.result?'failed':'';return it.result||''}
+function render(list){
+ if(!list.length){$('#out').innerHTML='<p class="msg">עוד אין מבחנים שמורים.</p>';return}
+ const fin=list.filter(x=>x.status==='completed');
+ const avg=fin.length?Math.round(fin.reduce((s,x)=>s+(x.pct||0),0)/fin.length):null;
+ let html=`<div class="stats"><div class="stat"><b>${list.length}</b>מבחנים</div><div class="stat"><b>${fin.length}</b>הושלמו עד הסוף</div><div class="stat"><b>${avg==null?'–':avg+'%'}</b>ממוצע במבחנים שהושלמו</div><div class="stat"><b>${esc(list[0].pct??'–')}${list[0].pct==null?'':'%'}</b>במבחן האחרון</div></div>`;
+ html+=list.map((x,i)=>{
+  const st=ST[x.status]||['',esc(x.status)];
+  const items=x.items||[];
+  const main=items.filter(it=>it.kind==='main');
+  const tries=main.filter(it=>it.type!=='open');
+  const end=x.finished||items.reduce((m,it)=>Math.max(m,it.at||0),x.started);
+  const bars=(x.byTopic||[]).map(b=>`<div class="tb"><span>${esc(b.t)}</span><div class="bar"><i style="width:${+b.pc||0}%"></i></div><span>${+b.pc||0}%</span></div>`).join('');
+  const rows=items.map(it=>{
+   const picks=it.type==='open'?`<div class="open">${esc(it.text||'')}</div>`:(it.picks||[]).map((p,k)=>`<span class="pk ${p===it.right?'r':'w'}">${k+1}. ${esc(p)}</span>`).join('<br>');
+   const right=it.type==='open'?`<div class="open small">${esc(it.right)}</div>`:esc(it.right);
+   const n=it.kind==='followup'?`חיזוק<br><span class="small">אחרי ${it.n}</span>`:it.n;
+   return `<tr class="${it.kind==='followup'?'fu':''}"><td>${n}</td><td>${esc(it.topic)}</td><td>${esc(it.q)}${it.page?` <span class="small">(עמ' ${+it.page})</span>`:''}</td><td>${picks||'<span class="small">–</span>'}</td><td>${it.type==='open'?'פתוחה':(it.picks||[]).length}</td><td>${right}</td><td class="res ${cls(it)}">${result(it)}${it.lesson?'<br><span class="small">קראה קטע לימוד</span>':''}</td></tr>`;
+  }).join('');
+  return `<details class="test"${i===0?' open':''}><summary><span class="when">${esc(dt.format(new Date(x.started)))}<span class="badge ${st[0]}">${st[1]}</span></span><span class="pct">${x.pct==null?'–':esc(x.pct)+'%'}</span><span class="small">${esc(x.kind||'')} · ${esc((x.topics||[]).join(', '))} · ${esc(x.answered??main.length)}/${esc(x.total)} שאלות · ${tm.format(new Date(x.started))}–${tm.format(new Date(end))} (${dur(end-x.started)}) · קטעי לימוד: ${esc(x.lessons??items.filter(it=>it.lesson).length)} · שאלות חיזוק: ${items.length-main.length}</span></summary>
+<div class="body">${bars?`<h3>ציון לפי נושאים</h3><div class="tbars">${bars}</div>`:''}
+<p class="small">בניסיונות: ירוק = נכון, אדום מחוק = שגוי. ${tries.length?`נכון בניסיון ראשון: ${tries.filter(t=>t.result==='first').length} מתוך ${tries.length} שאלות סגורות.`:''}</p>
+<div class="scroll"><table class="stack"><thead><tr><th>#</th><th>נושא</th><th>שאלה</th><th>מה נבחר בכל ניסיון</th><th>ניסיונות</th><th>תשובה נכונה</th><th>תוצאה</th></tr></thead><tbody>${rows}</tbody></table></div></div></details>`;
+ }).join('');
+ $('#out').innerHTML=html;
+}
+window.renderResults=render;
+$('#login').onsubmit=e=>{e.preventDefault();key=$('#key').value.trim();load()};
+$('#refresh').onclick=load;
+if(key&&API)load();else if(!API)msg('עדיין לא חובר גיליון התוצאות.');
+}
+</script>
+<script>new MutationObserver(()=>{for(const c of document.querySelectorAll('.stack td:not([data-l])')){let i=0,p=c;while(p=p.previousElementSibling)i+=p.colSpan;c.dataset.l=c.closest('table').rows[0].cells[i]?.textContent||''}}).observe(document,{childList:true,subtree:true})</script>
+</body>
+</html>

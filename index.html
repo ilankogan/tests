@@ -247,6 +247,16 @@ const pg=q=>q.p?` (חוברת עמ' ${q.p})`:'';
 const fmt=n=>n%1?n.toFixed(1):n;
 const sel=new Set(T.map((_,i)=>i));
 let list=[],cur=0,res=[],q=null,tries=0,remedial=false,asked=new Set(),extra=0,lessonsSeen=0;
+// שמירת תוצאות לגיליון Google (נשלח אחרי כל תשובה)
+const API='https://script.google.com/macros/s/AKfycbxNTGdVFziQPFmHD2yVDT9pTBzzsY6saPoJoygi6Q441PlFA7QG62xEa4dOQF-80Dfkig/exec';
+let run=null,E=null;
+function sync(){
+ if(!API||!run)return;
+ const got=res.filter(Boolean).reduce((s,r)=>s+r.s,0);
+ run.answered=res.filter(Boolean).length;run.score=got;
+ if(run.status!=='completed'&&run.status!=='quit early')run.pct=list.length?Math.round(got/list.length*100):0;
+ try{fetch(API,{method:'POST',mode:'no-cors',keepalive:true,headers:{'Content-Type':'text/plain;charset=utf-8'},body:JSON.stringify(run)}).catch(()=>{})}catch(e){}
+}
 
 function shuffle(a){a=a.slice();for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a}
 function mix(x){if(!x.o||x.o===TF)return x;const idx=shuffle(x.o.map((_,i)=>i));return{...x,o:idx.map(i=>x.o[i]),a:idx.indexOf(x.a)}}
@@ -274,14 +284,17 @@ function drawTopics(){
 }
 function show(id){for(const s of ['home','quiz','done'])$('#'+s).hidden=s!==id;scrollTo(0,0)}
 
-function start(pool,n){
+function start(pool,n,kind){
  n=Math.min(n||N,pool.length);
  list=pick(pool,n).sort((a,b)=>a.t-b.t);
  cur=0;res=[];asked=new Set();extra=0;lessonsSeen=0;remedial=false;
+ run={id:Date.now().toString(36)+Math.random().toString(36).slice(2,8),started:Date.now(),kind:kind||(sel.size===T.length?'כל הנושאים':'נושאים נבחרים'),topics:[...new Set(list.map(x=>T[x.t]))],total:list.length,status:'in progress',items:[]};
  show('quiz');load(list[0]);
 }
 function load(src){
  q=mix(src);tries=0;asked.add(src.id);markSeen(src.id);
+ E={n:cur+1,kind:remedial?'followup':'main',topic:T[q.t],q:q.q,type:q.o?(q.o===TF?'tf':'mc'):'open',right:q.o?q.o[q.a]:q.e,picks:[],result:'',lesson:false,page:q.p||null,at:Date.now()};
+ run.items.push(E);
  $('#lesson').hidden=true;$('#qcard').hidden=false;
  const got=res.reduce((s,r)=>s+r.s,0);
  $('#pos').textContent=remedial?`שאלת חיזוק · אחרי שאלה ${cur+1} מתוך ${list.length}`:`שאלה ${cur+1} מתוך ${list.length}`;
@@ -309,19 +322,18 @@ function fb(ok,title,text){
  f.innerHTML='<strong></strong><span></span>';
  f.firstChild.textContent=title;f.lastChild.textContent=text;
 }
-function record(s){
- if(remedial){extra++;return}
- res[cur]={q:list[cur],s,pick:res[cur]?.pick};
-}
 function answer(i){
  const ok=i===q.a,btns=[...$('#qo').children],max=q.o===TF?1:2;
+ E.picks.push(q.o[i]);
  if(ok){
+  E.result=tries===0?'first':'second';
   btns.forEach((b,j)=>{b.disabled=true;if(j===q.a)b.classList.add('ok')});
   const s=tries===0?1:0.5;
   if(!remedial)res[cur]={q:list[cur],s,pick:q.o[i],tries:tries+1};else extra++;
   fb(true,tries===0?'נכון! ✓':'נכון, בניסיון השני ✓',q.e+pg(q));
   $('#tries').hidden=true;
   $('#next').disabled=false;$('#next').textContent=nextLabel();$('#next').focus();
+  sync();
   return;
  }
  tries++;
@@ -329,13 +341,16 @@ function answer(i){
  if(tries<max){
   fb(false,'לא נכון. נסי שוב, נשאר לך ניסיון אחד.','חשבי שוב על מה שלמדת בנושא הזה.');
   drawTries();
+  sync();
   return;
  }
+ E.result='failed';
  btns.forEach((b,j)=>{b.disabled=true;if(j===q.a)b.classList.add('ok')});
  if(!remedial&&!res[cur])res[cur]={q:list[cur],s:0,pick:q.o[i],tries:max};
  fb(false,'לא הצלחת הפעם. התשובה הנכונה: '+q.o[q.a],q.e+pg(q));
  $('#tries').hidden=true;
  failed();
+ sync();
 }
 function failed(){
  $('#next').disabled=false;$('#next').textContent='לקטע הלימוד';
@@ -344,7 +359,7 @@ function failed(){
 function nextLabel(){$('#next').dataset.mode='';return remedial||cur<list.length-1?'לשאלה הבאה':'לסיכום'}
 function showLesson(){
  const k=q.l,[title,paras,pages]=L[k];
- lessonsSeen++;
+ lessonsSeen++;E.lesson=true;sync();
  $('#qcard').hidden=true;$('#lesson').hidden=false;
  $('#lt').textContent=title;
  $('#lx').innerHTML=paras.map(p=>`<p>${p}</p>`).join('');
@@ -374,6 +389,8 @@ function showOpen(){
 function selfGrade(s){
  $('#self').hidden=true;
  const pick=$('#ta').value.trim()||'(לא נכתבה תשובה)';
+ E.text=pick.slice(0,1500);E.result='self';E.self=s;
+ setTimeout(sync,0);
  if(s>0){
   if(!remedial)res[cur]={q:list[cur],s,pick};else extra++;
   $('#next').disabled=false;$('#next').textContent=nextLabel();$('#next').focus();
@@ -394,6 +411,7 @@ function finish(){
  $('#msg').textContent=`${fmt(got)} נקודות מתוך ${tot}. קטעי לימוד שנקראו: ${lessonsSeen}. שאלות חיזוק שנפתרו: ${extra}. `+(pct>=90?'מצוין! את מוכנה למבחן.':pct>=75?'יפה מאוד! כדאי לעבור שוב על השאלות למטה.':pct>=55?'בכיוון הנכון. חזרי על הנושאים החלשים ונסי שוב.':'כדאי לחזור על החומר בחוברת ולנסות שוב.');
  ST.done=true;save();
  const by=T.map((t,i)=>{const r=list.map((x,k)=>[x,res[k]]).filter(([x])=>x.t===i);const s=r.reduce((a,[,x])=>a+(x?x.s:0),0);return{t,i,n:r.length,s,pc:r.length?Math.round(s/r.length*100):0}}).filter(x=>x.n).sort((a,b)=>a.pc-b.pc);
+ if(run){run.status=done.length>=tot?'completed':'quit early';run.pct=pct;run.finished=Date.now();run.lessons=lessonsSeen;run.followups=extra;run.byTopic=by.map(x=>({t:x.t,pc:x.pc,n:x.n}));sync()}
  redoSel=new Set(by.filter(x=>x.pc<80).map(x=>x.i));
  if(!redoSel.size&&by.length)redoSel.add(by[0].i);
  $('#bytopic').innerHTML=by.map(x=>`<div class="tb"><span>${x.t}</span><div class="bar"><i style="width:${x.pc}%"></i></div><span>${x.pc}%</span><button class="chip sm" data-i="${x.i}" aria-pressed="${redoSel.has(x.i)}">${redoSel.has(x.i)?'✓ להיבחן שוב':'להיבחן שוב'}</button></div>`).join('');
@@ -416,7 +434,7 @@ let redoSel=new Set();
 $('#bytopic').onclick=e=>{const b=e.target.closest('.chip');if(!b)return;const i=+b.dataset.i;redoSel.has(i)?redoSel.delete(i):redoSel.add(i);const on=redoSel.has(i);b.setAttribute('aria-pressed',on);b.textContent=on?'✓ להיבחן שוב':'להיבחן שוב';$('#redo').disabled=!redoSel.size};
 $('#redo').onclick=()=>{sel.clear();redoSel.forEach(i=>sel.add(i));start(Q.filter(x=>sel.has(x.t)))};
 $('#again').onclick=()=>{sel.clear();T.forEach((_,i)=>sel.add(i));start(Q)};
-$('#retry').onclick=()=>{const w=list.filter((x,k)=>!res[k]||res[k].s<1);start(w,w.length)};
+$('#retry').onclick=()=>{const w=list.filter((x,k)=>!res[k]||res[k].s<1);start(w,w.length,'תרגול טעויות')};
 drawTopics();
 }
 </script>

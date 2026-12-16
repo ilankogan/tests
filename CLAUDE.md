@@ -3,7 +3,7 @@
 Practice tests for a 7th-grade student, published with GitHub Pages at https://ilankogan.github.io/tests/.
 Each test is one self-contained Hebrew (RTL) HTML file in its own folder. There is no build step.
 
-**Template:** copy `math-grade7/index.html`, the newest and most complete test, and replace only the content: topics, lessons, questions and figures. `science-grade7/index.html` is older and has no hints or explanation figures.
+**Template:** copy `math-grade7/index.html`, the newest and most complete test, and replace only the content: topics, lessons, questions and figures. `science-grade7/index.html` follows the same standard (hints and figures), but its figures are drawings rather than axes.
 
 ## Content
 
@@ -32,7 +32,10 @@ Each test is one self-contained Hebrew (RTL) HTML file in its own folder. There 
   4. Then a follow-up question from the same sub-topic, which does not count in the score.
 - **Hint button** "💡 רמז" on every question, available from the first try:
   - Each question has its own short hint that points the way without giving the answer.
-  - Under the hint: a link to the book plus "ועברי לעמ׳ X". The libri viewer cannot open a specific page.
+  - Under the hint: a link to the book page.
+    - libri.co.il cannot open a specific page: link to the book and add "ועברי לעמ׳ X".
+    - school.kotar.cet.ac.il can: `Viewer.aspx?nBookID=<id>#<N>.0.3.default`, where N is the printed page + 2 in "מדעי החומר לכיתה ז". Check the offset for every new book. It works on a fresh load, which a link with `target="_blank"` gives.
+  - Hebrew labels inside an SVG need `direction:rtl` on the `text` elements, or numbers and words come out in the wrong order.
   - A hint costs no points, but it is recorded (`item.hint`), counted on the end screen and shown in admin.
 - **Figures:** inline SVG, with `direction:ltr` on the SVG.
   - **Question figure:** only when the question needs it. Never a figure that gives the answer away.

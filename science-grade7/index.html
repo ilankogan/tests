@@ -73,6 +73,19 @@ textarea{width:100%;min-height:120px;font:inherit;font-size:16px;padding:12px;bo
 .lesson h2{font-size:clamp(22px,3.4vw,28px);margin:6px 0 12px}
 .lesson p{margin:0 0 10px}
 #learned{margin-top:8px}
+.btn.sm{min-height:40px;padding:6px 16px;font-size:15px}
+.hint{margin-top:12px;padding:12px 16px;border-radius:14px;background:var(--bg);border-inline-start:6px solid #f2b705}
+.hint strong{display:block;margin-bottom:4px}
+.hint a{color:var(--ink);font-weight:700}
+.fig{display:block;width:100%;height:auto;margin:10px auto 4px;background:var(--bg);border-radius:14px;direction:ltr}
+.fig text{font:12px Rubik,Arial,sans-serif;fill:var(--ink);text-anchor:middle;direction:rtl;unicode-bidi:embed}
+.fig .b{font-weight:700;font-size:13px}
+.fig .w{fill:#fff;font-weight:700}
+.fig .m{fill:var(--mute)}
+.fig .ln{stroke:var(--ink);stroke-width:2;fill:none}
+.fig .lm{stroke:var(--mute);stroke-width:1.5;fill:none}
+.fig .ar{stroke:var(--ink);stroke-width:2;fill:none;marker-end:url(#sa)}
+.lesson .fig{max-height:260px}
 </style>
 </head>
 <body>
@@ -107,6 +120,8 @@ textarea{width:100%;min-height:120px;font:inherit;font-size:16px;padding:12px;bo
 <textarea id="ta" placeholder="כתבי כאן את התשובה שלך…"></textarea>
 <div class="row" style="margin-top:10px"><button class="btn alt" id="show">הצג תשובה לדוגמה</button></div>
 </div>
+<div class="row" style="margin-top:14px"><button class="btn alt sm" id="hintb">💡 רמז</button></div>
+<div class="hint" id="hint" hidden></div>
 <div class="fb" id="fb" hidden></div>
 <div class="row" id="self" hidden style="margin-top:12px">
 <span>איך הלך?</span>
@@ -134,7 +149,7 @@ textarea{width:100%;min-height:120px;font:inherit;font-size:16px;padding:12px;bo
 <h2>הציון שלך</h2>
 <div class="score" id="final"></div>
 <p id="msg"></p>
-<p class="small">ציון: תשובה נכונה בניסיון הראשון = נקודה מלאה, בניסיון השני = חצי נקודה. שאלות החיזוק שאחרי קטע לימוד לא נכנסות לציון.</p>
+<p class="small">ציון: תשובה נכונה בניסיון הראשון = נקודה מלאה, בניסיון השני = חצי נקודה. רמז לא מוריד נקודות. שאלות החיזוק שאחרי קטע לימוד לא נכנסות לציון.</p>
 <h2 style="margin-top:24px">ציון לפי נושאים</h2>
 <p class="small">מהנושא החלש לחזק. סמני נושאים כדי להיבחן עליהם שוב (נושאים מתחת ל-80% מסומנים מראש). בכל מבחן חוזר יופיעו שאלות אחרות.</p>
 <div class="tbars" id="bytopic"></div>
@@ -243,6 +258,140 @@ const Q=[
 [4,'metal','סיר בישול עשוי מתכת, אבל הידית שלו מפלסטיק. הסבירו מדוע, בעזרת התכונות של החומרים.',null,null,'גוף הסיר ממתכת כי מתכות מוליכות חום היטב, והחום עובר מהאש לאוכל. הידית מפלסטיק כי פלסטיק אינו מוליך חום טוב (הוא מבודד), ולכן היא לא מתחממת ואפשר לאחוז בה בלי להיכוות.',98]
 ].map((r,i)=>({id:i,t:r[0],l:r[1],q:r[2],o:r[3],a:r[4],e:r[5],p:r[6]}));
 
+// רמזים, לפי סדר השאלות (אינדקס = id של השאלה). רמז מכוון ולא נותן את התשובה.
+const HN=[
+'חשבי על שני הגזים שיחד הם כמעט כל האוויר. איזה מהם תופס יותר משלושה רבעים ממנו?', //0
+'הגז שאנחנו נושמים מהווה בערך חמישית מהאוויר.', //1
+'יש ממנו באוויר רק כמות זעירה, הרבה פחות מאחוז אחד.', //2
+'חפשי את הגז שנמצא באוויר בערך 0.9%, כלומר כמעט אחוז אחד.', //3
+'זה הגז שתופס את רוב האוויר.', //4
+'חשבי על יצורים זעירים שחיים באדמה, ועל מה שחקלאים מוסיפים לאדמה.', //5
+'כשמקררים חנקן מאוד הוא הופך לנוזל קר מאוד. למה טוב משהו קר כל כך?', //6
+'גם במים יש גז מומס. איזה גז יצורים צריכים לנשימה?', //7
+'איזה גז צמחים פולטים, ואנחנו צריכים בכל נשימה?', //8
+'מה נוצר כששורפים דלק, ומה אנחנו נושפים?', //9
+'האם פחמן דו-חמצני כבד או קל מהאוויר? לאן גז כבד הולך?', //10
+'חשבי על הגובה: מי נושם קרוב לרצפת המערה? ואיזה גז מצטבר שם?', //11
+'שתי תכונות: האם הוא מאפשר בעירה, והאם הוא שוקע או עולה.', //12
+'חשבי מה יוצר את הבועות בסודה.', //13
+'חשבי על מה שפולט פחמן דו-חמצני, ועל מי שקולט אותו מהאוויר.', //14
+'חשבי על אסון הינדנבורג ב-1937. מה קרה לספינה?', //15
+'צריך גז שקל מהאוויר כמו מימן, אבל לא נדלק.', //16
+'האם מימן קל או כבד מהאוויר? לאן גז קל בורח?', //17
+'איזה גז שימש בעבר למילוי כדורים פורחים, כי הוא קל מאוד?', //18
+'איזה גז מעודד בעירה?', //19
+'מי סיד הם חומר בוחן לגז אחד מסוים, הגז שנפלט בנשימה ובבעירה.', //20
+'איזה גז דליק מאוד?', //21
+'איזה גז לא מאפשר בעירה ומשמש במטפים?', //22
+'מה קורה למסה של כדור כשמנפחים אותו? מה זה אומר על האוויר?', //23
+'אפשר לדחוס גז. מה קורה לכמות האוויר כשמכניסים עוד אוויר לכדור שכבר מלא?', //24
+'חשבי על האוויר בתוך כדור: האם הוא נשאר רק בחלק מהכדור?', //25
+'אפשר לדחוס גז, ולכן באותו נפח יכולה להיות כמות שונה. איזו מדידה כן מלמדת על הכמות?', //26
+'השווי בארבע נקודות: אחוז באוויר, למה הגז חשוב, האם הוא כבד או קל מהאוויר, ואיך מזהים אותו.', //27
+'איזה גז מעודד בעירה ואיזה גז דליק? מה עושים עם קיסם עומם, ומה עם קיסם דולק?', //28
+'הצמח מייצר ממנו סוכר. זה הגז שאנחנו נושפים.', //29
+'זה הגז שאנחנו צריכים לנשימה.', //30
+'הצמח מייצר לעצמו מזון.', //31
+'בדקי את הכיוון: איזה גז נכנס לצמח, ואיזה יוצא ממנו?', //32
+'צמח צריך השקיה, ובחושך הוא לא יכול לבצע פוטוסינתזה.', //33
+'עצים קולטים פחמן דו-חמצני מהאוויר. מה יקרה כשיהיו פחות עצים?', //34
+'מה הצמחים מוסיפים לאוויר, ומה הם מייצרים?', //35
+'ענו בשלושה חלקים: מה נקלט, מה הצמח צריך כדי שהתהליך יקרה, ומה נוצר ונפלט.', //36
+'חשבי על מים בכוס ובבקבוק: האם הצורה נשארת? האם הכמות משתנה?', //37
+'חשבי על מזרק סגור עם מים: האם אפשר לדחוף את הבוכנה פנימה?', //38
+'האם כמות המים השתנתה, או רק הכלי שהם נמצאים בו?', //39
+'מים שהרחיקו מהם את כל החומרים המומסים, בתהליך מיוחד.', //40
+'השם בא ממה שיש בתוכם. מה המים פוגשים כשהם עוברים באדמה?', //41
+'מה קורה לכפית סוכר בכוס מים?', //42
+'השווי שלוש תכונות: צורה, נפח, והאם אפשר לדחוס. חשבי על מזרק סגור עם מים ועם אוויר.', //43
+'חשבי על קובייה: האם היא זורמת? האם הצורה שלה משתנה מעצמה?', //44
+'שינינו רק את הצורה. האם הוספנו פלסטלינה או הורדנו ממנה?', //45
+'ג׳לי הוא רשת של סיבים. מה כלוא בתוך הרשת?', //46
+'מה היה קורה לכיסא אם הצורה שלו הייתה משתנה?', //47
+'כדי לחתוך או לשרוט חומר אחר, צריך להיות קשה ממנו.', //48
+'חפשי את החומר שאינו זורם, גם אם הוא רך.', //49
+'הסתכלי על גרגר אחד של מלח: האם הוא זורם?', //50
+'חשבי על סלעים שנשחקים לאורך זמן לחתיכות קטנות מאוד.', //51
+'האם כל גרגר באבקה משנה צורה, או שרק האבקה כולה נשפכת?', //52
+'הבחיני בין האבקה כולה לבין גרגר אחד שלה.', //53
+'מתכות מבריקות ומוליכות חשמל. מה ברשימה לא כזה?', //54
+'לפי החוברת יש מתכת אחת יוצאת דופן. חפשי אותה בעמוד.', //55
+'האם יש מתכת אחת שאינה מוצקה?', //56
+'המילה קשורה לערבוב. מה מערבבים עם מתכת, ולמה?', //57
+'בתשובות יש שלוש מתכות וחומר אחד שאינו מתכת.', //58
+'חשבי על חוטי חשמל ועל סירים, ועל איך נראית מתכת מלוטשת.', //59
+'האדם משתמש במתכות כבר אלפי שנים.', //60
+'הידע איך מייצרים ברזל היה יתרון צבאי. מה עושים עם ידע כזה?', //61
+'מה עובר בחוט החשמל? איזו תכונה של מתכות מתאימה לזה?', //62
+'למה בכלל מייצרים סגסוגות?', //63
+'חשבי על שתי תכונות: מה מוליך חום ומה מבודד. איזה חלק צריך להתחמם, ואיזה לא?' //64
+];
+
+// שרטוטים (SVG)
+const S=(w,h,b)=>`<svg class="fig" viewBox="0 0 ${w} ${h}" style="max-width:${Math.round(w*1.35)}px" role="img" aria-label="שרטוט" xmlns="http://www.w3.org/2000/svg"><defs><marker id="sa" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0L10,5L0,10z" style="fill:var(--ink)"/></marker></defs>${b}</svg>`;
+const tx=(x,y,s,c='')=>`<text x="${x}" y="${y}"${c?` class="${c}"`:''}>${s}</text>`;
+const flame=(x,y)=>`<path d="M${x},${y-16} q8,9 0,17 q-8,-8 0,-17z" style="fill:var(--acc)"/>`;
+// הרכב האוויר (עמ׳ 82)
+const AIR=S(340,110,`<rect x="20" y="20" width="234" height="40" style="fill:var(--deep)"/><rect x="254" y="20" width="63" height="40" style="fill:var(--acc)"/><rect x="317" y="20" width="4" height="40" style="fill:var(--mute)"/>`
+ +tx(137,45,'חנקן כ-78%','w')+tx(285,45,'חמצן 21%','w')+`<line x1="319" y1="62" x2="319" y2="76" class="lm"/>`
+ +`<text x="321" y="92" style="text-anchor:start">ארגון כ-0.9%, פחמן דו-חמצני כ-0.04% ועוד</text>`);
+// גזים כבדים וקלים מהאוויר (עמ׳ 83–84)
+const DENS=S(300,200,`<rect x="60" y="15" width="180" height="170" rx="8" class="lm"/><rect x="62" y="150" width="176" height="33" style="fill:var(--acc);fill-opacity:.3"/>`
+ +`<circle cx="150" cy="45" r="16" style="fill:var(--sky);stroke:var(--deep);stroke-width:2"/><line x1="150" y1="61" x2="150" y2="75" class="lm"/>`+tx(185,50,'↑','b')
+ +tx(150,92,'מימן, הליום: קלים','b')+tx(150,108,'מהאוויר, עולים')+tx(150,128,'אוויר','m')+tx(150,145,'↓','b')
+ +tx(150,172,'פחמן דו-חמצני: כבד, שוקע','b'));
+// מערת הכלבים (עמ׳ 85)
+const CAVE=S(320,215,`<path d="M10,175 L10,85 Q160,0 310,85 L310,175" class="lm"/><line x1="10" y1="175" x2="310" y2="175" class="ln"/>`
+ +`<rect x="11" y="140" width="298" height="34" style="fill:var(--acc);fill-opacity:.3"/>`+tx(160,200,'למטה: שכבת פחמן דו-חמצני, דלה בחמצן','b')
+ +`<ellipse cx="80" cy="157" rx="22" ry="8" style="fill:var(--mute)"/><circle cx="105" cy="149" r="7" style="fill:var(--mute)"/><path d="M65,163v11M95,163v11" class="lm"/>`+tx(85,132,'כלב')
+ +`<circle cx="190" cy="62" r="9" class="ln"/><path d="M190,71v60M190,131l-10,43M190,131l10,43M190,88l-15,25M190,88l15,25" class="ln"/>`+tx(190,45,'אדם: הראש מעל השכבה'));
+// זיהוי גזים (עמ׳ 84)
+const tube=(c,top)=>`<path d="M${c-14},${top} v100 a14,14 0 0 0 28,0 v-100" class="ln"/>`;
+const ID=S(390,215,tube(65,60)+`<line x1="65" y1="10" x2="65" y2="80" style="stroke:#a8794a;stroke-width:4"/>`+flame(65,82)+tx(65,185,'חמצן','b')+tx(65,202,'קיסם עומם מתלקח')
+ +`<path d="M181,160 v-100 a14,14 0 0 1 28,0 v100" class="ln"/><line x1="195" y1="205" x2="195" y2="170" style="stroke:#a8794a;stroke-width:4"/>`+flame(195,170)+tx(140,110,'פתח')+tx(140,124,'למטה')+tx(195,16,'מימן','b')+tx(195,32,'קיסם דולק: הגז נדלק')
+ +tube(325,60)+`<rect x="312" y="120" width="26" height="45" style="fill:var(--mute);fill-opacity:.55"/><line x1="325" y1="10" x2="325" y2="80" style="stroke:#a8794a;stroke-width:4"/><circle cx="325" cy="82" r="3" style="fill:var(--ink)"/>`
+ +tx(325,185,'פחמן דו-חמצני','b')+tx(325,202,'קיסם נכבה, מי סיד עכורים'));
+// פוטוסינתזה (עמ׳ 83, 86)
+const PHOTO=S(340,205,`<circle cx="40" cy="35" r="16" style="fill:#f2b705"/>`+tx(40,68,'אור','b')+`<line x1="60" y1="48" x2="135" y2="88" class="ar"/>`
+ +`<path d="M120,112 Q170,45 235,102 Q178,170 120,112Z" style="fill:var(--ok);fill-opacity:.3;stroke:var(--ok);stroke-width:2"/>`+tx(178,113,'סוכר','b')
+ +`<line x1="15" y1="125" x2="115" y2="114" class="ar"/>`+tx(62,145,'פחמן דו-חמצני','b')
+ +`<line x1="178" y1="200" x2="178" y2="148" class="ar"/>`+tx(205,190,'מים','b')
+ +`<line x1="238" y1="98" x2="325" y2="80" class="ar"/>`+tx(290,68,'חמצן','b'));
+// מצבי צבירה (עמ׳ 90–92, 96)
+const jar=c=>`<path d="M${c-42},38 V130 H${c+42} V38" class="ln"/>`;
+const dots=[[-30,50],[-10,62],[15,48],[30,70],[-25,85],[5,90],[25,105],[-32,118],[-5,115],[20,124],[-15,100],[32,90]];
+const STATES=S(390,200,jar(65)+`<line x1="20" y1="38" x2="110" y2="38" class="ln"/>`+dots.map(([x,y])=>`<circle cx="${65+x}" cy="${y}" r="4" style="fill:var(--deep)"/>`).join('')
+ +tx(65,152,'גז','b')+tx(65,168,'ממלא את כל הכלי')+tx(65,184,'אפשר לדחוס')
+ +jar(195)+`<rect x="154" y="92" width="82" height="37" style="fill:var(--deep);fill-opacity:.45"/>`+tx(195,152,'נוזל','b')+tx(195,168,'מקבל את צורת הכלי')+tx(195,184,'נפח קבוע')
+ +jar(325)+`<rect x="303" y="88" width="44" height="41" style="fill:var(--mute)"/>`+tx(325,152,'מוצק','b')+tx(325,168,'צורה ונפח קבועים')+tx(325,184,'לא זורם'));
+// מזרק סגור: אוויר נדחס, מים לא (עמ׳ 92)
+const syr=(y,pos,fill)=>`<rect x="140" y="${y}" width="10" height="30" style="fill:var(--ink)"/><rect x="150" y="${y}" width="190" height="30" class="ln"/>${fill}<rect x="${pos}" y="${y+2}" width="6" height="26" style="fill:var(--ink)"/><line x1="${pos+6}" y1="${y+15}" x2="370" y2="${y+15}" class="ln"/>`;
+const COMP=S(380,150,tx(260,22,'אוויר: נדחס, הבוכנה זזה פנימה','b')+syr(30,215,[[160,40],[175,52],[190,38],[200,50],[168,50],[185,45],[205,40],[160,52]].map(([x,y])=>`<circle cx="${x}" cy="${y}" r="3" style="fill:var(--deep)"/>`).join(''))
+ +tx(260,102,'מים: לא נדחסים, הבוכנה כמעט לא זזה','b')+syr(110,325,`<rect x="151" y="111" width="174" height="28" style="fill:var(--deep);fill-opacity:.45"/>`));
+// אבקה (עמ׳ 96)
+const grain=(x,y)=>`<path d="M${x-8},${y-3} L${x-2},${y-9} L${x+7},${y-6} L${x+8},${y+4} L${x},${y+8} L${x-7},${y+5}Z" style="fill:#c9a35a;stroke:#8a6a2e"/>`;
+const POWDER=S(330,160,`<path d="M20,130 Q90,45 160,130Z" style="fill:#d8b56a"/>`+tx(90,150,'אבקה (חול, קמח, מלח)','b')
+ +`<line x1="125" y1="95" x2="190" y2="80" class="lm" style="stroke-dasharray:4 3"/><circle cx="250" cy="78" r="58" class="lm"/>`
+ +[[225,55],[255,50],[280,68],[230,85],[262,82],[245,108],[275,100],[215,108]].map(([x,y])=>grain(x,y)).join('')+tx(250,152,'כל גרגר הוא מוצק קטן','b'));
+// סגסוגת: פלדה (עמ׳ 98). מימין לשמאל: ברזל + פחמן = פלדה
+const box=(x,w,s,f)=>`<rect x="${x}" y="25" width="${w}" height="40" rx="8" style="fill:${f}"/>`+tx(x+w/2,50,s,'w');
+const ALLOY=S(340,118,box(250,80,'ברזל','var(--mute)')+tx(235,52,'+','b')+box(140,80,'פחמן','#444')+tx(125,52,'=','b')+box(10,100,'פלדה','var(--deep)')+tx(60,86,'סגסוגת','b')+tx(60,104,'חזקה יותר מברזל'));
+// סיר: גוף ממתכת וידית מפלסטיק (עמ׳ 98)
+const POT=S(320,165,`<rect x="40" y="55" width="160" height="70" rx="6" style="fill:var(--mute)"/><rect x="200" y="78" width="100" height="16" rx="8" style="fill:#7a4b2a"/>`
+ +flame(85,150)+flame(120,150)+flame(155,150)+tx(120,45,'מתכת: מוליכה חום','b')+tx(255,70,'פלסטיק: מבודד','b')+tx(120,95,'גוף הסיר','w'));
+
+// שרטוט בהסבר אחרי התשובה, לפי id
+const EF={0:AIR,1:AIR,2:AIR,3:AIR,4:AIR,10:DENS,11:CAVE,12:DENS,17:DENS,18:DENS,19:ID,20:ID,21:ID,22:ID,28:ID,
+24:COMP,26:COMP,38:COMP,43:COMP,25:STATES,37:STATES,39:STATES,44:STATES,47:STATES,
+29:PHOTO,30:PHOTO,31:PHOTO,32:PHOTO,33:PHOTO,34:PHOTO,35:PHOTO,36:PHOTO,
+50:POWDER,51:POWDER,52:POWDER,53:POWDER,57:ALLOY,58:ALLOY,63:ALLOY,59:POT,64:POT};
+// שרטוט בקטע הלימוד
+const LF={air:AIR,co2:CAVE,h2:DENS,id:ID,gas:COMP,photo:PHOTO,liq:STATES,solid:STATES,powder:POWDER,metal:ALLOY};
+Q.forEach(x=>{x.h=HN[x.id]||'';x.ef=EF[x.id]||''});
+// קישור לחוברת בכותר: מספר העמוד בכתובת גדול ב-2 מהמספר המודפס
+const pageOf=q=>q.p||parseInt(L[q.l][2]);
+const BOOK=p=>`https://school.kotar.cet.ac.il/KotarApp/Viewer.aspx?nBookID=96809199#${p+2}.0.3.default`;
+
 const $=s=>document.querySelector(s);
 const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const pg=q=>q.p?` (חוברת עמ' ${q.p})`:'';
@@ -347,6 +496,7 @@ function load(src,resumed){
  $('#qt').textContent=(remedial?'שאלת חיזוק · ':'')+T[q.t]+(q.o?(q.o===TF?' · נכון / לא נכון':''):' · שאלה פתוחה');
  $('#qq').textContent=q.q;
  $('#fb').hidden=true;$('#self').hidden=true;$('#next').disabled=true;$('#next').textContent='לשאלה הבאה';
+ $('#hint').hidden=true;$('#hint').innerHTML='';$('#hintb').hidden=false;
  if(q.o){
   $('#open').hidden=true;
   $('#qo').innerHTML=q.o.map((_,i)=>`<button class="opt" data-i="${i}"></button>`).join('');
@@ -359,18 +509,25 @@ function load(src,resumed){
   for(const p of E.picks){const k=q.o.indexOf(p);if(k>=0){btns[k].classList.add('bad');btns[k].disabled=true}}
   fb(false,'לא נכון. נסי שוב, נשאר לך ניסיון אחד.','חשבי שוב על מה שלמדת בנושא הזה.');
  }
+ if(resumed&&E.hint)showHint();
  drawTries();
  persist();
+}
+function showHint(){
+ const h=$('#hint');h.hidden=false;$('#hintb').hidden=true;
+ const p=pageOf(q);
+ h.innerHTML=`<strong>💡 רמז</strong><span>${esc(q.h)}</span><p class="small" style="margin:8px 0 0">📖 <a href="${BOOK(p)}" target="_blank" rel="noopener">פתחי את החוברת בעמ׳ ${p}</a></p>`;
+ if(E&&!E.hint){E.hint=true;sync()}
 }
 function drawTries(){
  const left=q.o?(q.o===TF?1:2)-tries:null;
  $('#tries').hidden=left===null;
  if(left!==null)$('#tries').textContent=left===2?'2 ניסיונות':left===1?(q.o===TF?'ניסיון אחד':'נשאר ניסיון אחד'):'';
 }
-function fb(ok,title,text){
+function fb(ok,title,text,fig){
  const f=$('#fb');f.hidden=false;f.className='fb '+(ok===null?'':ok?'ok':'bad');
- f.innerHTML='<strong></strong><span></span>';
- f.firstChild.textContent=title;f.lastChild.textContent=text;
+ f.innerHTML='<strong></strong><span></span>'+(fig||'');
+ f.children[0].textContent=title;f.children[1].textContent=text;
 }
 function answer(i){
  const ok=i===q.a,btns=[...$('#qo').children],max=q.o===TF?1:2;
@@ -380,8 +537,8 @@ function answer(i){
   btns.forEach((b,j)=>{b.disabled=true;if(j===q.a)b.classList.add('ok')});
   const s=tries===0?1:0.5;
   if(!remedial)res[cur]={q:list[cur],s,pick:q.o[i],tries:tries+1};else extra++;
-  fb(true,tries===0?'נכון! ✓':'נכון, בניסיון השני ✓',q.e+pg(q));
-  $('#tries').hidden=true;
+  fb(true,tries===0?'נכון! ✓':'נכון, בניסיון השני ✓',q.e+pg(q),q.ef);
+  $('#tries').hidden=true;$('#hintb').hidden=true;
   $('#next').disabled=false;$('#next').textContent=nextLabel();$('#next').focus();
   sync();
   return;
@@ -397,8 +554,8 @@ function answer(i){
  E.result='failed';
  btns.forEach((b,j)=>{b.disabled=true;if(j===q.a)b.classList.add('ok')});
  if(!remedial&&!res[cur])res[cur]={q:list[cur],s:0,pick:q.o[i],tries:max};
- fb(false,'לא הצלחת הפעם. התשובה הנכונה: '+q.o[q.a],q.e+pg(q));
- $('#tries').hidden=true;
+ fb(false,'לא הצלחת הפעם. התשובה הנכונה: '+q.o[q.a],q.e+pg(q),q.ef);
+ $('#tries').hidden=true;$('#hintb').hidden=true;
  failed();
  sync();
 }
@@ -412,7 +569,7 @@ function showLesson(again){
  if(!again){lessonsSeen++;E.lesson=true;sync()}
  $('#qcard').hidden=true;$('#lesson').hidden=false;
  $('#lt').textContent=title;
- $('#lx').innerHTML=paras.map(p=>`<p>${p}</p>`).join('');
+ $('#lx').innerHTML=paras.map(p=>`<p>${p}</p>`).join('')+(LF[k]||'');
  $('#lp').textContent=`מתוך החוברת "מדעי החומר לכיתה ז", עמ' ${pages}`;
  $('#next').disabled=true;$('#next').textContent='לשאלה הבאה';$('#next').dataset.mode='';
  scrollTo(0,0);$('#learned').focus();
@@ -432,8 +589,8 @@ function pickFollowUp(){
  return Q.find(x=>x.id===q.id);
 }
 function showOpen(){
- $('#show').disabled=true;
- fb(null,'תשובה לדוגמה',q.e+pg(q));
+ $('#show').disabled=true;$('#hintb').hidden=true;
+ fb(null,'תשובה לדוגמה',q.e+pg(q),q.ef);
  $('#self').hidden=false;
 }
 function selfGrade(s){
@@ -457,18 +614,19 @@ function next(){
 function finish(){
  const done=res.filter(Boolean),tot=list.length,got=done.reduce((s,r)=>s+r.s,0);
  const pct=Math.round(got/tot*100);
+ const hints=run?run.items.filter(i=>i.hint).length:0;
  $('#final').textContent=pct;
- $('#msg').textContent=`${fmt(got)} נקודות מתוך ${tot}. קטעי לימוד שנקראו: ${lessonsSeen}. שאלות חיזוק שנפתרו: ${extra}. `+(pct>=90?'מצוין! את מוכנה למבחן.':pct>=75?'יפה מאוד! כדאי לעבור שוב על השאלות למטה.':pct>=55?'בכיוון הנכון. חזרי על הנושאים החלשים ונסי שוב.':'כדאי לחזור על החומר בחוברת ולנסות שוב.');
+ $('#msg').textContent=`${fmt(got)} נקודות מתוך ${tot}. רמזים שנפתחו: ${hints}. קטעי לימוד שנקראו: ${lessonsSeen}. שאלות חיזוק שנפתרו: ${extra}. `+(pct>=90?'מצוין! את מוכנה למבחן.':pct>=75?'יפה מאוד! כדאי לעבור שוב על השאלות למטה.':pct>=55?'בכיוון הנכון. חזרי על הנושאים החלשים ונסי שוב.':'כדאי לחזור על החומר בחוברת ולנסות שוב.');
  ST.done=true;save();
  const by=T.map((t,i)=>{const r=list.map((x,k)=>[x,res[k]]).filter(([x])=>x.t===i);const s=r.reduce((a,[,x])=>a+(x?x.s:0),0);return{t,i,n:r.length,s,pc:r.length?Math.round(s/r.length*100):0}}).filter(x=>x.n).sort((a,b)=>a.pc-b.pc);
- if(run){run.status=done.length>=tot?'completed':'quit early';run.pct=pct;run.finished=Date.now();run.lessons=lessonsSeen;run.followups=extra;run.byTopic=by.map(x=>({t:x.t,pc:x.pc,n:x.n}));sync()}
+ if(run){run.status=done.length>=tot?'completed':'quit early';run.pct=pct;run.finished=Date.now();run.lessons=lessonsSeen;run.followups=extra;run.hints=hints;run.byTopic=by.map(x=>({t:x.t,pc:x.pc,n:x.n}));sync()}
  redoSel=new Set(by.filter(x=>x.pc<80).map(x=>x.i));
  if(!redoSel.size&&by.length)redoSel.add(by[0].i);
  $('#bytopic').innerHTML=by.map(x=>`<div class="tb"><span>${x.t}</span><div class="bar"><i style="width:${x.pc}%"></i></div><span>${x.pc}%</span><button class="chip sm" data-i="${x.i}" aria-pressed="${redoSel.has(x.i)}">${redoSel.has(x.i)?'✓ להיבחן שוב':'להיבחן שוב'}</button></div>`).join('');
  $('#redo').disabled=!redoSel.size;
  const wrong=list.map((x,k)=>({x,r:res[k]})).filter(o=>!o.r||o.r.s<1);
  $('#revh').hidden=!wrong.length;$('#retry').hidden=!wrong.length;
- $('#rev').innerHTML=wrong.map(({x,r})=>`<div class="card"><span class="tag">${T[x.t]}</span><p style="margin:0 0 6px;font-weight:600">${esc(x.q)}</p>${r?`<p class="small" style="margin:0 0 6px">${r.s===0.5?'נענתה נכון בניסיון השני':r.s===0?'לא נענתה נכון':'תשובה חלקית'}</p>`:'<p class="small" style="margin:0 0 6px">לא נענתה</p>'}<p style="margin:0">${x.o?`<b>תשובה נכונה: ${esc(x.o[x.a])}.</b> `:''}${esc(x.e+pg(x))}</p></div>`).join('');
+ $('#rev').innerHTML=wrong.map(({x,r})=>`<div class="card"><span class="tag">${T[x.t]}</span><p style="margin:0 0 6px;font-weight:600">${esc(x.q)}</p>${r?`<p class="small" style="margin:0 0 6px">${r.s===0.5?'נענתה נכון בניסיון השני':r.s===0?'לא נענתה נכון':'תשובה חלקית'}</p>`:'<p class="small" style="margin:0 0 6px">לא נענתה</p>'}<p style="margin:0">${x.o?`<b>תשובה נכונה: ${esc(x.o[x.a])}.</b> `:''}${esc(x.e+pg(x))}</p>${x.ef||''}</div>`).join('');
  show('done');
 }
 
@@ -476,6 +634,7 @@ $('#topics').onclick=e=>{const b=e.target.closest('.chip');if(!b)return;const i=
 $('#start').onclick=()=>start(Q.filter(x=>sel.has(x.t)));
 $('#qo').onclick=e=>{const b=e.target.closest('.opt');if(b&&!b.disabled)answer(+b.dataset.i)};
 $('#show').onclick=showOpen;
+$('#hintb').onclick=showHint;
 $('#self').onclick=e=>{const b=e.target.closest('[data-s]');if(b)selfGrade(+b.dataset.s)};
 $('#next').onclick=next;
 $('#learned').onclick=()=>{remedial=true;load(pickFollowUp())};

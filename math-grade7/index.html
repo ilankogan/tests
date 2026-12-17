@@ -48,7 +48,8 @@ textarea{width:100%;min-height:120px;font:inherit;font-size:16px;padding:12px;bo
 .fb{margin-top:16px;padding:14px 16px;border-radius:14px;background:var(--bg);border-inline-start:6px solid var(--deep)}
 .fb.ok{border-color:var(--ok)}.fb.bad{border-color:var(--bad)}
 .fb strong{display:block;margin-bottom:4px}
-.resumed{margin:12px 0 0;padding:8px 14px;border-radius:12px;background:var(--sky);font-weight:500}
+.resumed{margin:12px 0 18px;padding:8px 14px;border-radius:12px;background:var(--sky);font-weight:500;display:flex;flex-wrap:wrap;gap:10px;align-items:center;justify-content:space-between}
+.resumed[hidden]{display:none}
 .nav{margin-top:18px;justify-content:space-between}
 .score{font-size:clamp(56px,12vw,96px);font-weight:800;line-height:1;color:var(--acc)}
 .tbars{display:grid;gap:10px;margin:18px 0}
@@ -121,7 +122,7 @@ textarea{width:100%;min-height:120px;font:inherit;font-size:16px;padding:12px;bo
 <section id="quiz" hidden>
 <div class="meta"><span id="pos"></span><span id="pts"></span></div>
 <div class="bar"><i id="prog"></i></div>
-<p class="resumed" id="resumed" hidden>ממשיכים מאיפה שהפסקת ✓</p>
+<div class="resumed" id="resumed" hidden><span>ממשיכים מאיפה שהפסקת ✓</span><button class="btn alt sm" id="restart1">התחלה מחדש</button></div>
 
 <div class="card" id="qcard">
 <span class="tag" id="qt"></span> <span class="tag try" id="tries"></span>
@@ -152,7 +153,7 @@ textarea{width:100%;min-height:120px;font:inherit;font-size:16px;padding:12px;bo
 </div>
 
 <div class="row nav">
-<button class="btn alt" id="quit">סיום מוקדם</button>
+<div class="row"><button class="btn alt" id="quit">סיום מוקדם</button><button class="btn alt sm" id="restart">התחלה מחדש</button></div>
 <button class="btn" id="next" disabled>לשאלה הבאה</button>
 </div>
 </section>
@@ -1067,6 +1068,20 @@ $('#self').onclick=e=>{const b=e.target.closest('[data-s]');if(b)selfGrade(+b.da
 $('#next').onclick=next;
 $('#learned').onclick=()=>{remedial=true;load(pickFollowUp())};
 $('#quit').onclick=finish;
+// התחלה מחדש: המבחן הנוכחי נרשם כ"הופסק באמצע", והמכשיר מתחיל מבחן חדש של 30 שאלות
+function restart(){
+ if(!confirm('להתחיל מבחן חדש? ההתקדמות במבחן הנוכחי תימחק'))return;
+ if(run&&run.status==='in progress'){
+  const done=res.filter(Boolean),got=done.reduce((s,r)=>s+r.s,0);
+  run.status='quit early';run.pct=list.length?Math.round(got/list.length*100):0;run.finished=Date.now();
+  run.answered=done.length;run.score=got;run.lessons=lessonsSeen;run.followups=extra;run.hints=run.items.filter(i=>i.hint).length;
+  run.seq=(run.seq||0)+1;if(API)post(); // נשלח מיד, לפני שהמבחן החדש מחליף אותו
+ }
+ try{localStorage.removeItem(CUR)}catch(e){}
+ sel.clear();T.forEach((_,i)=>sel.add(i));
+ start(Q);
+}
+$('#restart').onclick=restart;$('#restart1').onclick=restart;
 addEventListener('pagehide',persist);
 let redoSel=new Set();
 $('#bytopic').onclick=e=>{const b=e.target.closest('.chip');if(!b)return;const i=+b.dataset.i;redoSel.has(i)?redoSel.delete(i):redoSel.add(i);const on=redoSel.has(i);b.setAttribute('aria-pressed',on);b.textContent=on?'✓ להיבחן שוב':'להיבחן שוב';$('#redo').disabled=!redoSel.size};

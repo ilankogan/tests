@@ -17,12 +17,16 @@ a.test{display:block;background:var(--card);border:1px solid var(--line);border-
 a.test:hover{border-color:var(--acc)}
 a.test b{display:block;font-size:1.15rem;color:var(--acc)}
 a.test span{color:var(--muted);font-size:.95rem}
+h2{font-size:1.3rem;margin:28px 0 12px;padding-bottom:6px;border-bottom:2px solid var(--line)}
+h2:first-of-type{margin-top:0}
+.empty{color:var(--muted);border:1px dashed var(--line);border-radius:14px;padding:18px 20px}
 </style>
 </head>
 <body>
 <main>
 <h1>מבחני תרגול</h1>
-<p>בחרי מבחן:</p>
+<p>בחרו כיתה ומבחן:</p>
+<h2>כיתה ז׳</h2>
 <a class="test" href="science-grade7/">
  <b>מדעים, כיתה ז׳: גזים, נוזלים, מוצקים ומתכות</b>
  <span>"מדעי החומר לכיתה ז", עמ' 79–86, 90–92, 95–98 · 30 שאלות · נוצר: 14.12.2026</span>
@@ -31,6 +35,8 @@ a.test span{color:var(--muted);font-size:.95rem}
  <b>מתמטיקה, כיתה ז׳: מערכת צירים, מספרים מכוונים וזוויות</b>
  <span>עמ' 7–34, 39–58, 62–99, 102–114, 119–152, 185–269, 313–319 · 30 שאלות · נוצר: 16.12.2026</span>
 </a>
+<h2>כיתה ה׳</h2>
+<div class="empty">עוד אין מבחנים לכיתה ה׳.</div>
 </main>
 </body>
 </html>

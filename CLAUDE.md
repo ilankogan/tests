@@ -54,7 +54,7 @@ Each test is one self-contained Hebrew (RTL) HTML file in its own folder. There 
 ## Wiring a new test
 
 1. Create the folder `<subject>-grade<N>/index.html`.
-2. Add a card to the root `index.html` inside its grade's `<section id="gradeN">` (the page shows a grade picker first, then only that grade's tests; the user wants each child to see only their own grade's tests). Remove that grade's "עוד אין מבחנים" placeholder. A new grade needs a picker button, a section and an entry in the `GRADES` array. Card text: name, pages, "30 שאלות" and the date. Two children use the site (grade 7 girl, grade 5 boy), so address grade-5 tests in masculine/neutral Hebrew, not "בחרי".
+2. Add one entry to the `TESTS` array in the root `index.html`: `{grade, subject, href, date:'dd.mm.yyyy', topic, info}`. The page goes grade → subject → that subject's tests sorted newest first (the user wants each child to see only their own grade, and tests grouped by subject). Cards show the date first, then the topic (no "נוצר:" label), then `info` (pages · 30 שאלות). A new subject needs an entry in `SUBJECTS`; a new grade one in `GRADES`. Every test also has a "🏠 בית" pill button at the top, on every screen, linking to `../#gradeN` (its grade's list). Two children use the site (grade 7 girl, grade 5 boy), so address grade-5 tests in masculine/neutral Hebrew, not "בחרי".
 3. Add an entry to the `TESTS` array in `admin.html`.
 4. In Google Drive (the user's personal account, in the browser pane), create a subfolder named after the test folder inside My Drive > "Practice tests".
    - Never touch the results Sheet or its Apps Script.

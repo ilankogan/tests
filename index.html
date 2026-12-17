@@ -14,29 +14,67 @@ main{max-width:640px;margin:0 auto;padding:40px 20px}
 h1{font-size:1.8rem;margin:0 0 4px}
 p{color:var(--muted);margin:0 0 28px}
 a.test{display:block;background:var(--card);border:1px solid var(--line);border-radius:14px;padding:18px 20px;margin-bottom:12px;color:inherit;text-decoration:none}
-a.test:hover{border-color:var(--acc)}
+a.test:hover,a.grade:hover{border-color:var(--acc)}
 a.test b{display:block;font-size:1.15rem;color:var(--acc)}
 a.test span{color:var(--muted);font-size:.95rem}
-h2{font-size:1.3rem;margin:28px 0 12px;padding-bottom:6px;border-bottom:2px solid var(--line)}
-h2:first-of-type{margin-top:0}
+.grades{display:grid;grid-template-columns:1fr 1fr;gap:14px}
+a.grade{display:block;background:var(--card);border:1px solid var(--line);border-radius:14px;padding:34px 12px;text-align:center;font-size:1.6rem;font-weight:700;color:var(--acc);text-decoration:none}
 .empty{color:var(--muted);border:1px dashed var(--line);border-radius:14px;padding:18px 20px}
+.back{display:inline-block;margin-top:20px;color:var(--muted);font-size:.95rem}
+[hidden]{display:none!important}
 </style>
 </head>
 <body>
 <main>
 <h1>מבחני תרגול</h1>
-<p>בחרו כיתה ומבחן:</p>
-<h2>כיתה ז׳</h2>
-<a class="test" href="science-grade7/">
- <b>מדעים, כיתה ז׳: גזים, נוזלים, מוצקים ומתכות</b>
- <span>"מדעי החומר לכיתה ז", עמ' 79–86, 90–92, 95–98 · 30 שאלות · נוצר: 14.12.2026</span>
-</a>
-<a class="test" href="math-grade7/">
- <b>מתמטיקה, כיתה ז׳: מערכת צירים, מספרים מכוונים וזוויות</b>
- <span>עמ' 7–34, 39–58, 62–99, 102–114, 119–152, 185–269, 313–319 · 30 שאלות · נוצר: 16.12.2026</span>
-</a>
-<h2>כיתה ה׳</h2>
-<div class="empty">עוד אין מבחנים לכיתה ה׳.</div>
+
+<section id="pick">
+ <p>באיזו כיתה את/ה?</p>
+ <div class="grades">
+  <a class="grade" href="#grade7">כיתה ז׳</a>
+  <a class="grade" href="#grade5">כיתה ה׳</a>
+ </div>
+</section>
+
+<section id="grade7" hidden>
+ <p>כיתה ז׳ · בחרי מבחן:</p>
+ <a class="test" href="science-grade7/">
+  <b>מדעים, כיתה ז׳: גזים, נוזלים, מוצקים ומתכות</b>
+  <span>"מדעי החומר לכיתה ז", עמ' 79–86, 90–92, 95–98 · 30 שאלות · נוצר: 14.12.2026</span>
+ </a>
+ <a class="test" href="math-grade7/">
+  <b>מתמטיקה, כיתה ז׳: מערכת צירים, מספרים מכוונים וזוויות</b>
+  <span>עמ' 7–34, 39–58, 62–99, 102–114, 119–152, 185–269, 313–319 · 30 שאלות · נוצר: 16.12.2026</span>
+ </a>
+ <a class="back" href="#">החלפת כיתה</a>
+</section>
+
+<section id="grade5" hidden>
+ <p>כיתה ה׳ · בחר מבחן:</p>
+ <div class="empty">עוד אין מבחנים לכיתה ה׳.</div>
+ <a class="back" href="#">החלפת כיתה</a>
+</section>
 </main>
+<script>
+// Grade first, then only that grade's tests. The choice is remembered on the device,
+// so each child lands straight on their own grade next time.
+const KEY='testsGrade', GRADES=['grade7','grade5'];
+function store(v){try{v?localStorage.setItem(KEY,v):localStorage.removeItem(KEY)}catch(e){}}
+function show(){
+  let g=location.hash.slice(1);
+  if(!g){ let saved=null; try{saved=localStorage.getItem(KEY)}catch(e){}
+    if(GRADES.includes(saved) && !show.cleared){ history.replaceState(null,'','#'+saved); g=saved; } }
+  if(!GRADES.includes(g)) g='';
+  if(g) store(g);
+  document.getElementById('pick').hidden=!!g;
+  GRADES.forEach(id=>document.getElementById(id).hidden=id!==g);
+}
+document.querySelectorAll('.back').forEach(a=>a.addEventListener('click',e=>{
+  e.preventDefault(); store(null); show.cleared=true; history.pushState(null,'',location.pathname); show();
+}));
+addEventListener('hashchange',()=>{show.cleared=false;show()});
+addEventListener('popstate',show);
+show();
+</script>
 </body>
 </html>

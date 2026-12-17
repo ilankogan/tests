@@ -20,7 +20,8 @@ a.test span{color:var(--muted);font-size:.95rem}
 .grades{display:grid;grid-template-columns:1fr 1fr;gap:14px}
 a.grade{display:block;background:var(--card);border:1px solid var(--line);border-radius:14px;padding:34px 12px;text-align:center;font-size:1.6rem;font-weight:700;color:var(--acc);text-decoration:none}
 .empty{color:var(--muted);border:1px dashed var(--line);border-radius:14px;padding:18px 20px}
-.back{display:inline-block;margin-top:20px;color:var(--muted);font-size:.95rem}
+.home{display:inline-block;margin:0 0 18px;padding:8px 16px;background:var(--card);border:1px solid var(--line);border-radius:999px;color:var(--ink);text-decoration:none;font-weight:500}
+.home:hover{border-color:var(--acc)}
 [hidden]{display:none!important}
 </style>
 </head>
@@ -37,6 +38,7 @@ a.grade{display:block;background:var(--card);border:1px solid var(--line);border
 </section>
 
 <section id="grade7" hidden>
+ <a class="home" href="#">🏠 בית</a>
  <p>כיתה ז׳ · בחרי מבחן:</p>
  <a class="test" href="science-grade7/">
   <b>מדעים, כיתה ז׳: גזים, נוזלים, מוצקים ומתכות</b>
@@ -46,13 +48,12 @@ a.grade{display:block;background:var(--card);border:1px solid var(--line);border
   <b>מתמטיקה, כיתה ז׳: מערכת צירים, מספרים מכוונים וזוויות</b>
   <span>עמ' 7–34, 39–58, 62–99, 102–114, 119–152, 185–269, 313–319 · 30 שאלות · נוצר: 16.12.2026</span>
  </a>
- <a class="back" href="#">החלפת כיתה</a>
 </section>
 
 <section id="grade5" hidden>
+ <a class="home" href="#">🏠 בית</a>
  <p>כיתה ה׳ · בחר מבחן:</p>
  <div class="empty">עוד אין מבחנים לכיתה ה׳.</div>
- <a class="back" href="#">החלפת כיתה</a>
 </section>
 </main>
 <script>
@@ -69,7 +70,7 @@ function show(){
   document.getElementById('pick').hidden=!!g;
   GRADES.forEach(id=>document.getElementById(id).hidden=id!==g);
 }
-document.querySelectorAll('.back').forEach(a=>a.addEventListener('click',e=>{
+document.querySelectorAll('.home').forEach(a=>a.addEventListener('click',e=>{
   e.preventDefault(); store(null); show.cleared=true; history.pushState(null,'',location.pathname); show();
 }));
 addEventListener('hashchange',()=>{show.cleared=false;show()});

@@ -45,23 +45,21 @@ const TESTS=[
  {grade:'grade5',subject:'math',href:'math-grade5/',date:'18.12.2026',topic:'בעיות מילוליות, מלבן ומקבילית, שברים',
   info:'דף התרגול למבחן, עמ׳ 1–10 · 30 שאלות'},
 ];
-const KEY='testsGrade', view=document.getElementById('view');
+// The bare address always opens on the grade choice; only a #gradeN link (e.g. a test's home button) opens a grade.
+const view=document.getElementById('view');
+try{localStorage.removeItem('testsGrade')}catch(e){} // older versions remembered the last grade
 const esc=s=>String(s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
 const dkey=d=>d.split('.').reverse().join('');
-function store(v){try{v?localStorage.setItem(KEY,v):localStorage.removeItem(KEY)}catch(e){}}
 const home='<a href="#" class="home">🏠 בית</a>';
 
 function render(){
   let [g,s]=location.hash.slice(1).split('/');
-  if(!g && !render.cleared){ let saved=null; try{saved=localStorage.getItem(KEY)}catch(e){}
-    if(GRADES.some(x=>x.id===saved)){ history.replaceState(null,'','#'+saved); g=saved; } }
   const grade=GRADES.find(x=>x.id===g);
   if(!grade){
     view.innerHTML='<p>באיזו כיתה את/ה?</p><div class="grid">'+
       GRADES.map(x=>`<a class="big" href="#${x.id}">${x.name}</a>`).join('')+'</div>';
     return;
   }
-  store(grade.id);
   const mine=TESTS.filter(t=>t.grade===grade.id);
   const subject=SUBJECTS.find(x=>x.id===s && mine.some(t=>t.subject===x.id));
   if(!subject){
@@ -78,9 +76,9 @@ function render(){
 }
 view.addEventListener('click',e=>{
   if(!e.target.closest('.home'))return;
-  e.preventDefault(); store(null); render.cleared=true; history.pushState(null,'',location.pathname); render();
+  e.preventDefault(); history.pushState(null,'',location.pathname); render();
 });
-addEventListener('hashchange',()=>{render.cleared=false;render()});
+addEventListener('hashchange',render);
 addEventListener('popstate',render);
 render();
 </script>

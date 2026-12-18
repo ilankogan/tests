@@ -138,7 +138,7 @@ textarea{width:100%;min-height:120px;font:inherit;font-size:16px;padding:12px;bo
 <div class="opts" id="qo"></div>
 <div id="open" hidden>
 <textarea id="ta" placeholder="כתוב כאן את התשובה שלך…"></textarea>
-<div class="row" style="margin-top:10px"><button class="btn alt" id="show">הצג תשובה לדוגמה</button></div>
+<div class="row" style="margin-top:10px"><button class="btn alt" id="show">בדוק את התשובה</button></div>
 </div>
 <div class="row" style="margin-top:14px"><button class="btn alt sm" id="hintb">💡 רמז</button></div>
 <div class="hint" id="hint" hidden></div>
@@ -461,6 +461,31 @@ eq:BOX(3,2,[0,2,3,5]),
 cmp:NL10([[0.5,'1/2'],[0.7,'7/10']])
 };
 
+// ---------- בדיקה אוטומטית של שאלות פתוחות ----------
+// need = התוצאות שחייבות להופיע בתשובה; part = תוצאות ביניים שמזכות בחצי נקודה; last = בודקים רק את המספר האחרון שנכתב
+const OPEN=[
+ ['בשתי קופסאות יש יחד 50 עפרונות',{need:['20','30']}],
+ ['ואחרי הצהריים עוד `{2/7}`',{need:['2/7'],part:['5/7'],last:1}],
+ ['לכיתה יש 300 ש״ח בקופה',{need:['15'],part:['750','450'],last:1}],
+ ['חשב את `48 × 35`',{need:['1680'],part:['1440','240'],last:1}],
+ ['לפניך מקבילית שאורך אחת מצלעותיה 10 ס״מ',{need:['38','72']}],
+ ['חשב את היקף המלבן ואת שטחו',{need:['20','24'],part:['6']}],
+ ['במסגרת 16 כוכבים',{need:['12'],part:['4'],last:1}],
+ ['השלם את כל השרשרת',{need:['12/18','2/3','4/6']}]
+];
+for(const [s,o] of OPEN){const q=Q.filter(x=>!x.o&&x.q.includes(s));if(q.length!==1)console.error('open',s,q.length);else Object.assign(q[0],o)}
+Q.forEach(x=>{if(!x.o&&!x.need)console.error('open without need',x.id)});
+// ציון לתשובה פתוחה: 1 = כל התוצאות נכונות, 0.5 = חלק מהן, 0 = אף אחת
+function autoGrade(t,q){
+ const n=s=>String(s).replace(/(\d),(?=\d{3})/g,'$1').replace(/\s*\/\s*/g,'/');
+ const T=n(t),toks=T.match(/\d+(?:\/\d+)?/g)||[];
+ const has=k=>q.last?toks.length&&toks[toks.length-1]===n(k):toks.includes(n(k));
+ const inText=k=>toks.includes(n(k));
+ const got=q.need.filter(has).length;
+ if(got===q.need.length)return 1;
+ return got||(q.part||[]).some(inText)||(q.last&&q.need.some(inText))?0.5:0;
+}
+
 const $=s=>document.querySelector(s);
 const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 // `...` = ביטוי מתמטי שנכתב משמאל לימין
@@ -663,8 +688,9 @@ function pickFollowUp(){
 }
 function showOpen(){
  $('#show').disabled=true;$('#hintb').hidden=true;
- fb(null,'תשובה לדוגמה',q.e+pg(q),q.ef);
- $('#self').hidden=false;
+ const s=autoGrade($('#ta').value,q);
+ fb(s===1?true:s?null:false,(s===1?'✔️ נכון! (נקודה מלאה)':s?'🟡 נכון חלקית (חצי נקודה)':'❌ לא נכון')+' – תשובה לדוגמה',q.e+pg(q),q.ef);
+ selfGrade(s);
 }
 function selfGrade(s){
  $('#self').hidden=true;

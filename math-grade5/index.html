@@ -492,7 +492,7 @@ const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;'
 const tx=s=>String(s).replace(/`([^`]+)`/g,'<bdi dir="ltr" class="m">$1</bdi>').replace(/\{(\d+)\/(\d+)\}/g,'<span class="fr"><i>$1</i><i>$2</i></span>');
 const txt=s=>tx(esc(s));
 const plain=s=>String(s).replace(/`/g,'').replace(/(\d)\{(\d+)\/(\d+)\}/g,'$1 $2/$3').replace(/\{(\d+)\/(\d+)\}/g,'$1/$2');
-const pg=q=>q.p?` (${SRC(q.p)})`:'';
+const pg=q=>typeof q.p==='string'?` (${SRC(q.p)})`:'';
 const fmt=n=>n%1?n.toFixed(1):n;
 const sel=new Set(T.map((_,i)=>i));
 let list=[],cur=0,res=[],q=null,tries=0,remedial=false,asked=new Set(),extra=0,lessonsSeen=0;
@@ -612,7 +612,7 @@ function load(src,resumed){
  drawTries();
  persist();
 }
-// רמז: הסבר קצר והפניה לעמוד בדף התרגול (לא מוריד נקודות, אבל נרשם)
+// רמז: הסבר קצר (לא מוריד נקודות, אבל נרשם)
 function showHint(){
  const h=$('#hint');h.hidden=false;$('#hintb').hidden=true;
  h.innerHTML=`<strong>💡 רמז</strong><span>${txt(q.h)}</span>`;
@@ -668,7 +668,7 @@ function showLesson(again){
  $('#qcard').hidden=true;$('#lesson').hidden=false;
  $('#lt').textContent=title;
  $('#lx').innerHTML=paras.map(p=>`<p>${tx(p)}</p>`).join('')+(LF[k]||'');
- $('#lp').textContent=`לפי ${pages}`;
+ const pp=pages.split('; ').filter(s=>!s.startsWith('דף התרגול'));$('#lp').textContent=pp.length?`לפי ${pp.join('; ')}`:'';
  $('#next').disabled=true;$('#next').textContent='לשאלה הבאה';$('#next').dataset.mode='';
  scrollTo(0,0);$('#learned').focus();
 }

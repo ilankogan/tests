@@ -50,6 +50,9 @@ textarea{width:100%;min-height:120px;font:inherit;font-size:16px;padding:12px;bo
 .fb{margin-top:16px;padding:14px 16px;border-radius:14px;background:var(--bg);border-inline-start:6px solid var(--deep)}
 .fb.ok{border-color:var(--ok)}.fb.bad{border-color:var(--bad)}
 .fb strong{display:block;margin-bottom:4px}
+.fb .steps{margin:6px 0 0;padding-inline-start:24px}.fb .steps li{margin:6px 0}
+.fb .steps li.in{animation:stepin .5s ease}@keyframes stepin{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:none}}
+.fb .stepnav{margin-top:12px}
 .resumed{margin:12px 0 18px;padding:8px 14px;border-radius:12px;background:var(--sky);font-weight:500;display:flex;flex-wrap:wrap;gap:10px;align-items:center;justify-content:space-between}
 .resumed[hidden]{display:none}
 .nav{margin-top:18px;justify-content:space-between}
@@ -136,7 +139,7 @@ textarea{width:100%;min-height:120px;font:inherit;font-size:16px;padding:12px;bo
 <textarea id="ta" placeholder="כתבי כאן את התשובה שלך…"></textarea>
 <div class="row" style="margin-top:10px"><button class="btn alt" id="show">הצג תשובה לדוגמה</button></div>
 </div>
-<div class="row" style="margin-top:14px"><button class="btn alt sm" id="hintb">💡 רמז</button></div>
+<div class="row" style="margin-top:14px"><button class="btn alt sm" id="hintb">💡 רמז</button><button class="btn alt sm" id="solb">👀 הצג פתרון</button></div>
 <div class="hint" id="hint" hidden></div>
 <div class="fb" id="fb" hidden></div>
 <div class="row" id="self" hidden style="margin-top:12px">
@@ -928,7 +931,7 @@ function load(src,resumed){
  $('#qq').innerHTML=txt(q.q);
  $('#qfig').innerHTML=q.svg||'';
  $('#fb').hidden=true;$('#self').hidden=true;$('#next').disabled=true;$('#next').textContent='לשאלה הבאה';
- $('#hint').hidden=true;$('#hintb').hidden=false;
+ $('#hint').hidden=true;$('#hintb').hidden=false;$('#solb').hidden=false;
  if(q.o){
   $('#open').hidden=true;
   $('#qo').innerHTML=q.o.map((_,i)=>`<button class="opt" data-i="${i}"></button>`).join('');
@@ -957,9 +960,45 @@ function drawTries(){
  $('#tries').hidden=left===null;
  if(left!==null)$('#tries').textContent=left===2?'2 ניסיונות':left===1?(q.o===TF?'ניסיון אחד':'נשאר ניסיון אחד'):'';
 }
-function fb(ok,title,text,fig){
+// פתרון בשלבים: מפרקים את ההסבר למשפטים (לא בתוך ביטוי מתמטי) ומציגים שלב אחרי שלב
+function splitSteps(t){
+ const P=[];let s='',inb=false;
+ for(let i=0;i<t.length;i++){
+  const c=t[i];s+=c;if(c==='`')inb=!inb;
+  const end=!inb&&t[i+1]===' '&&(c==='.'||c==='✓'||(c===','&&t[i+2]==='`'&&(t[i-1]==='`'||t[i-1]===')')));
+  if(end&&s.trim().length>8){P.push(s.trim().replace(/,$/,''));s=''}
+ }
+ if(s.trim())P.push(s.trim());
+ if(P.length>1&&P[P.length-1][0]==='('){const x=P.pop();P[P.length-1]+=' '+x}
+ return P;
+}
+// "הצג פתרון": השאלה נחשבת כלא נפתרה (0 נקודות), ואחריה קטע לימוד ושאלת חיזוק כמו אחרי טעות
+function showSolution(){
+ E.solution=true;
+ if(!q.o){
+  $('#show').disabled=true;$('#hintb').hidden=true;$('#solb').hidden=true;
+  fb(false,'הפתרון',q.e+pg(q),q.ef,1);
+  selfGrade(0);return;
+ }
+ E.result='failed';
+ [...$('#qo').children].forEach((b,j)=>{b.disabled=true;if(j===q.a)b.classList.add('ok')});
+ if(!remedial&&!res[cur])res[cur]={q:list[cur],s:0,pick:'(הוצג פתרון)',tries};
+ fb(false,'הפתרון. התשובה הנכונה: '+q.o[q.a],q.e+pg(q),q.ef,1);
+ $('#tries').hidden=true;$('#hintb').hidden=true;$('#solb').hidden=true;
+ failed();sync();
+}
+function fb(ok,title,text,fig,st){
  const f=$('#fb');f.hidden=false;f.className='fb '+(ok===null?'':ok?'ok':'bad');
- f.innerHTML=`<strong>${txt(title)}</strong><span>${txt(text)}</span>${fig||''}`;
+ const P=st?splitSteps(text):[text];
+ if(P.length<2){f.innerHTML=`<strong>${txt(title)}</strong><span>${txt(text)}</span>${fig||''}`;return}
+ f.innerHTML=`<strong>${txt(title)}</strong><ol class="steps">${P.map((p,i)=>`<li${i?' hidden':''}>${txt(p)}</li>`).join('')}</ol><div class="efig" hidden>${fig||''}</div>`+
+  `<div class="row stepnav"><button class="btn sm" id="stepn"></button><button class="btn alt sm" id="stepa">הצג את כל השלבים</button></div>`;
+ const li=[...f.querySelectorAll('.steps li')];let k=1;
+ const done=()=>{f.querySelector('.efig').hidden=false;f.querySelector('.stepnav').remove()};
+ const lab=()=>{$('#stepn').textContent=`השלב הבא ▶ (${k+1} מתוך ${li.length})`};
+ lab();
+ $('#stepn').onclick=()=>{li[k].hidden=false;li[k].classList.add('in');k++;if(k<li.length)lab();else done()};
+ $('#stepa').onclick=()=>{li.forEach(x=>{if(x.hidden){x.hidden=false;x.classList.add('in')}});done()};
 }
 function answer(i){
  const ok=i===q.a,btns=[...$('#qo').children],max=q.o===TF?1:2;
@@ -970,7 +1009,7 @@ function answer(i){
   const s=tries===0?1:0.5;
   if(!remedial)res[cur]={q:list[cur],s,pick:plain(q.o[i]),tries:tries+1};else extra++;
   fb(true,tries===0?'נכון! ✓':'נכון, בניסיון השני ✓',q.e+pg(q),q.ef);
-  $('#tries').hidden=true;$('#hintb').hidden=true;
+  $('#tries').hidden=true;$('#hintb').hidden=true;$('#solb').hidden=true;
   $('#next').disabled=false;$('#next').textContent=nextLabel();$('#next').focus();
   sync();
   return;
@@ -986,8 +1025,8 @@ function answer(i){
  E.result='failed';
  btns.forEach((b,j)=>{b.disabled=true;if(j===q.a)b.classList.add('ok')});
  if(!remedial&&!res[cur])res[cur]={q:list[cur],s:0,pick:plain(q.o[i]),tries:max};
- fb(false,'לא הצלחת הפעם. התשובה הנכונה: '+q.o[q.a],q.e+pg(q),q.ef);
- $('#tries').hidden=true;$('#hintb').hidden=true;
+ fb(false,'לא הצלחת הפעם. התשובה הנכונה: '+q.o[q.a],q.e+pg(q),q.ef,1);
+ $('#tries').hidden=true;$('#hintb').hidden=true;$('#solb').hidden=true;
  failed();
  sync();
 }
@@ -1021,8 +1060,8 @@ function pickFollowUp(){
  return Q.find(x=>x.id===q.id);
 }
 function showOpen(){
- $('#show').disabled=true;$('#hintb').hidden=true;
- fb(null,'תשובה לדוגמה',q.e+pg(q),q.ef);
+ $('#show').disabled=true;$('#hintb').hidden=true;$('#solb').hidden=true;
+ fb(null,'תשובה לדוגמה',q.e+pg(q),q.ef,1);
  $('#self').hidden=false;
 }
 function selfGrade(s){
@@ -1066,7 +1105,7 @@ $('#topics').onclick=e=>{const b=e.target.closest('.chip');if(!b)return;const i=
 $('#start').onclick=()=>start(Q.filter(x=>sel.has(x.t)));
 $('#qo').onclick=e=>{const b=e.target.closest('.opt');if(b&&!b.disabled)answer(+b.dataset.i)};
 $('#show').onclick=showOpen;
-$('#hintb').onclick=showHint;
+$('#hintb').onclick=showHint;$('#solb').onclick=showSolution;
 $('#self').onclick=e=>{const b=e.target.closest('[data-s]');if(b)selfGrade(+b.dataset.s)};
 $('#next').onclick=next;
 $('#learned').onclick=()=>{remedial=true;load(pickFollowUp())};

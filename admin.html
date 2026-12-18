@@ -114,6 +114,8 @@ async function load(){
  }catch(e){msg('לא הצלחתי לטעון את התוצאות. בדקו חיבור לאינטרנט ונסו שוב.')}
 }
 function result(it){
+ if(it.solution)return 'ביקש/ה לראות את הפתרון';
+ if(it.type==='open'&&it.auto)return it.self===1?'בדיקה אוטומטית: נכון':it.self===0.5?'בדיקה אוטומטית: חלקית':'בדיקה אוטומטית: לא נכון';
  if(it.type==='open')return it.result==='self'?(it.self===1?'סימנה: נכון':it.self===0.5?'סימנה: חלקית':'סימנה: לא ידעה'):'לא נענתה';
  return RES[it.result]||'לא נענתה';
 }

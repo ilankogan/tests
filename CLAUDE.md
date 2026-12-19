@@ -3,7 +3,7 @@
 Practice tests for a 7th-grade student, published with GitHub Pages at https://ilankogan.github.io/tests/.
 Each test is one self-contained Hebrew (RTL) HTML file in its own folder. There is no build step.
 
-**Template:** copy `math-grade7/index.html`, the newest and most complete test, and replace only the content: topics, lessons, questions and figures. `science-grade7/index.html` follows the same standard (hints and figures), but its figures are drawings rather than axes.
+**Template:** copy `math-grade5/index.html`, the newest and most complete test (it has every behaviour below), and replace only the content: topics, lessons, questions and figures. `science-grade7/index.html` follows the same standard (hints and figures), but its figures are drawings rather than axes.
 
 ## Content
 
@@ -16,10 +16,12 @@ Each test is one self-contained Hebrew (RTL) HTML file in its own folder. There 
 - **Questions:** about 20–35 per topic.
   - Mostly multiple choice with 4 options.
   - Some true/false.
-  - A few open questions, each with a model answer and self-grading.
+  - A few open questions, each with a model answer and **automatic grading** (no self-grade buttons): each open question lists its key numbers/terms; all found = 1, some or an intermediate step = 0.5, none = 0. Button "בדוק את התשובה". Admin shows "בדיקה אוטומטית: נכון / חלקית / לא נכון".
+- **Previous exam:** when the user gives a previous exam, build the test around its mistakes: those (FOCUS) questions come first in the first test.
 - **Language:** Hebrew, addressing the student in the feminine.
   - Write math expressions in backticks inside the data strings; they render as LTR `<bdi>`.
   - Use ׳ and ״, not ASCII apostrophes, inside single-quoted JS strings.
+  - Fractions are written `{a/b}` and must render as a stacked fraction; the parser accepts digits and "?" (a blank to fill), e.g. `{?/6}`. Never leave raw `{a/b}` text on screen.
 
 ## Behaviour (keep all of it)
 
@@ -37,11 +39,19 @@ Each test is one self-contained Hebrew (RTL) HTML file in its own folder. There 
     - school.kotar.cet.ac.il can: `Viewer.aspx?nBookID=<id>#<N>.0.3.default`, where N is the printed page + 2 in "מדעי החומר לכיתה ז". Check the offset for every new book. It works on a fresh load, which a link with `target="_blank"` gives.
   - Hebrew labels inside an SVG need `direction:rtl` on the `text` elements, or numbers and words come out in the wrong order.
   - A hint costs no points, but it is recorded (`item.hint`), counted on the end screen and shown in admin.
+  - Hints must be self-contained: never point to a source the child can't use (e.g. a practice sheet with no solutions). Refer only to sources the child has, like the textbook or a numbered previous exam.
+- **"👀 הצג פתרון" button** on every question, at the far end of the hint row (`margin-inline-start:auto`) so it never slides into the hint button's place after the hint opens.
+  - It asks `confirm('להציג את הפתרון? השאלה תיחשב כשאלה שלא נפתרה (0 נקודות).')` first.
+  - Showing the solution counts the question as failed (0 points), then the same lesson flow as after a mistake.
+  - Recorded as `item.solution`; admin shows "ביקש/ה לראות את הפתרון".
+- **Step-by-step solutions:** after a final failure, after "הצג פתרון" and after an open answer, the explanation opens on step 1 with "השלב הבא ▶ (k מתוך n)", a "הצג את כל השלבים" button and a fade-in per step; the explanation figure comes after the last step. A correct answer shows the whole explanation at once.
+- **Back navigation:** "▶ לשאלה הקודמת" / "הבאה ◀" / "חזרה לשאלה הנוכחית". Earlier questions open read-only (picks per try, correct answer, full explanation); score and the Sheet record don't change. The history is saved with the resume state.
 - **Figures:** inline SVG, with `direction:ltr` on the SVG.
   - **Question figure:** only when the question needs it. Never a figure that gives the answer away.
   - **Explanation figure (`ef`):** shown after the answer, whenever a picture helps. Examples: a point on axes, a jump on a number line, angles with all their degrees.
   - **Lesson figure:** for every lesson where a picture helps.
-- **Topic picker:** shown only after the first finished test.
+- **Topic picker:** shown on the start screen from the first test.
+- **Instant topic switch:** a "מעבר לנושא:" bar above every question ("כל הנושאים" + one chip per topic) starts a new test on that topic at once; the run being left is posted as quit early.
 - **End screen:**
   - Per-topic bars, sorted from lowest to highest.
   - Retake by topic, with topics under 80% preselected.

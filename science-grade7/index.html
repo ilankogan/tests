@@ -90,6 +90,13 @@ textarea{width:100%;min-height:120px;font:inherit;font-size:16px;padding:12px;bo
 .fig .lm{stroke:var(--mute);stroke-width:1.5;fill:none}
 .fig .ar{stroke:var(--ink);stroke-width:2;fill:none;marker-end:url(#sa)}
 .lesson .fig{max-height:260px}
+.hnav{justify-content:space-between;margin:0 0 12px}
+.rvc{border:3px dashed var(--line)}
+.rvc .opt{cursor:default;display:flex;justify-content:space-between;gap:10px;align-items:center}
+.rvc .opt.bad .ot{text-decoration:line-through}
+.rvc .mk{font-size:14px;font-weight:700;white-space:nowrap}
+.rvc .opt.ok .mk{color:var(--ok)}.rvc .opt.bad .mk{color:var(--bad)}
+.rvc .mine{white-space:pre-wrap;margin:0;padding:12px 16px;border-radius:14px;background:var(--bg);border:2px solid var(--line)}
 </style>
 </head>
 <body>
@@ -116,6 +123,12 @@ textarea{width:100%;min-height:120px;font:inherit;font-size:16px;padding:12px;bo
 <div class="meta"><span id="pos"></span><span id="pts"></span></div>
 <div class="bar"><i id="prog"></i></div>
 <div class="resumed" id="resumed" hidden><span>ממשיכים מאיפה שהפסקת ✓</span><button class="btn alt sm restart" type="button">התחלה מחדש</button></div>
+
+<div class="row hnav" id="hnav" hidden>
+<div class="row"><button class="btn alt sm" type="button" id="hprev">▶ לשאלה הקודמת</button><button class="btn alt sm" type="button" id="hnext" hidden>הבאה ◀</button></div>
+<button class="btn sm" type="button" id="hlive" hidden>חזרה לשאלה הנוכחית</button>
+</div>
+<div class="card rvc" id="rcard" hidden></div>
 
 <div class="card" id="qcard">
 <span class="tag" id="qt"></span> <span class="tag try" id="tries"></span>
@@ -144,7 +157,7 @@ textarea{width:100%;min-height:120px;font:inherit;font-size:16px;padding:12px;bo
 <button class="btn" id="learned">קראתי ושיננתי, תנו לי שאלה נוספת</button>
 </div>
 
-<div class="row nav">
+<div class="row nav" id="nav">
 <div class="row"><button class="btn alt" id="quit">סיום מוקדם</button><button class="btn alt sm restart" type="button">התחלה מחדש</button></div>
 <button class="btn" id="next" disabled>לשאלה הבאה</button>
 </div>
@@ -403,6 +416,8 @@ const pg=q=>q.p?` (חוברת עמ' ${q.p})`:'';
 const fmt=n=>n%1?n.toFixed(1):n;
 const sel=new Set(T.map((_,i)=>i));
 let list=[],cur=0,res=[],q=null,tries=0,remedial=false,asked=new Set(),extra=0,lessonsSeen=0;
+// היסטוריה לצפייה בשאלות קודמות: לכל פריט ב-run.items, id השאלה וסדר התשובות שהוצג (נשמר רק במכשיר, לא נשלח לגיליון)
+let hq=[],rv=-1;
 // שמירת תוצאות לגיליון Google (נשלח אחרי כל תשובה)
 const API='https://script.google.com/macros/s/AKfycbxNTGdVFziQPFmHD2yVDT9pTBzzsY6saPoJoygi6Q441PlFA7QG62xEa4dOQF-80Dfkig/exec';
 let run=null,E=null;
@@ -420,7 +435,7 @@ const CUR='sci7cur';
 function persist(){
  if(!run)return;
  if(run.status!=='in progress'){try{localStorage.removeItem(CUR)}catch(e){}return}
- const snap={v:1,list:list.map(x=>x.id),cur,res:res.map(r=>r&&{...r,q:r.q.id}),q:q&&{id:q.id,o:q.o,a:q.a},tries,remedial,asked:[...asked],extra,lessonsSeen,sel:[...sel],run};
+ const snap={v:1,list:list.map(x=>x.id),cur,res:res.map(r=>r&&{...r,q:r.q.id}),q:q&&{id:q.id,o:q.o,a:q.a},tries,remedial,asked:[...asked],extra,lessonsSeen,sel:[...sel],run,hq};
  try{localStorage.setItem(CUR,JSON.stringify(snap))}catch(e){}
 }
 function restoreQ(s){const b=Q[s.id];return b.o===TF?{...b}:b.o?{...b,o:s.o,a:s.a}:{...b}}
@@ -430,7 +445,7 @@ function resume(){
  try{
   list=s.list.map(id=>Q[id]);cur=s.cur;res=s.res.map(r=>r&&{...r,q:Q[r.q]});
   tries=s.tries;remedial=s.remedial;asked=new Set(s.asked);extra=s.extra;lessonsSeen=s.lessonsSeen;
-  sel.clear();s.sel.forEach(i=>sel.add(i));run=s.run;
+  sel.clear();s.sel.forEach(i=>sel.add(i));run=s.run;hq=Array.isArray(s.hq)?s.hq:[];
   const last=run.items[run.items.length-1];
   show('quiz');
   const failedNow=last&&(last.result==='failed'||(last.result==='self'&&last.self===0));
@@ -482,7 +497,7 @@ function show(id){for(const s of ['home','quiz','done'])$('#'+s).hidden=s!==id;s
 function start(pool,n,kind){
  n=Math.min(n||N,pool.length);
  list=pick(pool,n).sort((a,b)=>a.t-b.t);
- cur=0;res=[];asked=new Set();extra=0;lessonsSeen=0;remedial=false;
+ cur=0;res=[];asked=new Set();extra=0;lessonsSeen=0;remedial=false;hq=[];
  run={id:Date.now().toString(36)+Math.random().toString(36).slice(2,8),started:Date.now(),testId:'science-grade7',test:'מדעים ז׳ – גזים, נוזלים, מוצקים ומתכות',kind:kind||(sel.size===T.length?'כל הנושאים':'נושאים נבחרים'),topics:[...new Set(list.map(x=>T[x.t]))],total:list.length,status:'in progress',items:[]};
  show('quiz');load(list[0]);
 }
@@ -491,8 +506,9 @@ function load(src,resumed){
  else{
   q=mix(src);tries=0;asked.add(src.id);markSeen(src.id);
   E={n:cur+1,kind:remedial?'followup':'main',topic:T[q.t],q:q.q,type:q.o?(q.o===TF?'tf':'mc'):'open',right:q.o?q.o[q.a]:q.e,picks:[],result:'',lesson:false,page:q.p||null,at:Date.now()};
-  run.items.push(E);$('#resumed').hidden=true;
+  run.items.push(E);hq[run.items.length-1]={id:src.id,o:q.o&&q.o!==TF?q.o:null};$('#resumed').hidden=true;
  }
+ endReview();
  $('#lesson').hidden=true;$('#qcard').hidden=false;
  const got=res.reduce((s,r)=>s+r.s,0);
  $('#pos').textContent=remedial?`שאלת חיזוק · אחרי שאלה ${cur+1} מתוך ${list.length}`:`שאלה ${cur+1} מתוך ${list.length}`;
@@ -523,6 +539,56 @@ function showHint(){
  const p=pageOf(q);
  h.innerHTML=`<strong>💡 רמז</strong><span>${esc(q.h)}</span><p class="small" style="margin:8px 0 0">📖 <a href="${BOOK(p)}" target="_blank" rel="noopener">פתחי את החוברת בעמ׳ ${p}</a></p>`;
  if(E&&!E.hint){E.hint=true;sync()}
+}
+// צפייה בשאלות קודמות (קריאה בלבד): לא משנה ניקוד, ניסיונות או את מה שנשלח לגיליון
+let liveV=null;
+function drawHnav(){
+ const past=run?run.items.length-1:0;
+ $('#hnav').hidden=past<1;
+ $('#hprev').hidden=rv===0;
+ $('#hnext').hidden=$('#hlive').hidden=rv<0;
+}
+function endReview(){
+ if(rv>=0){
+  $('#rcard').hidden=true;$('#nav').hidden=false;
+  if(liveV){$('#qcard').hidden=liveV[0];$('#lesson').hidden=liveV[1]}
+  rv=-1;
+ }
+ drawHnav();
+}
+function review(i){
+ const past=run.items.length-1;
+ if(i<0)i=0;
+ if(i>=past){endReview();scrollTo(0,0);return}
+ if(rv<0)liveV=[$('#qcard').hidden,$('#lesson').hidden];
+ rv=i;
+ const it=run.items[i],h=hq[i]||{},id=h.id!=null?h.id:Q.findIndex(x=>x.q===it.q),b=Q[id]||null;
+ const open=it.type==='open',o=open?null:(h.o||(b&&b.o)||(it.type==='tf'?TF:null));
+ const where=it.kind==='followup'?`שאלת חיזוק · אחרי שאלה ${it.n}`:`שאלה ${it.n} מתוך ${list.length}`;
+ const typ=open?' · שאלה פתוחה':it.type==='tf'?' · נכון / לא נכון':'';
+ const picks=it.picks||[];
+ let body='';
+ if(o){
+  body='<div class="opts">'+o.map((t,k)=>{
+   const at=picks.map((p,j)=>p===t?j+1:0).filter(Boolean),right=t===it.right;
+   const cls=right?'ok':at.length?'bad':'';
+   const mk=at.length?`${right?'✓':'✗'} ניסיון ${at.join(', ')}`:right?'התשובה הנכונה':'';
+   return `<div class="opt ${cls}"><span class="ot">${it.type==='tf'?'':'אבגד'[k]+'. '}${esc(t)}</span><span class="mk">${mk}</span></div>`;
+  }).join('')+'</div>';
+ }else if(open){
+  body=`<p class="small" style="margin:0 0 6px">מה כתבת:</p><p class="mine">${esc(it.text||'(לא נכתבה תשובה)')}</p>`;
+ }
+ const ok=it.result==='first'||it.result==='second'||(open&&it.self>0);
+ const res=open?(it.result==='self'?(it.self===1?'סימנת: עניתי נכון':it.self===0.5?'סימנת: חלקית':'סימנת: לא ידעתי'):'לא נענתה')
+  :it.result==='first'?'נכון בניסיון הראשון':it.result==='second'?'נכון בניסיון השני':it.result==='failed'?'לא הצלחת בשאלה הזו':'לא נענתה';
+ const expl=b?b.e+pg(b):(open?it.right:'');
+ const notes=[it.hint?'פתחת רמז':'',it.lesson?'קראת קטע לימוד':''].filter(Boolean).join(' · ');
+ $('#rcard').innerHTML=`<span class="tag try">צפייה בלבד</span> <span class="tag">${esc(where+' · '+it.topic+typ)}</span><p class="q">${esc(it.q)}</p>${body}`
+  +`<p style="margin:14px 0 0;font-weight:600" class="${ok?'':'small'}">${esc(res)}${notes?` <span class="small">(${esc(notes)})</span>`:''}</p>`
+  +`<div class="fb ${open?'':ok?'ok':'bad'}"><strong></strong><span></span>${b&&b.ef||''}</div>`;
+ const f=$('#rcard .fb');f.children[0].textContent=open?'תשובה לדוגמה':'התשובה הנכונה: '+it.right;f.children[1].textContent=expl;
+ $('#qcard').hidden=true;$('#lesson').hidden=true;$('#nav').hidden=true;$('#rcard').hidden=false;
+ drawHnav();scrollTo(0,0);
 }
 function drawTries(){
  const left=q.o?(q.o===TF?1:2)-tries:null;
@@ -572,6 +638,7 @@ function nextLabel(){$('#next').dataset.mode='';return remedial||cur<list.length
 function showLesson(again){
  const k=q.l,[title,paras,pages]=L[k];
  if(!again){lessonsSeen++;E.lesson=true;sync()}
+ endReview();
  $('#qcard').hidden=true;$('#lesson').hidden=false;
  $('#lt').textContent=title;
  $('#lx').innerHTML=paras.map(p=>`<p>${p}</p>`).join('')+(LF[k]||'');
@@ -644,6 +711,9 @@ $('#self').onclick=e=>{const b=e.target.closest('[data-s]');if(b)selfGrade(+b.da
 $('#next').onclick=next;
 $('#learned').onclick=()=>{remedial=true;load(pickFollowUp())};
 $('#quit').onclick=finish;
+$('#hprev').onclick=()=>review(rv<0?run.items.length-2:rv-1);
+$('#hnext').onclick=()=>review(rv+1);
+$('#hlive').onclick=()=>{endReview();scrollTo(0,0)};
 // התחלה מחדש: המבחן הנוכחי נרשם כ"הופסק באמצע", ומתחיל מבחן חדש של 30 שאלות על כל הנושאים
 function restart(){
  if(!confirm('להתחיל מבחן חדש? ההתקדמות במבחן הנוכחי תימחק'))return;

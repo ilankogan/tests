@@ -103,6 +103,10 @@ textarea{width:100%;min-height:120px;font:inherit;font-size:16px;padding:12px;bo
 .hint{margin-top:12px;padding:12px 16px;border-radius:14px;background:var(--bg);border-inline-start:6px solid #f2b705}
 .hint strong{display:block;margin-bottom:4px}
 .hint a{color:var(--ink);font-weight:700}
+.hnav{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin:0 0 12px}
+.rv .opt .mark{font-size:14px;font-weight:700;margin-inline-start:8px;white-space:nowrap}
+.rv .rvst{margin:12px 0 0;font-weight:600}
+.rv .mine{margin-top:12px;padding:10px 14px;border-radius:12px;background:var(--bg);white-space:pre-wrap}
 </style>
 </head>
 <body>
@@ -129,6 +133,8 @@ textarea{width:100%;min-height:120px;font:inherit;font-size:16px;padding:12px;bo
 <div class="meta"><span id="pos"></span><span id="pts"></span></div>
 <div class="bar"><i id="prog"></i></div>
 <div class="resumed" id="resumed" hidden><span>ממשיכים מאיפה שהפסקת ✓</span><button class="btn alt sm" id="restart1">התחלה מחדש</button></div>
+<div class="hnav" id="hnav"><button class="btn alt sm" id="hprev">▶ לשאלה הקודמת</button><button class="btn alt sm" id="hnext" hidden>הבאה ◀</button><button class="btn sm" id="hlive" hidden>חזרה לשאלה הנוכחית</button><span class="small" id="hpos"></span></div>
+<div class="card rv" id="rcard" hidden></div>
 
 <div class="card" id="qcard">
 <span class="tag" id="qt"></span> <span class="tag try" id="tries"></span>
@@ -158,7 +164,7 @@ textarea{width:100%;min-height:120px;font:inherit;font-size:16px;padding:12px;bo
 <button class="btn" id="learned">קראתי ושיננתי, תנו לי שאלה נוספת</button>
 </div>
 
-<div class="row nav">
+<div class="row nav" id="lnav">
 <div class="row"><button class="btn alt" id="quit">סיום מוקדם</button><button class="btn alt sm" id="restart">התחלה מחדש</button></div>
 <button class="btn" id="next" disabled>לשאלה הבאה</button>
 </div>
@@ -835,6 +841,8 @@ let list=[],cur=0,res=[],q=null,tries=0,remedial=false,asked=new Set(),extra=0,l
 // שמירת תוצאות לגיליון Google (נשלח אחרי כל תשובה)
 const API='https://script.google.com/macros/s/AKfycbxNTGdVFziQPFmHD2yVDT9pTBzzsY6saPoJoygi6Q441PlFA7QG62xEa4dOQF-80Dfkig/exec';
 let run=null,E=null;
+// היסטוריה: לכל פריט ב-run.items נשמרים מזהה השאלה וסדר התשובות שהוצג, לצפייה בשאלות קודמות
+let hist=[],R=[],rv=-1,was=null;
 function sync(){
  if(!run)return;
  if(!API){persist();return}
@@ -848,8 +856,9 @@ function sync(){
 const CUR='math7cur';
 function persist(){
  if(!run)return;
+ drawHnav();
  if(run.status!=='in progress'){try{localStorage.removeItem(CUR)}catch(e){}return}
- const snap={v:1,list:list.map(x=>x.id),cur,res:res.map(r=>r&&{...r,q:r.q.id}),q:q&&{id:q.id,o:q.o,a:q.a},tries,remedial,asked:[...asked],extra,lessonsSeen,sel:[...sel],run};
+ const snap={v:1,list:list.map(x=>x.id),cur,res:res.map(r=>r&&{...r,q:r.q.id}),q:q&&{id:q.id,o:q.o,a:q.a},tries,remedial,asked:[...asked],extra,lessonsSeen,sel:[...sel],run,hist};
  try{localStorage.setItem(CUR,JSON.stringify(snap))}catch(e){}
 }
 function restoreQ(s){const b=Q[s.id];return b.o===TF?{...b}:b.o?{...b,o:s.o,a:s.a}:{...b}}
@@ -860,6 +869,7 @@ function resume(){
   list=s.list.map(id=>Q[id]);cur=s.cur;res=s.res.map(r=>r&&{...r,q:Q[r.q]});
   tries=s.tries;remedial=s.remedial;asked=new Set(s.asked);extra=s.extra;lessonsSeen=s.lessonsSeen;
   sel.clear();s.sel.forEach(i=>sel.add(i));run=s.run;
+  hist=run.items.map((_,k)=>(s.hist&&s.hist[k])||null);rv=-1;
   const last=run.items[run.items.length-1];
   show('quiz');
   const failedNow=last&&(last.result==='failed'||(last.result==='self'&&last.self===0));
@@ -868,6 +878,7 @@ function resume(){
   else if(failedNow){q=restoreQ(s.q);E=last;showLesson()}       // נכשלה ועוד לא פתחה את קטע הלימוד
   else{q=restoreQ(s.q);E=last;next()}                            // ענתה נכון: ממשיכים לשאלה הבאה
   if(run.status==='in progress')$('#resumed').hidden=false;
+  drawHnav();
   return true;
  }catch(e){try{localStorage.removeItem(CUR)}catch(x){}return false}
 }
@@ -912,6 +923,7 @@ function start(pool,n,kind){
  n=Math.min(n||N,pool.length);
  list=pick(pool,n).sort((a,b)=>a.t-b.t);
  cur=0;res=[];asked=new Set();extra=0;lessonsSeen=0;remedial=false;
+ hist=[];rv=-1;$('#rcard').hidden=true;$('#lnav').hidden=false;
  run={id:Date.now().toString(36)+Math.random().toString(36).slice(2,8),started:Date.now(),testId:'math-grade7',test:'מתמטיקה ז׳ – מערכת צירים, מספרים מכוונים וזוויות',kind:kind||(sel.size===T.length?'כל הנושאים':'נושאים נבחרים'),topics:[...new Set(list.map(x=>T[x.t]))],total:list.length,status:'in progress',items:[]};
  show('quiz');load(list[0]);
 }
@@ -920,7 +932,7 @@ function load(src,resumed){
  else{
   q=mix(src);tries=0;asked.add(src.id);markSeen(src.id);
   E={n:cur+1,kind:remedial?'followup':'main',topic:T[q.t],q:plain(q.q),type:q.o?(q.o===TF?'tf':'mc'):'open',right:plain(q.o?q.o[q.a]:q.e),picks:[],result:'',lesson:false,page:q.p||null,at:Date.now()};
-  run.items.push(E);$('#resumed').hidden=true;
+  run.items.push(E);hist[run.items.length-1]={id:q.id,o:q.o&&q.o!==TF?q.o:0,a:q.a};$('#resumed').hidden=true;
  }
  $('#lesson').hidden=true;$('#qcard').hidden=false;
  const got=res.reduce((s,r)=>s+r.s,0);
@@ -1045,6 +1057,49 @@ function showLesson(again){
  $('#lp').textContent=`מתוך הספר "בכיוון הנכון עם ארכימדס לכיתה ז׳ – כרך א׳", עמ׳ ${pages}`;
  $('#next').disabled=true;$('#next').textContent='לשאלה הבאה';$('#next').dataset.mode='';
  scrollTo(0,0);$('#learned').focus();
+ drawHnav();
+}
+// חזרה לשאלות קודמות: מצב צפייה בלבד, בלי לענות שוב ובלי לשנות ציון או רישום
+function rvList(){
+ const last=run.items.length-1,onQ=!$('#qcard').hidden;
+ return run.items.map((_,k)=>k).filter(k=>hist[k]&&run.items[k].result&&!(k===last&&onQ));
+}
+function drawHnav(){
+ if(!run)return;
+ const live=rv<0;
+ if(live)R=rvList();
+ $('#hprev').disabled=live?!R.length:rv===0;
+ $('#hnext').hidden=live||rv>=R.length-1;
+ $('#hlive').hidden=live;
+ $('#hpos').textContent=live?'':`צפייה בשאלה ${rv+1} מתוך ${R.length} שכבר פתרת`;
+}
+function hPrev(){
+ if(rv<0){R=rvList();if(!R.length)return;was={q:!$('#qcard').hidden,l:!$('#lesson').hidden};rv=R.length-1}
+ else if(rv>0)rv--;else return;
+ drawReview();
+}
+function hNext(){if(rv>=0&&rv<R.length-1){rv++;drawReview()}}
+function hLive(){
+ if(rv<0)return;rv=-1;
+ $('#rcard').hidden=true;$('#qcard').hidden=!was.q;$('#lesson').hidden=!was.l;$('#lnav').hidden=false;
+ drawHnav();scrollTo(0,0);
+}
+function drawReview(){
+ const k=R[rv],it=run.items[k],h=hist[k],b=Q[h.id],x={...b,o:h.o||b.o,a:h.o?h.a:b.a},picks=it.picks||[];
+ $('#qcard').hidden=true;$('#lesson').hidden=true;$('#lnav').hidden=true;$('#rcard').hidden=false;
+ const opts=x.o?'<div class="opts">'+x.o.map((o,i)=>{
+  const p=picks.includes(plain(o)),ok=i===x.a,t=(x.o===TF?'':'אבגד'[i]+'. ')+txt(o);
+  return `<button class="opt${ok?' ok':p?' bad':''}" disabled>${p&&!ok?'<s>'+t+'</s>':t}${p?`<span class="mark">${ok?'✓ בחרת':'✗ בחרת'}</span>`:''}</button>`;
+ }).join('')+'</div>':'';
+ const st=it.solution?'ביקשת לראות את הפתרון':it.result==='first'?'נכון בניסיון הראשון ✓':it.result==='second'?'נכון בניסיון השני ✓':it.result==='failed'?'לא הצלחת הפעם':it.result==='self'?(it.self===1?'סימנת: עניתי נכון':it.self===0.5?'סימנת: חלקית':'סימנת: לא ידעתי'):'';
+ const P=splitSteps(x.e+pg(x));
+ $('#rcard').innerHTML=`<span class="tag">${it.kind==='followup'?'שאלת חיזוק · ':''}${T[x.t]}</span> <span class="tag try">${it.kind==='followup'?'אחרי שאלה':'שאלה'} ${it.n}</span>`+
+  `<p class="q">${txt(x.q)}</p>${x.svg||''}${opts}`+
+  (x.o?'':`<div class="mine"><b>התשובה שלך:</b>\n${esc(it.text||'(לא נכתבה תשובה)')}</div>`)+
+  `<p class="rvst">${st}${it.hint?' · נפתח רמז':''}</p>`+
+  `<div class="fb ${it.result==='first'||it.result==='second'||(it.result==='self'&&it.self===1)?'ok':'bad'}"><strong>${x.o?'התשובה הנכונה: '+txt(x.o[x.a]):'תשובה לדוגמה'}</strong>`+
+  (P.length>1?`<ol class="steps">${P.map(p=>`<li>${txt(p)}</li>`).join('')}</ol>`:`<span>${txt(P[0]||'')}</span>`)+`${x.ef||''}</div>`;
+ drawHnav();scrollTo(0,0);
 }
 function pickFollowUp(){
  const closed=x=>x.o&&x.id!==q.id;
@@ -1107,6 +1162,7 @@ $('#start').onclick=()=>start(Q.filter(x=>sel.has(x.t)));
 $('#qo').onclick=e=>{const b=e.target.closest('.opt');if(b&&!b.disabled)answer(+b.dataset.i)};
 $('#show').onclick=showOpen;
 $('#hintb').onclick=showHint;$('#solb').onclick=showSolution;
+$('#hprev').onclick=hPrev;$('#hnext').onclick=hNext;$('#hlive').onclick=hLive;
 $('#self').onclick=e=>{const b=e.target.closest('[data-s]');if(b)selfGrade(+b.dataset.s)};
 $('#next').onclick=next;
 $('#learned').onclick=()=>{remedial=true;load(pickFollowUp())};

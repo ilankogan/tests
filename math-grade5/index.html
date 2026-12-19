@@ -53,6 +53,11 @@ textarea{width:100%;min-height:120px;font:inherit;font-size:16px;padding:12px;bo
 .fb .steps{margin:6px 0 0;padding-inline-start:24px}.fb .steps li{margin:6px 0}
 .fb .steps li.in{animation:stepin .5s ease}@keyframes stepin{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:none}}
 .fb .stepnav{margin-top:12px}
+#quiz [hidden]{display:none!important}
+.hnav{margin:8px 0 4px;gap:8px;flex-wrap:wrap}
+.review .opt.bad{text-decoration:line-through}
+.review .rres{font-weight:700;margin:14px 0 0}.review .rres.good{color:var(--ok)}.review .rres.bad{color:var(--bad)}
+.review .yours{white-space:pre-wrap}
 .tbar{margin:10px 0 4px;align-items:center}.tbar .chip{font-size:.85rem;padding:6px 12px}
 .resumed{margin:12px 0 18px;padding:8px 14px;border-radius:12px;background:var(--sky);font-weight:500;display:flex;flex-wrap:wrap;gap:10px;align-items:center;justify-content:space-between}
 .resumed[hidden]{display:none}
@@ -134,6 +139,8 @@ textarea{width:100%;min-height:120px;font:inherit;font-size:16px;padding:12px;bo
 <div class="meta"><span id="pos"></span><span id="pts"></span></div>
 <div class="bar"><i id="prog"></i></div>
 <div class="chips tbar" id="tbar"></div>
+<div class="row hnav" id="hnav"><button class="btn alt sm" id="hprev" hidden>▶ לשאלה הקודמת</button><button class="btn alt sm" id="hnext" hidden>הבאה ◀</button><button class="btn sm" id="hcur" hidden>חזרה לשאלה הנוכחית</button></div>
+<div class="card review" id="rcard" hidden></div>
 <div class="resumed" id="resumed" hidden><span>ממשיכים מאיפה שהפסקת ✓</span><button class="btn alt sm" id="restart1">התחלה מחדש</button></div>
 
 <div class="card" id="qcard">
@@ -500,6 +507,7 @@ const plain=s=>String(s).replace(/`/g,'').replace(/(\d)\{(\d+)\/(\d+)\}/g,'$1 $2
 const pg=q=>typeof q.p==='string'?` (${SRC(q.p)})`:'';
 const fmt=n=>n%1?n.toFixed(1):n;
 const sel=new Set(T.map((_,i)=>i));
+let hq=[],vi=-1,liveV=null;
 let list=[],cur=0,res=[],q=null,tries=0,remedial=false,asked=new Set(),extra=0,lessonsSeen=0;
 // שמירת תוצאות לגיליון Google (נשלח אחרי כל תשובה)
 const API='https://script.google.com/macros/s/AKfycbxNTGdVFziQPFmHD2yVDT9pTBzzsY6saPoJoygi6Q441PlFA7QG62xEa4dOQF-80Dfkig/exec';
@@ -518,7 +526,7 @@ const CUR='math5cur';
 function persist(){
  if(!run)return;
  if(run.status!=='in progress'){try{localStorage.removeItem(CUR)}catch(e){}return}
- const snap={v:1,list:list.map(x=>x.id),cur,res:res.map(r=>r&&{...r,q:r.q.id}),q:q&&{id:q.id,o:q.o,a:q.a},tries,remedial,asked:[...asked],extra,lessonsSeen,sel:[...sel],run};
+ const snap={v:1,list:list.map(x=>x.id),cur,res:res.map(r=>r&&{...r,q:r.q.id}),q:q&&{id:q.id,o:q.o,a:q.a},tries,remedial,asked:[...asked],extra,lessonsSeen,sel:[...sel],hq,run};
  try{localStorage.setItem(CUR,JSON.stringify(snap))}catch(e){}
 }
 function restoreQ(s){const b=Q[s.id];return b.o===TF?{...b}:b.o?{...b,o:s.o,a:s.a}:{...b}}
@@ -527,7 +535,7 @@ function resume(){
  if(!s||s.v!==1||!s.run||s.run.status!=='in progress'||!s.q)return false;
  try{
   list=s.list.map(id=>Q[id]);cur=s.cur;res=s.res.map(r=>r&&{...r,q:Q[r.q]});
-  tries=s.tries;remedial=s.remedial;asked=new Set(s.asked);extra=s.extra;lessonsSeen=s.lessonsSeen;
+  hq=s.hq||[];vi=-1;tries=s.tries;remedial=s.remedial;asked=new Set(s.asked);extra=s.extra;lessonsSeen=s.lessonsSeen;
   sel.clear();s.sel.forEach(i=>sel.add(i));run=s.run;
   const last=run.items[run.items.length-1];
   show('quiz');
@@ -580,7 +588,7 @@ function show(id){for(const s of ['home','quiz','done'])$('#'+s).hidden=s!==id;s
 function start(pool,n,kind){
  n=Math.min(n||N,pool.length);
  list=pick(pool,n).sort((a,b)=>a.t-b.t);
- cur=0;res=[];asked=new Set();extra=0;lessonsSeen=0;remedial=false;
+ hq=[];cur=0;res=[];asked=new Set();extra=0;lessonsSeen=0;remedial=false;
  run={id:Date.now().toString(36)+Math.random().toString(36).slice(2,8),started:Date.now(),testId:'math-grade5',test:'מתמטיקה ה׳ – בעיות מילוליות, מלבן ומקבילית, שברים',kind:kind||(sel.size===T.length?'כל הנושאים':'נושאים נבחרים'),topics:[...new Set(list.map(x=>T[x.t]))],total:list.length,status:'in progress',items:[]};
  show('quiz');load(list[0]);
 }
@@ -589,9 +597,10 @@ function load(src,resumed){
  else{
   q=mix(src);tries=0;asked.add(src.id);markSeen(src.id);
   E={n:cur+1,kind:remedial?'followup':'main',topic:T[q.t],q:plain(q.q),type:q.o?(q.o===TF?'tf':'mc'):'open',right:plain(q.o?q.o[q.a]:q.e),picks:[],result:'',lesson:false,page:q.p||null,at:Date.now()};
-  run.items.push(E);$('#resumed').hidden=true;
+  run.items.push(E);hq[run.items.length-1]={id:q.id,o:q.o,a:q.a};$('#resumed').hidden=true;
  }
- $('#lesson').hidden=true;$('#qcard').hidden=false;drawBar();
+ if(vi>=0){vi=-1;$('#rcard').hidden=true;$('#quiz>.nav').hidden=false}
+ $('#lesson').hidden=true;$('#qcard').hidden=false;drawBar();drawNav();
  const got=res.reduce((s,r)=>s+r.s,0);
  $('#pos').textContent=remedial?`שאלת חיזוק · אחרי שאלה ${cur+1} מתוך ${list.length}`:`שאלה ${cur+1} מתוך ${list.length}`;
  $('#pts').textContent=`נקודות: ${fmt(got)}`;
@@ -707,7 +716,7 @@ function nextLabel(){$('#next').dataset.mode='';return remedial||cur<list.length
 function showLesson(again){
  const k=q.l,[title,paras,pages]=L[k];
  if(!again){lessonsSeen++;E.lesson=true;sync()}
- $('#qcard').hidden=true;$('#lesson').hidden=false;
+ $('#qcard').hidden=true;$('#lesson').hidden=false;drawNav();
  $('#lt').textContent=title;
  $('#lx').innerHTML=paras.map(p=>`<p>${tx(p)}</p>`).join('')+(LF[k]||'');
  const pp=pages.split('; ').filter(s=>!s.startsWith('דף התרגול'));$('#lp').textContent=pp.length?`לפי ${pp.join('; ')}`:'';
@@ -808,6 +817,46 @@ function switchTopic(i){
  drawTopics();start(Q.filter(x=>sel.has(x.t)));
 }
 $('#tbar').onclick=e=>{const b=e.target.closest('.chip');if(b)switchTopic(+b.dataset.i)};
+// חזרה לשאלות קודמות: צפייה בלבד – בלי לענות שוב, בלי לשנות ניקוד או את מה שנשלח לגיליון
+const lastI=()=>run?run.items.length-1:0;
+function prevIdx(f){for(let k=f-1;k>=0;k--)if(hq[k])return k;return -1}
+function nextIdx(f){for(let k=f+1;k<lastI();k++)if(hq[k])return k;return -1}
+function drawNav(){
+ const rv=vi>=0,p=prevIdx(rv?vi:lastI());
+ $('#hprev').hidden=!rv&&p<0;$('#hprev').disabled=p<0;
+ $('#hnext').hidden=!rv;$('#hcur').hidden=!rv;
+}
+function outcome(it){
+ if(it.solution)return 'ביקשת לראות את הפתרון (0 נקודות)';
+ if(it.result==='first')return 'ענית נכון בניסיון הראשון ✓';
+ if(it.result==='second')return 'ענית נכון בניסיון השני ✓';
+ if(it.result==='failed')return 'לא הצלחת בשאלה הזאת';
+ if(it.result==='self')return it.self===1?'ענית נכון ✓':it.self?'ענית נכון חלקית':'התשובה לא הייתה נכונה';
+ return 'עוד לא ענית על השאלה';
+}
+function review(i){
+ if(vi<0)liveV={q:!$('#qcard').hidden,l:!$('#lesson').hidden};
+ vi=i;
+ const it=run.items[i],h=hq[i],b=Q[h.id],o=b.o?(h.o||b.o):null,a=b.o?h.a:null;
+ const P=splitSteps(b.e+pg(b)),ok=it.result==='first'||it.result==='second'||(it.result==='self'&&it.self===1);
+ let body='';
+ if(o)body=`<div class="opts">${o.map((x,j)=>{const k=it.picks.indexOf(plain(x));return `<button class="opt${j===a?' ok':k>=0?' bad':''}" disabled>${b.o===TF?'':'אבגד'[j]+'. '}${txt(x)}${k>=0?` <span class="small">(ניסיון ${k+1})</span>`:''}</button>`}).join('')}</div>`;
+ else body=`<div class="fb"><strong>התשובה שכתבת</strong><span class="yours">${esc(it.text||'(לא נכתבה תשובה)')}</span></div>`;
+ $('#rcard').innerHTML=`<span class="tag">צפייה בלבד · ${it.kind==='followup'?'שאלת חיזוק אחרי שאלה '+it.n:'שאלה '+it.n}</span> <span class="tag">${T[b.t]}</span>`+
+  `<p class="q">${txt(b.q)}</p>${b.svg||''}${body}`+
+  `<p class="rres ${ok?'good':'bad'}">${outcome(it)}${it.hint?' · פתחת רמז':''}</p>`+
+  `<div class="fb ${ok?'ok':'bad'}"><strong>${o?'התשובה הנכונה: '+txt(o[a]):'תשובה לדוגמה'}</strong><ol class="steps">${P.map(p=>`<li>${txt(p)}</li>`).join('')}</ol>${b.ef||''}</div>`;
+ $('#qcard').hidden=true;$('#lesson').hidden=true;$('#quiz>.nav').hidden=true;$('#rcard').hidden=false;
+ drawNav();scrollTo(0,0);
+}
+function backLive(){
+ vi=-1;$('#rcard').hidden=true;$('#quiz>.nav').hidden=false;
+ if(liveV){$('#qcard').hidden=!liveV.q;$('#lesson').hidden=!liveV.l}
+ drawNav();scrollTo(0,0);
+}
+$('#hprev').onclick=()=>{const p=prevIdx(vi>=0?vi:lastI());if(p>=0)review(p)};
+$('#hnext').onclick=()=>{const n=nextIdx(vi);n<0?backLive():review(n)};
+$('#hcur').onclick=backLive;
 $('#restart').onclick=restart;$('#restart1').onclick=restart;
 addEventListener('pagehide',persist);
 let redoSel=new Set();

@@ -831,9 +831,9 @@ triarea:TP4({dseg:[[5,7,5,0]]})
 const $=s=>document.querySelector(s);
 const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 // `...` = ביטוי מתמטי שנכתב משמאל לימין
-const tx=s=>String(s).replace(/`([^`]+)`/g,'<bdi dir="ltr" class="m">$1</bdi>').replace(/\{(\d+)\/(\d+)\}/g,'<span class="fr"><i>$1</i><i>$2</i></span>');
+const tx=s=>String(s).replace(/`([^`]+)`/g,'<bdi dir="ltr" class="m">$1</bdi>').replace(/\{([−-]?(?:\d+|\?))\/([−-]?(?:\d+|\?))\}/g,'<span class="fr"><i>$1</i><i>$2</i></span>');
 const txt=s=>tx(esc(s));
-const plain=s=>String(s).replace(/`/g,'').replace(/(\d)\{(\d+)\/(\d+)\}/g,'$1 $2/$3').replace(/\{(\d+)\/(\d+)\}/g,'$1/$2');
+const plain=s=>String(s).replace(/`/g,'').replace(/(\d)\{([−-]?(?:\d+|\?))\/([−-]?(?:\d+|\?))\}/g,'$1 $2/$3').replace(/\{([−-]?(?:\d+|\?))\/([−-]?(?:\d+|\?))\}/g,'$1/$2');
 const pg=q=>q.p?` (ספר עמ׳ ${q.p})`:'';
 const fmt=n=>n%1?n.toFixed(1):n;
 const sel=new Set(T.map((_,i)=>i));

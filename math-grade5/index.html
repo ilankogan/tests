@@ -53,6 +53,7 @@ textarea{width:100%;min-height:120px;font:inherit;font-size:16px;padding:12px;bo
 .fb .steps{margin:6px 0 0;padding-inline-start:24px}.fb .steps li{margin:6px 0}
 .fb .steps li.in{animation:stepin .5s ease}@keyframes stepin{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:none}}
 .fb .stepnav{margin-top:12px}
+.tbar{margin:10px 0 4px;align-items:center}.tbar .chip{font-size:.85rem;padding:6px 12px}
 .resumed{margin:12px 0 18px;padding:8px 14px;border-radius:12px;background:var(--sky);font-weight:500;display:flex;flex-wrap:wrap;gap:10px;align-items:center;justify-content:space-between}
 .resumed[hidden]{display:none}
 .nav{margin-top:18px;justify-content:space-between}
@@ -132,6 +133,7 @@ textarea{width:100%;min-height:120px;font:inherit;font-size:16px;padding:12px;bo
 <section id="quiz" hidden>
 <div class="meta"><span id="pos"></span><span id="pts"></span></div>
 <div class="bar"><i id="prog"></i></div>
+<div class="chips tbar" id="tbar"></div>
 <div class="resumed" id="resumed" hidden><span>ממשיכים מאיפה שהפסקת ✓</span><button class="btn alt sm" id="restart1">התחלה מחדש</button></div>
 
 <div class="card" id="qcard">
@@ -566,10 +568,10 @@ function pick(pool,n){
  return out;
 }
 function drawTopics(){
- $('#pickT').hidden=!ST.done;
+ $('#pickT').hidden=false;
  $('#topics').innerHTML=T.map((t,i)=>`<button class="chip" data-i="${i}" aria-pressed="${sel.has(i)}">${t}</button>`).join('');
  const n=Math.min(N,Q.filter(x=>sel.has(x.t)).length);
- $('#firstT').textContent=ST.done?`מבחן של ${n} שאלות על הנושאים שנבחרו`:'מבחן של 30 שאלות על כל הנושאים';
+ $('#firstT').textContent=sel.size===T.length?`מבחן של ${n} שאלות על כל הנושאים`:`מבחן של ${n} שאלות על הנושאים שנבחרו`;
  $('#avail').textContent=ST.done?'בכל מבחן חוזר יופיעו שאלות שעוד לא ראית, כל עוד יש כאלה.':'';
  $('#start').disabled=!n;
 }
@@ -589,7 +591,7 @@ function load(src,resumed){
   E={n:cur+1,kind:remedial?'followup':'main',topic:T[q.t],q:plain(q.q),type:q.o?(q.o===TF?'tf':'mc'):'open',right:plain(q.o?q.o[q.a]:q.e),picks:[],result:'',lesson:false,page:q.p||null,at:Date.now()};
   run.items.push(E);$('#resumed').hidden=true;
  }
- $('#lesson').hidden=true;$('#qcard').hidden=false;
+ $('#lesson').hidden=true;$('#qcard').hidden=false;drawBar();
  const got=res.reduce((s,r)=>s+r.s,0);
  $('#pos').textContent=remedial?`שאלת חיזוק · אחרי שאלה ${cur+1} מתוך ${list.length}`:`שאלה ${cur+1} מתוך ${list.length}`;
  $('#pts').textContent=`נקודות: ${fmt(got)}`;
@@ -778,8 +780,7 @@ $('#next').onclick=next;
 $('#learned').onclick=()=>{remedial=true;load(pickFollowUp())};
 $('#quit').onclick=finish;
 // התחלה מחדש: המבחן הנוכחי נרשם כ"הופסק באמצע", והמכשיר מתחיל מבחן חדש של 30 שאלות
-function restart(){
- if(!confirm('להתחיל מבחן חדש? ההתקדמות במבחן הנוכחי תימחק'))return;
+function closeRun(){
  if(run&&run.status==='in progress'){
   const done=res.filter(Boolean),got=done.reduce((s,r)=>s+r.s,0);
   run.status='quit early';run.pct=list.length?Math.round(got/list.length*100):0;run.finished=Date.now();
@@ -787,9 +788,25 @@ function restart(){
   run.seq=(run.seq||0)+1;if(API)post(); // נשלח מיד, לפני שהמבחן החדש מחליף אותו
  }
  try{localStorage.removeItem(CUR)}catch(e){}
+}
+function restart(){
+ if(!confirm('להתחיל מבחן חדש? ההתקדמות במבחן הנוכחי תימחק'))return;
+ closeRun();
  sel.clear();T.forEach((_,i)=>sel.add(i));
  start(Q);
 }
+// מעבר מיידי בין נושאים באמצע מבחן: המבחן הנוכחי נרשם כ"הופסק באמצע" ומתחיל מבחן על הנושא שנבחר
+function drawBar(){
+ const all=sel.size===T.length;
+ $('#tbar').innerHTML=`<span class="small">מעבר לנושא:</span><button class="chip" data-i="-1" aria-pressed="${all}">כל הנושאים</button>`+
+  T.map((t,i)=>`<button class="chip" data-i="${i}" aria-pressed="${!all&&sel.has(i)}">${t}</button>`).join('');
+}
+function switchTopic(i){
+ closeRun();
+ sel.clear();if(i<0)T.forEach((_,k)=>sel.add(k));else sel.add(i);
+ drawTopics();start(Q.filter(x=>sel.has(x.t)));
+}
+$('#tbar').onclick=e=>{const b=e.target.closest('.chip');if(b)switchTopic(+b.dataset.i)};
 $('#restart').onclick=restart;$('#restart1').onclick=restart;
 addEventListener('pagehide',persist);
 let redoSel=new Set();

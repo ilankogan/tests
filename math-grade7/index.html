@@ -139,7 +139,7 @@ textarea{width:100%;min-height:120px;font:inherit;font-size:16px;padding:12px;bo
 <textarea id="ta" placeholder="כתבי כאן את התשובה שלך…"></textarea>
 <div class="row" style="margin-top:10px"><button class="btn alt" id="show">הצג תשובה לדוגמה</button></div>
 </div>
-<div class="row" style="margin-top:14px"><button class="btn alt sm" id="hintb">💡 רמז</button><button class="btn alt sm" id="solb">👀 הצג פתרון</button></div>
+<div class="row" style="margin-top:14px"><button class="btn alt sm" id="hintb">💡 רמז</button><button class="btn alt sm" id="solb" style="margin-inline-start:auto">👀 הצג פתרון</button></div>
 <div class="hint" id="hint" hidden></div>
 <div class="fb" id="fb" hidden></div>
 <div class="row" id="self" hidden style="margin-top:12px">
@@ -974,6 +974,7 @@ function splitSteps(t){
 }
 // "הצג פתרון": השאלה נחשבת כלא נפתרה (0 נקודות), ואחריה קטע לימוד ושאלת חיזוק כמו אחרי טעות
 function showSolution(){
+ if(!confirm('להציג את הפתרון? השאלה תיחשב כשאלה שלא פתרת (0 נקודות).'))return;
  E.solution=true;
  if(!q.o){
   $('#show').disabled=true;$('#hintb').hidden=true;$('#solb').hidden=true;

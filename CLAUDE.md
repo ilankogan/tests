@@ -46,6 +46,7 @@ Each test is one self-contained Hebrew (RTL) HTML file in its own folder. There 
   - Recorded as `item.solution`; admin shows "ביקש/ה לראות את הפתרון".
 - **Step-by-step solutions:** after a final failure, after "הצג פתרון" and after an open answer, the explanation opens on step 1 with "השלב הבא ▶ (k מתוך n)", a "הצג את כל השלבים" button and a fade-in per step; the explanation figure comes after the last step. A correct answer shows the whole explanation at once.
 - **Back navigation:** "▶ לשאלה הקודמת" / "הבאה ◀" / "חזרה לשאלה הנוכחית". Earlier questions open read-only (picks per try, correct answer, full explanation); score and the Sheet record don't change. The history is saved with the resume state.
+- **Skip:** a "⏭ דלג" button on every main question (not on follow-ups or during a lesson; hidden when it is the only question left). A skipped question keeps what was done on it and moves to the end; after the last regular question a screen "נשארו N שאלות שדילגת עליהן" leads into them. The end screen comes only when none are left. Top line shows "דילגת: N". Early finish scores still-skipped questions 0. Recorded as `item.skipped`; admin shows "דילג/ה N פעמים". The skipped queue is saved with the resume state.
 - **Figures:** inline SVG, with `direction:ltr` on the SVG.
   - **Question figure:** only when the question needs it. Never a figure that gives the answer away.
   - **Explanation figure (`ef`):** shown after the answer, whenever a picture helps. Examples: a point on axes, a jump on a number line, angles with all their degrees.

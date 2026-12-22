@@ -1,0 +1,850 @@
+<!DOCTYPE html>
+<html lang="he" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>מבחן תרגול באנגלית – כיתה ז</title>
+<meta name="claude:search" content="אפליקציית תרגול אינטראקטיבית למבחן באנגלית לכיתה ז: 30 מילים למבחן, השוואה והפלגה (Comparatives & Superlatives) והבנת הנקרא (Unseen). שאלות אמריקאיות, נכון/לא נכון ושאלות פתוחות עם בדיקה אוטומטית, רמזים, קטעי לימוד וציון בסוף.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Rubik:wght@400;500;700;800&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light dark;
+--bg:light-dark(#ffffff,#0c1a22);--ink:light-dark(#10252f,#e8f1f4);--mute:light-dark(#4d6470,#9bb3bd);
+--deep:light-dark(#0b4f6c,#0b4f6c);--sky:light-dark(#e3f3f8,#143340);--line:light-dark(#cfe3ea,#24485a);
+--acc:#ff6b4a;--ok:light-dark(#1d8a52,#4fd18c);--okbg:light-dark(#e2f6ea,#123a27);--bad:light-dark(#c63b2b,#ff8a78);--badbg:light-dark(#fde7e3,#43201b);
+--fig:light-dark(#0b4f6c,#8fd3ff);--arc:light-dark(#d9452a,#ff8a6e)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.55 Rubik,"Segoe UI",Arial,sans-serif;overflow-x:clip}
+header{background:var(--deep);color:#fff;padding:22px 16px 26px}
+.wrap{max-width:860px;margin:0 auto;padding:0 16px}
+header .wrap{padding:0}
+.home{display:inline-block;margin:0 0 12px;padding:6px 14px;background:var(--bg);border:1px solid var(--line);border-radius:999px;color:var(--ink);text-decoration:none;font-weight:500;font-size:15px}
+.home:hover{border-color:var(--acc)}
+h1{font-size:clamp(28px,5vw,44px);line-height:1.05;margin:0 0 6px;font-weight:800}
+header p{margin:0;color:#bfe3ef}
+main{padding:22px 0 60px}
+h2{font-size:22px;margin:0 0 10px}
+.chips{display:flex;flex-wrap:wrap;gap:8px;margin:8px 0 18px}
+.chip{font:inherit;font-size:16px;min-height:44px;padding:8px 16px;border-radius:999px;border:2px solid var(--line);background:var(--bg);color:var(--ink);cursor:pointer}
+.chip[aria-pressed=true]{background:var(--deep);border-color:var(--deep);color:#fff}
+.row{display:flex;flex-wrap:wrap;gap:10px;align-items:center}
+button{font:inherit}
+.btn{min-height:48px;padding:10px 22px;border-radius:12px;border:0;background:var(--acc);color:#fff;font-weight:700;font-size:17px;cursor:pointer}
+.btn.alt{background:transparent;color:var(--ink);border:2px solid var(--line)}
+.btn:disabled{opacity:.45;cursor:default}
+button:focus-visible,textarea:focus-visible,select:focus-visible{outline:3px solid var(--acc);outline-offset:2px}
+.bar{height:10px;background:var(--sky);border-radius:99px;overflow:hidden;margin:4px 0 16px}
+.bar i{display:block;height:100%;background:var(--acc);transition:width .3s}
+.meta{display:flex;justify-content:space-between;color:var(--mute);font-size:15px}
+.card{background:var(--sky);border-radius:20px;padding:clamp(18px,4vw,30px)}
+.tag{display:inline-block;background:var(--deep);color:#fff;border-radius:8px;padding:2px 10px;font-size:14px;margin-bottom:10px}
+.q{font-size:clamp(20px,3.2vw,25px);line-height:1.35;font-weight:600;margin:0 0 18px}
+.opts{display:grid;gap:10px}
+.opt{text-align:start;min-height:52px;padding:12px 16px;border-radius:14px;border:2px solid var(--line);background:var(--bg);color:var(--ink);font-size:17px;cursor:pointer}
+.opt:hover:not(:disabled){border-color:var(--deep)}
+.opt.ok{background:var(--okbg);border-color:var(--ok)}
+.opt.bad{background:var(--badbg);border-color:var(--bad)}
+.opt:disabled{cursor:default}
+textarea{width:100%;min-height:120px;font:inherit;font-size:16px;padding:12px;border-radius:14px;border:2px solid var(--line);background:var(--bg);color:var(--ink);resize:vertical}
+.fb{margin-top:16px;padding:14px 16px;border-radius:14px;background:var(--bg);border-inline-start:6px solid var(--deep)}
+.fb.ok{border-color:var(--ok)}.fb.bad{border-color:var(--bad)}
+.fb strong{display:block;margin-bottom:4px}
+.fb .steps{margin:6px 0 0;padding-inline-start:24px}.fb .steps li{margin:6px 0}
+.fb .steps li.in{animation:stepin .5s ease}@keyframes stepin{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:none}}
+.fb .stepnav{margin-top:12px}
+.fr .qb{display:inline-block;min-width:.9em;padding:0 .1em;margin:1px 0;border:1.5px dashed currentColor;border-radius:4px;font-weight:700;line-height:1.05}
+#quiz [hidden]{display:none!important}
+.hnav{margin:8px 0 4px;gap:8px;flex-wrap:wrap}
+.review .opt.bad{text-decoration:line-through}
+.review .rres{font-weight:700;margin:14px 0 0}.review .rres.good{color:var(--ok)}.review .rres.bad{color:var(--bad)}
+.review .yours{white-space:pre-wrap}
+.tbar{margin:10px 0 4px;align-items:center}.tbar .chip{font-size:.85rem;padding:6px 12px}
+.resumed{margin:12px 0 18px;padding:8px 14px;border-radius:12px;background:var(--sky);font-weight:500;display:flex;flex-wrap:wrap;gap:10px;align-items:center;justify-content:space-between}
+.resumed[hidden]{display:none}
+.nav{margin-top:18px;justify-content:space-between}
+.score{font-size:clamp(56px,12vw,96px);font-weight:800;line-height:1;color:var(--acc)}
+.tbars{display:grid;gap:10px;margin:18px 0}
+.tb{display:grid;grid-template-columns:12em minmax(0,1fr) 3.5em auto;gap:10px;align-items:center}
+.chip.sm{min-height:40px;font-size:14px;padding:6px 12px}
+@media(max-width:620px){.tb{grid-template-columns:minmax(0,1fr) 3.5em;row-gap:6px}.tb .bar{grid-column:1/-1;grid-row:2}.tb .chip{grid-column:1/-1}}
+.tb .bar{margin:0;height:14px}
+.tb .bar i{background:var(--deep)}
+.rev{display:grid;gap:12px;margin-top:12px}
+.rev .card{padding:16px}
+.rev .fig{max-width:260px!important}
+.small{font-size:14px;color:var(--mute)}
+[hidden]{display:none!important}
+@media(prefers-reduced-motion:reduce){.bar i{transition:none}}
+.tag.try{background:var(--acc)}
+.lesson{border:3px solid var(--acc);background:var(--bg)}
+.lesson h2{font-size:clamp(22px,3.4vw,28px);margin:6px 0 12px}
+.lesson p{margin:0 0 10px}
+#learned{margin-top:8px}
+.m{unicode-bidi:isolate;direction:ltr;font-variant-numeric:tabular-nums;white-space:nowrap}
+.fr{display:inline-flex;flex-direction:column;vertical-align:middle;text-align:center;font-size:.78em;line-height:1.1;margin:0 .12em}
+.fr i{font-style:normal;padding:0 .15em}.fr i:first-child{border-bottom:1.5px solid currentColor}
+/* שרטוטים */
+.fig{display:block;width:100%;height:auto;margin:0 auto 16px;background:var(--bg);border-radius:14px;direction:ltr}
+.fig text{font:13px Rubik,Arial,sans-serif;fill:var(--ink)}
+.fig .gr{stroke:var(--line);stroke-width:1}
+.fig .ax{stroke:var(--ink);stroke-width:1.6}
+.fig .ah{fill:var(--ink)}
+.fig .nx{text-anchor:middle;fill:var(--mute);font-size:12px}
+.fig .ny{text-anchor:end;fill:var(--mute);font-size:12px}
+.fig .axl{font-style:italic;font-weight:700;font-size:15px}
+.fig .tt{fill:var(--mute);font-size:12px}
+.fig .pt{fill:var(--acc)}
+.fig .pl{font-weight:700;font-size:15px;text-anchor:middle}
+.fig .sg{stroke:var(--fig);stroke-width:3;stroke-linecap:round}
+.fig .pf{fill:var(--acc);fill-opacity:.22;stroke:var(--acc);stroke-width:2}
+.fig .tr{fill:var(--sky);stroke:var(--fig);stroke-width:3;stroke-linejoin:round}
+.fig .tk{stroke:var(--fig);stroke-width:2.5}
+.fig .ar{fill:none;stroke:var(--arc);stroke-width:2.2}
+.fig .at{text-anchor:middle;font-weight:700;font-size:14px;fill:var(--arc)}
+.fig .pr{font-size:9px;text-anchor:middle;fill:var(--ink)}
+.fig .pr2{font-size:9px;text-anchor:middle;fill:var(--mute)}
+.fig .ql{text-anchor:middle;font-weight:700;font-size:14px;fill:var(--mute)}
+.fb .fig,.lesson .fig{margin-top:12px;max-width:340px!important}
+.btn.sm{min-height:40px;padding:6px 16px;font-size:15px}
+.hint{margin-top:12px;padding:12px 16px;border-radius:14px;background:var(--bg);border-inline-start:6px solid #f2b705}
+.hint strong{display:block;margin-bottom:4px}
+.hint a{color:var(--ink);font-weight:700}
+.fig .sh{fill:var(--acc);fill-opacity:.55;stroke:var(--fig);stroke-width:2}
+.fig .pc{fill:var(--bg);stroke:var(--fig);stroke-width:2}
+.fig .dd{fill:var(--arc);fill-opacity:.25;stroke:var(--arc);stroke-width:2}
+.fig .gb{fill:none;stroke:var(--mute);stroke-dasharray:4 3;stroke-width:1.5}
+/* אנגלית */
+.en{unicode-bidi:isolate;direction:ltr}
+.q .en,.opt .en{font-family:Rubik,"Segoe UI",Arial,sans-serif}
+.psg{direction:ltr;text-align:left;background:var(--bg);border-radius:14px;padding:14px 18px;margin:0 0 16px;font-size:17px;line-height:1.6;border-left:6px solid var(--deep)}
+.psg b{display:block;font-size:19px;margin-bottom:6px}
+.psg p{margin:0 0 8px}
+.rev .psg{font-size:15px}
+.wt{border-collapse:collapse;margin:12px 0 4px;background:var(--bg);border-radius:10px;overflow:hidden;font-size:16px}
+.wt td,.wt th{padding:6px 12px;border-bottom:1px solid var(--line);text-align:start}
+.wt td.en{font-weight:700}
+.gt td,.gt th,.mt td{text-align:left}
+.gt th{font-size:14px;color:var(--mute)}
+.mt .no{color:var(--bad);text-decoration:line-through}.mt .yes{color:var(--ok);font-weight:700}
+.wrapx{overflow-x:auto}
+</style>
+</head>
+<body>
+<header><div class="wrap">
+<a class="home" href="../#grade7">🏠 בית</a>
+<h1>מבחן תרגול באנגלית</h1>
+<p>כיתה ז׳ · מבוסס על קובץ "חומר למבחן" מהמורה (Grade 7 · Level 1, 14.12.2026), עמ׳ 1–4 · אוצר מילים (30 המילים למבחן), השוואה והפלגה (Comparatives &amp; Superlatives), הבנת הנקרא (Unseen) · נוצר: 22.12.2026</p>
+</div></header>
+<main class="wrap">
+
+<section id="home">
+<div id="pickT" hidden>
+<h2>על מה מתרגלים?</h2>
+<div class="chips" id="topics"></div>
+</div>
+<h2 id="firstT">מבחן של 30 שאלות על כל הנושאים</h2>
+<div class="row">
+<button class="btn" id="start">התחילי מבחן</button>
+</div>
+<p class="small" id="avail"></p>
+</section>
+
+<section id="quiz" hidden>
+<div class="meta"><span id="pos"></span><span id="pts"></span></div>
+<div class="bar"><i id="prog"></i></div>
+<div class="chips tbar" id="tbar"></div>
+<div class="row hnav" id="hnav"><button class="btn alt sm" id="hprev" hidden>▶ לשאלה הקודמת</button><button class="btn alt sm" id="hnext" hidden>הבאה ◀</button><button class="btn sm" id="hcur" hidden>חזרה לשאלה הנוכחית</button></div>
+<div class="card review" id="rcard" hidden></div>
+<div class="resumed" id="resumed" hidden><span>ממשיכים מאיפה שהפסקת ✓</span><button class="btn alt sm" id="restart1">התחלה מחדש</button></div>
+
+<div class="card" id="qcard">
+<span class="tag" id="qt"></span> <span class="tag try" id="tries"></span>
+<p class="q" id="qq"></p>
+<div id="qfig"></div>
+<div class="opts" id="qo"></div>
+<div id="open" hidden>
+<textarea id="ta" dir="auto" spellcheck="false" autocomplete="off" placeholder="כתבי כאן את התשובה שלך…"></textarea>
+<div class="row" style="margin-top:10px"><button class="btn alt" id="show">בדוק את התשובה</button></div>
+</div>
+<div class="row" style="margin-top:14px"><button class="btn alt sm" id="hintb">💡 רמז</button><button class="btn alt sm" id="solb" style="margin-inline-start:auto">👀 הצג פתרון</button></div>
+<div class="hint" id="hint" hidden></div>
+<div class="fb" id="fb" hidden></div>
+<div class="row" id="self" hidden style="margin-top:12px">
+<span>איך הלך?</span>
+<button class="btn alt" data-s="1">עניתי נכון</button>
+<button class="btn alt" data-s="0.5">חלקית</button>
+<button class="btn alt" data-s="0">לא ידעתי</button>
+</div>
+</div>
+
+<div class="card" id="skipc" hidden><span class="tag">שאלות שדילגת עליהן</span><p class="q" id="skipt"></p><button class="btn" id="skipgo">בואי נשלים אותן ▶</button></div>
+
+<div class="card lesson" id="lesson" hidden>
+<span class="tag">קטע לימוד</span>
+<h2 id="lt"></h2>
+<div id="lx"></div>
+<p class="small" id="lp"></p>
+<button class="btn" id="learned">קראתי ושיננתי, תנו לי שאלה נוספת</button>
+</div>
+
+<div class="row nav">
+<div class="row"><button class="btn alt" id="skip" hidden>⏭ דלג</button><button class="btn alt" id="quit">סיום מוקדם</button><button class="btn alt sm" id="restart">התחלה מחדש</button></div>
+<button class="btn" id="next" disabled>לשאלה הבאה</button>
+</div>
+</section>
+
+<section id="done" hidden>
+<h2>הציון שלך</h2>
+<div class="score" id="final"></div>
+<p id="msg"></p>
+<p class="small">ציון: תשובה נכונה בניסיון הראשון = נקודה מלאה, בניסיון השני = חצי נקודה. שאלות החיזוק שאחרי קטע לימוד לא נכנסות לציון.</p>
+<h2 style="margin-top:24px">ציון לפי נושאים</h2>
+<p class="small">מהנושא החלש לחזק. סמני נושאים כדי להיבחן עליהם שוב (נושאים מתחת ל-80% מסומנים מראש). בכל מבחן חוזר יופיעו שאלות אחרות.</p>
+<div class="tbars" id="bytopic"></div>
+<div class="row">
+<button class="btn" id="redo">היבחן שוב על הנושאים שסומנו</button>
+<button class="btn alt" id="again">מבחן חדש על כל הנושאים</button>
+<button class="btn alt" id="retry">תרגול רק של הטעויות</button>
+</div>
+<h2 style="margin-top:28px" id="revh">שאלות לחזרה</h2>
+<div class="rev" id="rev"></div>
+</section>
+
+</main>
+<script>
+{
+const T=['אוצר מילים','השוואה (Comparatives)','הפלגה (Superlatives)','הבנת הנקרא (Unseen)'];
+const TF=['נכון','לא נכון'];
+// מקור: מספר = עמוד בקובץ "חומר למבחן" מהמורה; 'u' = קטע קריאה מקורי (הטיפים בעמ׳ 3)
+const SRC=p=>p==='u'?'קטע קריאה לתרגול; טיפים להבנת הנקרא: חומר למבחן עמ׳ 3':`חומר למבחן עמ׳ ${p}`;
+const HSRC=p=>p==='u'?'חזרי לקטע וסמני בו את המשפט עם התשובה. טיפים להבנת הנקרא: ראי בקובץ "חומר למבחן", עמ׳ 3':`ראי בקובץ "חומר למבחן", עמ׳ ${p}`;
+const EN=a=>a.map(x=>'`'+x+'`');
+
+// ---------- טבלאות לקטעי הלימוד ----------
+const WT=rows=>`<table class="wt"><tbody>${rows.map(([e,h])=>`<tr><td class="en" dir="ltr">${e}</td><td>${h}</td></tr>`).join('')}</tbody></table>`;
+const GT=rows=>`<table class="wt gt" dir="ltr"><thead><tr><th>adjective</th><th>comparative (השוואה)</th><th>superlative (הפלגה)</th></tr></thead><tbody>${rows.map(r=>`<tr>${r.map(c=>`<td>${c}</td>`).join('')}</tr>`).join('')}</tbody></table>`;
+const MT=rows=>`<table class="wt mt" dir="ltr"><tbody>${rows.map(([x,v])=>`<tr><td class="no">✗ ${x}</td><td class="yes">✓ ${v}</td></tr>`).join('')}</tbody></table>`;
+
+// ---------- קטעי קריאה (מקוריים, ברמת החומר ועם המילים שבו) ----------
+const PS=(t,ps)=>`<div class="psg" dir="ltr" lang="en"><b>${t}</b>${ps.map(p=>`<p>${p}</p>`).join('')}</div>`;
+const P1=PS('Maya’s First Flight',[
+ 'Last summer, Maya went on a vacation to Italy with her family. It was her first flight. At the airport, she showed her ticket and waited in a long line.',
+ 'On the plane, Maya had a conversation with the passenger next to her, an old man. In his opinion, flying is the best way to travel, because a plane is faster than a train or a bus. “The pilot is the real hero of every flight,” he said.',
+ 'The plane landed in Rome at midnight. Maya was very tired, but she was happy anyway. The next day, the family took a tour of the city. Rome is bigger and older than Maya’s town. “This is the most beautiful city in the world!” Maya said. It was the best experience of her life.']);
+const P2=PS('A Problem at the Airport',[
+ 'Tom and his brother Dan wanted to go on an adventure in the country. Their flight was at six in the morning, but at the airport they had a problem: Dan could not find his ticket!',
+ 'The two brothers started to fight. “I insist that you look in your bag again,” said Tom. Dan looked, and the ticket was there.',
+ 'The flight was longer than they thought, and all the passengers were tired. But the arrival was wonderful. The village was quieter and greener than their city, and the air was cleaner. The boys had a good time. They walked, swam in the river and had lots of energy. “The country has one big advantage,” said Dan. “It’s the quietest place I know.” The purpose of the trip was to rest, and it was a big success.']);
+const P3=PS('My Grandfather, the Pilot',[
+ 'My grandfather, Sam, was a pilot for forty years. Yesterday I had a long conversation with him about his work. “What was the hardest part of your job?” I asked. “Landing at night,” he said. “It’s more difficult than landing in the day.”',
+ 'Then he told me about his worst flight. There was a big storm, and the plane could not land at the central airport. The passengers were afraid. Grandpa ordered them to stay in their seats, and he stayed calm. In the end, he landed the plane at a smaller airport.',
+ '“You are a hero!” I said. “No,” Grandpa laughed. “I just did my job. The most important thing for a pilot is to stay calm.” In my opinion, Grandpa is the most interesting person in our family. His stories are better than any movie!']);
+
+// ---------- קטעי לימוד – סיכום של קובץ "חומר למבחן" ----------
+const L={
+vTravel:['מילים: טיסה, חופשה וטיול',['אלה המילים מרשימת המילים למבחן שקשורות לטיסה ולטיול. כדאי ללמוד אותן כקבוצה.','`pilot` (טייס) מטיס את ה-`plane` (מטוס). ה-`passenger` (נוסע) רק נוסע בו. מהתרגיל: `The pilot flies the plane.`','`flight` היא הטיסה עצמה: `Our flight to London leaves at six.`','`arrival` = הגעה: `The arrival of the train was late.` ו-`land` = לנחות (המטוס יורד לקרקע).','`take a tour` = לצאת לסיור. זה ביטוי של כמה מילים – לומדים אותו כיחידה אחת.'],'רשימת המילים, חומר למבחן עמ׳ 1; תרגיל A, עמ׳ 4'],
+vIdeas:['מילים: דעה, חוויה, יתרון וקושי',['המילים האלה לא מתארות חפץ שרואים, אלא רעיון. זוכרים אותן דרך משפט.','`One advantage of living in the city is the buses.` – יתרון אחד של החיים בעיר הוא האוטובוסים.','`In my opinion, summer is the best time of the year.` – לדעתי…','`I have no energy today; I’m very tired.` – אין לי כוח היום.','`I had some difficulty with the last question.` – היה לי קושי.','`The rain had a good effect on the garden.` – השפעה טובה.'],'רשימת המילים, חומר למבחן עמ׳ 1; תרגיל A, עמ׳ 4'],
+vDaily:['מילים: שיחה, חצות, ביטויים ופעלים',['`I had a long conversation with my grandfather.` – שיחה ארוכה. `We stayed up until midnight at the party.` – עד חצות.','<b>ביטויים</b> של כמה מילים: `have a good time` = ליהנות, `have a problem` = ישנה בעיה.','<b>פעלים</b>: `fight` = לריב, להילחם; `insist` = להתעקש; `order` = לצוות, להזמין (לשתי המשמעויות).','`anyway` = בכל אופן. `central` = מרכזי. `hero` = גיבור. `line` = שורה.'],'רשימת המילים, חומר למבחן עמ׳ 1; תרגיל A, עמ׳ 4'],
+cShort:['השוואה: תואר קצר + er + than',['משווים בין <b>שני</b> דברים. לתואר קצר מוסיפים <b>-er</b>, ואחריו כותבים <b>than</b> (מאשר).','`Dan is taller than Tom.` – דן גבוה יותר מתום.','`My bag is bigger than yours. Haifa is smaller than Tel Aviv. It’s colder than yesterday.`','<b>כתיב</b>: `big → bigger` (ה-g מוכפלת). תואר שנגמר ב-e מקבל רק r: `nice → nicer`. תואר שנגמר ב-y אחרי עיצור: ה-y הופכת ל-i: `happy → happier`.'],'חומר למבחן עמ׳ 2; תרגיל B, עמ׳ 4'],
+cLong:['השוואה: more + תואר ארוך + than',['לתואר ארוך לא מוסיפים -er. כותבים <b>more</b> לפני התואר, ו-<b>than</b> אחריו.','`This book is more interesting than that one.`','`It’s more expensive than mine.`','מהתרגיל: `This day is more important than that one.`','<b>או more או -er – לא שניהם!</b>'],'חומר למבחן עמ׳ 2; תרגיל B, עמ׳ 4'],
+cIrr:['השוואה: יוצאי דופן',['שלושה תארים לא מקבלים -er ולא more. לומדים אותם בעל פה:','`good → better` (טוב יותר)','`bad → worse` (גרוע יותר)','`far → farther` (רחוק יותר)','מהתרגיל: `This day is worse than that one. This book is better than that one.`'],'חומר למבחן עמ׳ 2; תרגיל B, עמ׳ 4'],
+cMist:['השוואה: שתי טעויות נפוצות',['<b>טעות 1</b>: גם more וגם -er. ✗ `My house is more bigger than yours.` ✓ `My house is bigger than yours.` או more או -er, לא שניהם.','<b>טעות 2</b>: then במקום than. ✗ `She is taller then me.` ✓ `She is taller than me.` מאשר = <b>than</b> (לא then).','<b>מילות סימן</b> להשוואה: `than · more · -er · better · worse`.'],'חומר למבחן עמ׳ 2'],
+sShort:['הפלגה: the + תואר קצר + est',['הפלגה = <b>ההכי</b>. משווים דבר אחד לכל השאר בקבוצה.','לתואר קצר: <b>the</b> + תואר + <b>-est</b>. `Dan is the tallest in the class. It’s the biggest city in Israel.`','אחרי ההפלגה בא הרבה פעמים `in` או `of`: `It’s the coldest day of the year.`','הכתיב כמו בהשוואה: `big → the biggest`, `nice → the nicest`, `happy → the happiest`.','<b>השוואה מול הפלגה</b>: `taller than` (גבוה יותר מ…, בין שניים) מול `the tallest` (הכי גבוה, מכולם).'],'חומר למבחן עמ׳ 3; תרגיל B, עמ׳ 4'],
+sLong:['הפלגה: the most + תואר ארוך',['לתואר ארוך: <b>the most</b> + תואר.','`It’s the most beautiful place in the world.`','`It’s the most expensive phone in the shop.`','<b>או most או -est – לא שניהם!</b>'],'חומר למבחן עמ׳ 3'],
+sIrr:['הפלגה: יוצאי דופן',['`good → the best` (הכי טוב)','`bad → the worst` (הכי גרוע)','`far → the farthest` (הכי רחוק)','שימי לב לזוגות: `better / the best`, `worse / the worst`, `farther / the farthest`.'],'חומר למבחן עמ׳ 3'],
+sMist:['הפלגה: טעויות נפוצות',['<b>תמיד the לפני ההכי.</b> ✗ `She is best student in the class.` ✓ `She is the best student in the class.`','<b>או most או -est, לא שניהם.</b> ✗ `It’s the most biggest city.` ✓ `It’s the biggest city.`','<b>מילות סימן</b> להפלגה: `the …-est · the most · the best · the worst · in the world`.'],'חומר למבחן עמ׳ 3'],
+uFind:['הבנת הנקרא: מציאת מידע בקטע',['קראי קודם את השאלות, ורק אחר כך את הקטע – כך תדעי מה לחפש.','שימי לב למילת השאלה: `Who` (מי), `What` (מה), `Where` (איפה), `When` (מתי), `Why` (למה), `How` (איך). היא אומרת לך איזה מידע לחפש.','סמני בקטע את המקום שבו מצאת כל תשובה.','בשאלות אמריקאיות – פסלי קודם את התשובות שבטוח לא נכונות.','בשאלה פתוחה – עני במשפט מלא. כשצריך להעתיק – העתיקי מהקטע בדיוק את המשפט שמוכיח את התשובה.'],'טיפים להבנת הנקרא, חומר למבחן עמ׳ 3'],
+uWhy:['הבנת הנקרא: שאלות "למה"',['שאלה שמתחילה ב-`Why` (למה) מחפשת <b>סיבה</b>.','בקטע, הסיבה באה הרבה פעמים אחרי המילה `because` (כי), או במשפט שלפני מה שקרה.','דוגמה: `flying is the best way to travel, because a plane is faster than a train or a bus.` הסיבה: מטוס מהיר יותר.','בשאלה פתוחה עונים במשפט מלא שמתחיל ב-`Because…`.'],'טיפים להבנת הנקרא, חומר למבחן עמ׳ 3'],
+uWord:['הבנת הנקרא: מילה מתוך ההקשר',['מילה שאת לא מכירה? אל תיתקעי עליה – נסי להבין אותה מהמשפט שסביבה.','הרבה מילים בקטעים הן מרשימת 30 המילים למבחן: `anyway` (בכל אופן), `advantage` (יתרון), `purpose` (מטרה), `order` (לצוות, להזמין).','שאלי את עצמך: האם המילה מתארת משהו טוב או רע? מה קרה לפני המילה ואחריה?'],'טיפים להבנת הנקרא, חומר למבחן עמ׳ 3; רשימת המילים, עמ׳ 1'],
+uGram:['הבנת הנקרא: השוואה והפלגה בתוך הקטע',['בקטעים יש הרבה השוואות והפלגות. כשהשאלה שואלת מה נכון, חפשי את המילה `than` (השוואה) או `the …-est / the most` (הפלגה).','`Rome is bigger and older than Maya’s town.` – רומא גדולה יותר מהעיר של מאיה, ולא להפך.','`It’s the quietest place I know.` – הכי שקט.','יוצאי דופן מופיעים גם בקטעים: `better than`, `the best`, `the worst`.'],'חומר למבחן עמ׳ 2–3']
+};
+
+const FOCUS={focus:1}; // סימון: שאלה מתוך התרגילים לדוגמה שבקובץ (עמ׳ 4) – מופיעה קודם
+const Q1='בחרי את המילה שמשלימה את המשפט (מתרגיל A בקובץ): ¶ ';
+const Q2='כתבי את המילה שבסוגריים בצורה הנכונה: ¶ ';
+const QU='לפי הקטע: ¶ ';
+// שורה: [נושא, קטע לימוד, שאלה, תשובות (null = פתוחה), אינדקס התשובה הנכונה, הסבר, עמוד בקובץ, רמז, קטע/שרטוט לשאלה, שרטוט להסבר]
+const Q=[
+// ---- אוצר מילים: תרגיל A מהקובץ ----
+[0,'vIdeas',Q1+'`One ______ of living in the city is the buses.`',EN(['advantage','difficulty','effect','opinion']),0,'`advantage` = יתרון. האוטובוסים הם דבר טוב בעיר, ולכן הם יתרון. `One advantage of living in the city is the buses.`',4,'האוטובוסים בעיר הם דבר טוב או רע? חפשי מילה שפירושה "דבר טוב שיש במשהו".',null,null,FOCUS],
+[0,'vTravel',Q1+'`The ______ flies the plane.`',EN(['pilot','flight','arrival','energy']),0,'`pilot` = טייס. מי שמטיס (`flies`) את המטוס הוא הטייס.',4,'מי מטיס את המטוס? חפשי מילה שהיא אדם.',null,null,FOCUS],
+[0,'vTravel',Q1+'`The ______ of the train was late.`',EN(['arrival','advantage','pilot','conversation']),0,'`arrival` = הגעה. ההגעה של הרכבת איחרה: `The arrival of the train was late.`',4,'מה יכול לאחר אצל רכבת? חשבי על הרגע שבו היא מגיעה לתחנה.',null,null,FOCUS],
+[0,'vTravel',Q1+'`Our ______ to London leaves at six.`',EN(['flight','pilot','midnight','opinion']),0,'`flight` = טיסה. הטיסה שלנו ללונדון יוצאת בשש.',4,'מה "יוצא ללונדון בשש"? חפשי מילה שקשורה לנסיעה באוויר.',null,null,FOCUS],
+[0,'vIdeas',Q1+'`I had some ______ with the last question.`',EN(['difficulty','energy','flight','arrival']),0,'`difficulty` = קושי. היה לי קושי עם השאלה האחרונה.',4,'מה יכול להיות לתלמידה עם שאלה במבחן? חפשי מילה שפירושה "משהו קשה".',null,null,FOCUS],
+[0,'vIdeas',Q1+'`In my ______, summer is the best time of the year.`',EN(['opinion','effect','conversation','advantage']),0,'`opinion` = דעה. `In my opinion` = לדעתי. לדעתי, הקיץ הוא הזמן הכי טוב בשנה.',4,'המשפט אומר מה אני חושבת. איך אומרים "לדעתי" באנגלית?',null,null,FOCUS],
+[0,'vIdeas',Q1+'`I have no ______ today; I’m very tired.`',EN(['energy','opinion','arrival','pilot']),0,'`energy` = כוח. אין לי כוח היום, אני מאוד עייפה.',4,'מה אין למי שעייפה מאוד? הסוף של המשפט עוזר: `I’m very tired`.',null,null,FOCUS],
+[0,'vDaily',Q1+'`We stayed up until ______ at the party.`',EN(['midnight','flight','difficulty','energy']),0,'`midnight` = חצות. נשארנו ערים עד חצות במסיבה.',4,'`until` = עד. עד מתי נשארים ערים במסיבה? חפשי מילה שהיא שעה.',null,null,FOCUS],
+[0,'vIdeas',Q1+'`The rain had a good ______ on the garden.`',EN(['effect','opinion','pilot','arrival']),0,'`effect` = השפעה. לגשם הייתה השפעה טובה על הגינה.',4,'מה הגשם עשה לגינה? הוא השפיע עליה. איזו מילה פירושה "השפעה"?',null,null,FOCUS],
+[0,'vDaily',Q1+'`I had a long ______ with my grandfather.`',EN(['conversation','energy','advantage','flight']),0,'`conversation` = שיחה. הייתה לי שיחה ארוכה עם סבא שלי.',4,'מה עושים עם סבא, שיכול להיות "ארוך"? חפשי מילה שקשורה לדיבור.',null,null,FOCUS],
+// ---- אוצר מילים: אנגלית ← עברית ----
+[0,'vIdeas','מה פירוש המילה `adventure`?',['הרפתקה','חוויה','חופשה','פעולה'],0,'`adventure` = הרפתקה. (חוויה = `experience`, חופשה = `vacation`, פעולה = `action`.)',1,'המילה דומה למילה העברית "אוונטורה". מצאי אותה ברשימת המילים.'],
+[0,'vIdeas','מה פירוש המילה `experience`?',['חוויה','השפעה','הרפתקה','קושי'],0,'`experience` = חוויה. (השפעה = `effect`, הרפתקה = `adventure`, קושי = `difficulty`.)',1,'`It was the best ______ of her life.` מה יכול להיות "הכי טוב בחיים"?'],
+[0,'vIdeas','מה פירוש המילה `purpose`?',['מטרה','דעה','יתרון','שורה'],0,'`purpose` = מטרה. (דעה = `opinion`, יתרון = `advantage`, שורה = `line`.)',1,'`The ______ of the trip was to rest.` בשביל מה יצאו לטיול?'],
+[0,'vTravel','מה פירוש המילה `passenger`?',['נוסע','טייס','גיבור','כרטיס'],0,'`passenger` = נוסע. (טייס = `pilot`, גיבור = `hero`, כרטיס = `ticket`.)',1,'במטוס יש טייס אחד, והרבה אנשים שיושבים מאחור. איך קוראים להם?'],
+[0,'vTravel','מה פירוש המילה `vacation`?',['חופשה','טיסה','הגעה','חצות'],0,'`vacation` = חופשה. (טיסה = `flight`, הגעה = `arrival`, חצות = `midnight`.)',1,'בקיץ יוצאים ל… מהלימודים. מצאי את המילה ברשימה בעמ׳ 1.'],
+[0,'vTravel','מה פירוש המילה `land`?',['לנחות','להתעקש','לריב','להזמין'],0,'`land` = לנחות. המטוס נוחת בשדה התעופה. (להתעקש = `insist`, לריב = `fight`, להזמין = `order`.)',1,'`The plane will ______ in Tel Aviv at ten.` מה מטוס עושה כשהוא מגיע?'],
+[0,'vDaily','מה פירוש המילה `insist`?',['להתעקש','לנחות','לצוות','לריב'],0,'`insist` = להתעקש. (לנחות = `land`, לצוות = `order`, לריב = `fight`.)',1,'`I insist!` אומרים כשלא מוותרים ורוצים שיעשו משהו.'],
+[0,'vDaily','מה פירוש המילה `anyway`?',['בכל אופן','מרכזי','ליהנות','חצות'],0,'`anyway` = בכל אופן. `I was tired, but I was happy anyway.`',1,'`any + way` – "כל דרך". איזו מילה בעברית מתאימה?'],
+[0,'vDaily','מה פירוש המילה `central`?',['מרכזי','בכל אופן','שורה','כוח'],0,'`central` = מרכזי. (`center` = מרכז.)',1,'המילה דומה ל-`center`, "סנטר". מה המילה בעברית?'],
+[0,'vIdeas','מה פירוש המילה `action`?',['פעולה','הגעה','השפעה','מטרה'],0,'`action` = פעולה. (הגעה = `arrival`, השפעה = `effect`, מטרה = `purpose`.)',1,'במילה יש `act` – לעשות. מה בעברית?'],
+[0,'vDaily','מה פירוש המילה `hero`?',['גיבור','טייס','נוסע','כפר'],0,'`hero` = גיבור. (טייס = `pilot`, נוסע = `passenger`, כפר = `country`.)',1,'סופרמן הוא `hero`. מה הוא?'],
+[0,'vDaily','מה פירוש המילה `line`?',['שורה','כרטיס','שיחה','כפר'],0,'`line` = שורה. `She waited in a long line.` – בשורה (תור) ארוכה.',1,'בדף יש הרבה… כאלה, אחת מתחת לשנייה. מצאי את המילה ברשימה.'],
+// ---- אוצר מילים: עברית ← אנגלית ----
+[0,'vDaily','איך אומרים באנגלית "ליהנות"?',EN(['have a good time','have a problem','take a tour','anyway']),0,'ליהנות = `have a good time` (מילולית: "שיהיה זמן טוב"). `have a problem` = ישנה בעיה, `take a tour` = לצאת לסיור.',1,'חפשי ביטוי עם המילה `good` (טוב).'],
+[0,'vTravel','איך אומרים באנגלית "לצאת לסיור"?',EN(['take a tour','have a good time','land','order']),0,'לצאת לסיור = `take a tour`. `The family took a tour of the city.`',1,'המילה `tour` דומה למילה "טור", "תייר". חפשי ביטוי שבו היא מופיעה.'],
+[0,'vDaily','איך אומרים באנגלית "ישנה בעיה"?',EN(['have a problem','have a good time','fight','insist']),0,'ישנה בעיה = `have a problem`. `problem` = בעיה.',1,'בעיה = `problem`. איזה ביטוי מכיל אותה?'],
+[0,'vDaily','איך אומרים באנגלית "לצוות, להזמין"?',EN(['order','insist','fight','land']),0,'לצוות, להזמין = `order`. (להתעקש = `insist`, לריב = `fight`, לנחות = `land`.)',1,'במסעדה המלצר שואל: `Are you ready to ______?` כלומר להזמין.'],
+[0,'vTravel','איך אומרים באנגלית "כפר" (כמו ברשימת המילים)?',EN(['country','central','line','flight']),0,'ברשימת המילים: `country` = כפר. `an adventure in the country` – הרפתקה בכפר (מחוץ לעיר).',1,'ברשימה בעמ׳ 1 זו המילה השישית.'],
+[0,'vDaily','איך אומרים באנגלית "לריב, להילחם"?',EN(['fight','insist','order','land']),0,'לריב, להילחם = `fight`. `The two brothers started to fight.`',1,'זו מילה קצרה שמופיעה ברשימה ליד `insist` ו-`land`.'],
+[0,'vTravel','איך אומרים באנגלית "מטוס"?',EN(['plane','pilot','flight','passenger']),0,'מטוס = `plane`. (טייס = `pilot`, טיסה = `flight`, נוסע = `passenger`.)',1,'`The pilot flies the ______.` מה הטייס מטיס?'],
+[0,'vTravel','איך אומרים באנגלית "כרטיס"?',EN(['ticket','tour','line','order']),0,'כרטיס = `ticket`. `She showed her ticket at the airport.`',1,'מה מראים בשדה התעופה כדי לעלות למטוס?'],
+// ---- אוצר מילים: נכון / לא נכון ----
+[0,'vIdeas','`effect` פירושו "יתרון".',TF,1,'לא נכון. `effect` = השפעה. יתרון באנגלית = `advantage`.',1,'`The rain had a good effect on the garden.` הגשם השפיע על הגינה, או היה לה יתרון?'],
+[0,'vDaily','`midnight` פירושו "חצות".',TF,0,'נכון. `midnight` = חצות (`mid` = אמצע, `night` = לילה).',1,'חלקי את המילה לשניים: `mid + night`. `night` = לילה.'],
+// ---- אוצר מילים: שאלות פתוחות ----
+[0,'vTravel','כתבי באנגלית את המילה "נוסע".',null,null,'נוסע = `passenger`. שימי לב לכתיב: `pa-ss-en-ger`, עם שתי s.',1,'המילה מתחילה ב-`pa` ויש בה `ss`. היא מופיעה ברשימה בעמ׳ 1, מספר 16.'],
+[0,'vIdeas','כתבי באנגלית את המילה "הרפתקה".',null,null,'הרפתקה = `adventure`. הכתיב: `ad-ven-ture`.',1,'המילה מתחילה ב-`ad` ונגמרת ב-`ture`. ברשימה היא מספר 3.'],
+[0,'vIdeas','כתבי באנגלית את המילה "חוויה".',null,null,'חוויה = `experience`. הכתיב: `ex-pe-ri-ence`.',1,'המילה מתחילה ב-`ex` ונגמרת ב-`ence`. ברשימה היא מספר 10.'],
+
+// ---- השוואה (Comparatives) ----
+[1,'cIrr',Q2+'`This day is ______ (bad) than that one.`',EN(['worse','badder','more bad','worst']),0,'`bad` הוא יוצא דופן: `bad → worse`. לכן `This day is worse than that one.` (`worst` הוא "הכי גרוע", הפלגה.)',4,'`bad` הוא אחד משלושת יוצאי הדופן. הוא לא מקבל -er ולא more.',null,null,FOCUS],
+[1,'cLong',Q2+'`This day is ______ (important) than that one.`',EN(['more important','importanter','most important','more importanter']),0,'`important` הוא תואר ארוך, ולכן: `more` + תואר + `than`. `This day is more important than that one.`',4,'`important` הוא תואר קצר או ארוך? לתואר ארוך לא מוסיפים -er.',null,null,FOCUS],
+[1,'cShort',Q2+'`This house is ______ (big) than that one.`',EN(['bigger','biger','more big','more bigger']),0,'`big` הוא תואר קצר: מוסיפים -er. ה-g מוכפלת: `big → bigger`. `This house is bigger than that one.`',4,'`big` הוא תואר קצר. שימי לב לכתיב: מה קורה לאות g?',null,null,FOCUS],
+[1,'cIrr',Q2+'`This book is ______ (good) than that one.`',EN(['better','gooder','more good','best']),0,'`good` הוא יוצא דופן: `good → better`. `This book is better than that one.` (`best` הוא "הכי טוב", הפלגה.)',4,'`good` הוא יוצא דופן. איך אומרים "טוב יותר"?',null,null,FOCUS],
+[1,'cShort','כתבי את המילה שבסוגריים בצורת השוואה: ¶ `My bag is ______ (big) than yours.`',null,null,'`big → bigger` (ה-g מוכפלת). המשפט: `My bag is bigger than yours.`',2,'תואר קצר + -er. אל תשכחי להכפיל את ה-g.'],
+[1,'cLong','כתבי את המילה שבסוגריים בצורת השוואה: ¶ `This book is ______ (interesting) than that one.`',null,null,'`interesting` הוא תואר ארוך, ולכן: `more interesting`. המשפט: `This book is more interesting than that one.`',2,'`interesting` הוא תואר ארוך. מה כותבים לפניו?'],
+[1,'cShort','כתבי את המילה שבסוגריים בצורת השוואה: ¶ `Haifa is ______ (small) than Tel Aviv.`',null,null,'`small` הוא תואר קצר: `small → smaller`. המשפט: `Haifa is smaller than Tel Aviv.`',2,'תואר קצר: מוסיפים -er בסוף.'],
+[1,'cShort','בחרי את ההשלמה הנכונה: ¶ `Dan is ______ Tom.` (tall)',EN(['taller than','more tall than','taller then','tallest than']),0,'`tall` הוא תואר קצר: `taller + than`. `Dan is taller than Tom.` (`then` היא מילה אחרת.)',2,'תואר קצר + -er + המילה שפירושה "מאשר".'],
+[1,'cShort','בחרי את ההשלמה הנכונה: ¶ `It’s ______ than yesterday.` (cold)',EN(['colder','more cold','coldest','more colder']),0,'`cold` הוא תואר קצר: `colder`. `It’s colder than yesterday.`',2,'`cold` הוא תואר קצר. מוסיפים לו משהו בסוף, לא מילה לפניו.'],
+[1,'cLong','בחרי את ההשלמה הנכונה: ¶ `It’s ______ than mine.` (expensive)',EN(['more expensive','expensiver','the most expensive','more expensiver']),0,'`expensive` הוא תואר ארוך: `more expensive than`. `It’s more expensive than mine.`',2,'`expensive` הוא תואר ארוך, ויש `than` – זו השוואה.'],
+[1,'cIrr','מהי צורת ההשוואה של `far`?',EN(['farther','farer','more far','farthest']),0,'`far` הוא יוצא דופן: `far → farther` (רחוק יותר). (`farthest` = הכי רחוק.)',2,'`far` הוא יוצא הדופן השלישי, אחרי `good` ו-`bad`.'],
+[1,'cMist','המשפט `My house is more bigger than yours.` נכון.',TF,1,'לא נכון. או `more` או -er, לא שניהם. המשפט הנכון: `My house is bigger than yours.`',2,'כמה סימני השוואה יש במשפט? מותר רק אחד.'],
+[1,'cMist','המשפט `She is taller then me.` נכון.',TF,1,'לא נכון. מאשר = `than`, לא `then`. המשפט הנכון: `She is taller than me.`',2,'בדקי את המילה שאחרי `taller`. איך כותבים "מאשר"?'],
+[1,'cMist','איזה משפט נכון?',EN(['My house is bigger than yours.','My house is more bigger than yours.','My house is bigger then yours.','My house is biger than yours.']),0,'`bigger than` – תואר קצר + -er + `than`, עם gg. שאר המשפטים: גם `more` וגם -er, `then` במקום `than`, וכתיב `biger` בלי gg.',2,'בדקי שלושה דברים: רק סימן השוואה אחד, `than` ולא `then`, ושתי g.'],
+[1,'cMist','מה פירוש המילה `than`?',['מאשר','אז','הכי','יותר'],0,'`than` = מאשר. `Haifa is smaller than Tel Aviv.` – חיפה קטנה יותר מאשר תל אביב.',2,'`Dan is taller than Tom.` – דן גבוה יותר ___ תום.'],
+[1,'cMist','במשפט השוואה כותבים `than` ולא `then`.',TF,0,'נכון. מאשר = `than`. `She is taller than me.`',2,'בחומר למבחן יש על זה "שימו לב" בעמ׳ 2.'],
+[1,'cLong','מתי משתמשים ב-`more` בהשוואה?',['עם תואר ארוך, כמו interesting','עם תואר קצר, כמו big','עם good ו-bad','תמיד, יחד עם -er'],0,'`more` בא לפני תואר ארוך: `more interesting`, `more expensive`. לתואר קצר מוסיפים -er, ו-`good`/`bad` הם יוצאי דופן.',2,'נזכרי בכלל: תואר קצר + -er, ותואר ארוך…?'],
+[1,'cShort','בחרי את ההשלמה הנכונה: ¶ `A plane is ______ than a bus.` (fast)',EN(['faster','more fast','fastest','more faster']),0,'`fast` הוא תואר קצר: `faster than`. מטוס מהיר יותר מאוטובוס.',2,'`fast` הוא תואר קצר כמו `tall`. ויש `than` – השוואה.'],
+[1,'cLong','בחרי את ההשלמה הנכונה: ¶ `This vacation was ______ than the last one.` (interesting)',EN(['more interesting','interestinger','the most interesting','more interestinger']),0,'`interesting` הוא תואר ארוך: `more interesting than`.',2,'יש `than` – השוואה בין שתי חופשות. `interesting` ארוך או קצר?'],
+[1,'cIrr','בחרי את ההשלמה הנכונה: ¶ `My flight was ______ than your flight.` (bad)',EN(['worse','worst','badder','more worse']),0,'`bad → worse` (השוואה). `worst` הוא הפלגה (הכי גרוע) ולא בא עם `than`.',2,'יש `than`, ולכן צריך השוואה ולא הפלגה. מה ההשוואה של `bad`?'],
+[1,'cIrr','בחרי את ההשלמה הנכונה: ¶ `Eilat is ______ from Tel Aviv than Haifa.` (far)',EN(['farther','farest','more far','the farthest']),0,'`far → farther`. אילת רחוקה יותר מתל אביב מאשר חיפה.',2,'יש `than` – השוואה. `far` הוא יוצא דופן.'],
+[1,'cMist','תקני את הטעות וכתבי את המשפט הנכון: ¶ `This book is more better than that one.`',null,null,'`good → better`, וכבר יש בו השוואה, ולכן מוחקים את `more`. המשפט הנכון: `This book is better than that one.`',2,'`better` היא כבר מילת השוואה. האם צריך גם `more`?'],
+[1,'cShort','מהי צורת ההשוואה של `nice`?',EN(['nicer','niceer','more nice','nicest']),0,'`nice` נגמר ב-e, ולכן מוסיפים רק r: `nicer`. (`nicest` = הכי נחמד.)',2,'`nice` כבר נגמר ב-e. כמה אותיות צריך להוסיף?'],
+[1,'cShort','בחרי את ההשלמה הנכונה: ¶ `My sister is ______ than me.` (happy)',EN(['happier','happyer','more happy','happiest']),0,'`happy` נגמר ב-y אחרי עיצור: ה-y הופכת ל-i ומוסיפים -er: `happier`.',2,'מה קורה ל-y בסוף המילה כשמוסיפים -er?'],
+[1,'cMist','איזו מילה במשפט מראה שצריך צורת השוואה?',EN(['than','the','in the world','most']),0,'`than` (מאשר) היא מילת סימן להשוואה בין שניים. `the`, `the most` ו-`in the world` הן מילות סימן להפלגה.',2,'מילות הסימן להשוואה: `than · more · -er · better · worse`.'],
+
+// ---- הפלגה (Superlatives) ----
+[2,'sShort',Q2+'`This is the ______ (big) house in the world.`',EN(['biggest','bigest','most big','bigger']),0,'`big` הוא תואר קצר: `the + biggest` (ה-g מוכפלת). `This is the biggest house in the world.`',4,'יש `the` ו-`in the world` – זו הפלגה (ההכי). מה מוסיפים לתואר קצר?',null,null,FOCUS],
+[2,'sShort',Q2+'`This is the ______ (nice) room in the world.`',EN(['nicest','niceest','most nice','nicer']),0,'`nice` נגמר ב-e, ולכן מוסיפים רק st: `the nicest`.',4,'`nice` כבר נגמר ב-e. בהפלגה מוסיפים -est – כמה אותיות צריך באמת?',null,null,FOCUS],
+[2,'sShort',Q2+'`This is the ______ (old) house I know.`',EN(['oldest','most old','older','oldes']),0,'`old` הוא תואר קצר: `the oldest`. הבית הכי ישן שאני מכירה.',4,'יש `the` לפני – הפלגה. תואר קצר + -est.',null,null,FOCUS],
+[2,'sShort',Q2+'`This is the ______ (short) story I know.`',EN(['shortest','most short','shorter','shortes']),0,'`short` הוא תואר קצר: `the shortest`. הסיפור הכי קצר שאני מכירה.',4,'הפלגה של תואר קצר: -est בסוף.',null,null,FOCUS],
+[2,'sShort','כתבי את המילה שבסוגריים בצורת הפלגה: ¶ `Dan is the ______ (tall) in the class.`',null,null,'`tall` הוא תואר קצר: `tallest`. המשפט: `Dan is the tallest in the class.`',3,'תואר קצר + -est. ה-`the` כבר כתוב במשפט.'],
+[2,'sLong','כתבי את המילה שבסוגריים בצורת הפלגה: ¶ `It’s the ______ (beautiful) place in the world.`',null,null,'`beautiful` הוא תואר ארוך: `most beautiful`. המשפט: `It’s the most beautiful place in the world.`',3,'`beautiful` הוא תואר ארוך. איזו מילה באה לפניו בהפלגה?'],
+[2,'sShort','כתבי את המילה שבסוגריים בצורת הפלגה: ¶ `It’s the ______ (cold) day of the year.`',null,null,'`cold` הוא תואר קצר: `coldest`. המשפט: `It’s the coldest day of the year.`',3,'תואר קצר + -est.'],
+[2,'sLong','בחרי את ההשלמה הנכונה: ¶ `It’s the ______ phone in the shop.` (expensive)',EN(['most expensive','expensivest','more expensive','most expensivest']),0,'`expensive` הוא תואר ארוך: `the most expensive`. הטלפון הכי יקר בחנות.',3,'יש `the` ו-`in the shop` – הפלגה. התואר ארוך.'],
+[2,'sIrr','מהי צורת ההפלגה של `good`?',EN(['the best','the better','the goodest','the most good']),0,'`good → better → the best`. (`better` היא השוואה.)',3,'`good` הוא יוצא דופן. "הכי טוב" באנגלית…'],
+[2,'sIrr','מהי צורת ההפלגה של `bad`?',EN(['the worst','the worse','the baddest','the most bad']),0,'`bad → worse → the worst`. (`worse` היא השוואה.)',3,'`bad` הוא יוצא דופן. שימי לב להבדל בין `worse` ל-`worst`.'],
+[2,'sIrr','מהי צורת ההפלגה של `far`?',EN(['the farthest','the farther','the farest','the most far']),0,'`far → farther → the farthest`.',3,'`far` הוא יוצא דופן. בהפלגה יש בסוף -est.'],
+[2,'sMist','המשפט `She is best student in the class.` נכון.',TF,1,'לא נכון. תמיד `the` לפני ההכי. המשפט הנכון: `She is the best student in the class.`',3,'מה חייב לבוא לפני כל הפלגה?'],
+[2,'sMist','המשפט `It’s the most biggest city.` נכון.',TF,1,'לא נכון. או `most` או -est, לא שניהם. המשפט הנכון: `It’s the biggest city.`',3,'כמה סימני הפלגה יש במשפט? מותר רק אחד.'],
+[2,'sMist','איזה משפט נכון?',EN(['She is the best student in the class.','She is best student in the class.','She is the most best student in the class.','She is the goodest student in the class.']),0,'`the best` – עם `the`, בלי `most`, ו-`good` הוא יוצא דופן (`the best`, לא `goodest`).',3,'בדקי: יש `the`? אין גם `most` וגם הפלגה? ומה ההפלגה של `good`?'],
+[2,'sShort','בחרי את ההשלמה הנכונה: ¶ `It’s the ______ city in Israel.` (big)',EN(['biggest','most big','bigger','bigest']),0,'הפלגה של תואר קצר: `the biggest` (gg). `It’s the biggest city in Israel.`',3,'יש `the` ו-`in Israel` – הפלגה. זכרי את הכתיב עם gg.'],
+[2,'sIrr','בחרי את ההשלמה הנכונה: ¶ `That was the ______ flight of my life.` (bad)',EN(['worst','worse','baddest','most bad']),0,'יש `the`, ולכן הפלגה: `bad → the worst`. הטיסה הכי גרועה בחיים שלי.',3,'יש `the` ואין `than` – הפלגה. מה ההפלגה של `bad`?'],
+[2,'sIrr','בחרי את ההשלמה הנכונה: ¶ `This was the ______ vacation of my life.` (good)',EN(['best','better','goodest','most good']),0,'יש `the` – הפלגה: `good → the best`. החופשה הכי טובה בחיים שלי.',3,'`the` + הפלגה של `good`.'],
+[2,'sLong','בחרי את ההשלמה הנכונה: ¶ `The pilot is the ______ person on the plane.` (important)',EN(['most important','importantest','more important','most importantest']),0,'`important` הוא תואר ארוך: `the most important`.',3,'יש `the` – הפלגה. `important` ארוך, ולכן לא מוסיפים -est.'],
+[2,'sMist','מה תמיד בא לפני ההכי (הפלגה)?',EN(['the','than','more','a']),0,'תמיד `the` לפני ההכי: `the tallest`, `the most beautiful`, `the best`.',3,'בחומר למבחן כתוב: "תמיד ___ לפני ההכי".'],
+[2,'sShort','באיזה משפט יש הפלגה (ההכי)?',EN(['It’s the coldest day of the year.','It’s colder than yesterday.','Dan is taller than Tom.','It’s more expensive than mine.']),0,'`the coldest` היא הפלגה: `the + cold + -est`. בשאר המשפטים יש `than` – אלה השוואות.',3,'חפשי `the` ומילה שנגמרת ב-est.'],
+[2,'sMist','תקני את הטעות וכתבי את המשפט הנכון: ¶ `She is best student in the class.`',null,null,'חסר `the` לפני ההכי. המשפט הנכון: `She is the best student in the class.`',3,'מה חייב לבוא לפני `best`?'],
+[2,'sMist','תקני את הטעות וכתבי את המשפט הנכון: ¶ `It’s the most biggest city.`',null,null,'או `most` או -est, לא שניהם. `big` קצר, ולכן מוחקים את `most`. המשפט הנכון: `It’s the biggest city.`',3,'יש כאן שני סימני הפלגה. איזה מהם מיותר ל-`big`?'],
+[2,'sShort','בחרי את ההשלמה הנכונה: ¶ `It was the ______ day of my life.` (happy)',EN(['happiest','happyest','most happy','happier']),0,'`happy` נגמר ב-y אחרי עיצור: y → i, ומוסיפים -est: `the happiest`.',3,'מה קורה ל-y כשמוסיפים -est?'],
+[2,'sLong','בהפלגה של תואר ארוך משתמשים ב-`the most`, למשל `the most interesting`.',TF,0,'נכון. `the most` + תואר ארוך: `the most interesting`, `the most beautiful`, `the most expensive`.',3,'נזכרי ב-`It’s the most beautiful place in the world.`'],
+[2,'sShort','בחרי את ההשלמה הנכונה: ¶ `Tel Aviv is ______ than Haifa, but Jerusalem is ______ city in Israel.` (big)',EN(['bigger / the biggest','biggest / the bigger','more big / the most big','bigger / biggest']),0,'בחלק הראשון יש `than` – השוואה: `bigger`. בחלק השני "ההכי" – הפלגה עם `the`: `the biggest`.',3,'בכל חלק בדקי: יש `than` (השוואה) או שצריך "ההכי" (הפלגה עם `the`)?'],
+
+// ---- הבנת הנקרא: Maya’s First Flight ----
+[3,'uFind',QU+'`Where did Maya’s family go on vacation?`',EN(['To Italy','To Israel','To London','To the country']),0,'בפסקה הראשונה: `Maya went on a vacation to Italy with her family.` לכן התשובה: `To Italy`.','u','`Where` = איפה. חפשי בפסקה הראשונה שם של מקום.',P1],
+[3,'uFind',QU+'`This was Maya’s second flight.`',TF,1,'לא נכון. בקטע כתוב: `It was her first flight.` זו הייתה הטיסה הראשונה שלה.','u','חפשי בפסקה הראשונה את המילה `flight`.',P1],
+[3,'uFind',QU+'`Who did Maya talk to on the plane?`',EN(['The passenger next to her','The pilot','Her brother','A man at the airport']),0,'בפסקה השנייה: `Maya had a conversation with the passenger next to her, an old man. conversation` = שיחה.','u','`Who` = מי. חפשי את המילה `conversation` (שיחה) בפסקה השנייה.',P1],
+[3,'uWhy',QU+'`Why does the old man think that flying is the best way to travel?`',EN(['Because a plane is faster than a train or a bus.','Because the pilot is a hero.','Because the tickets are cheap.','Because he likes Italy.']),0,'בקטע: `flying is the best way to travel, because a plane is faster than a train or a bus.` המילה `because` (כי) מראה את הסיבה.','u','`Why` = למה. חפשי במשפט עם `opinion` את המילה `because`.',P1],
+[3,'uFind',QU+'`When did the plane land in Rome?`',EN(['At midnight','At six in the morning','In the afternoon','The next day']),0,'בפסקה האחרונה: `The plane landed in Rome at midnight. midnight` = חצות.','u','`When` = מתי. חפשי את המילה `landed` בפסקה האחרונה.',P1],
+[3,'uWord',QU+'`Maya was very tired, but she was happy anyway.` ¶ מה פירוש המילה `anyway` כאן?',['בכל אופן','אף פעם','מאוד','בגלל זה'],0,'`anyway` = בכל אופן. מאיה הייתה עייפה, אבל בכל אופן הייתה שמחה.','u','היא הייתה עייפה, אבל… שמחה. איזו מילה בעברית מתאימה למשפט?',P1],
+[3,'uGram',QU+'`Which sentence is true?`',EN(['Rome is bigger than Maya’s town.','Maya’s town is bigger than Rome.','Rome is smaller than Maya’s town.','Rome is newer than Maya’s town.']),0,'בקטע: `Rome is bigger and older than Maya’s town.` לכן רומא גדולה יותר מהעיר של מאיה.','u','חפשי בקטע את המילה `than` – שם רומא מושווית לעיר של מאיה.',P1],
+[3,'uFind','העתיקי מהקטע את המשפט שמראה מה מאיה חושבת על רומא.',null,null,'המשפט מהקטע: `“This is the most beautiful city in the world!”` יש בו הפלגה: `the most beautiful`.','u','חפשי בפסקה האחרונה את מה שמאיה אמרה (בתוך המירכאות), והעתיקי בדיוק.',P1],
+[3,'uFind',QU+'`Who is the real hero of every flight, in the old man’s opinion?`',EN(['The pilot','The passenger','Maya','The old man']),0,'בפסקה השנייה: `“The pilot is the real hero of every flight,” he said.`','u','חפשי את המילה `hero` (גיבור) בפסקה השנייה.',P1],
+// ---- הבנת הנקרא: A Problem at the Airport ----
+[3,'uFind',QU+'`What was the problem at the airport?`',EN(['Dan could not find his ticket.','The flight was late.','Tom was sick.','The plane could not land.']),0,'בפסקה הראשונה: `at the airport they had a problem: Dan could not find his ticket!` אחרי הנקודתיים מופיעה הבעיה.','u','חפשי את הביטוי `had a problem` (הייתה בעיה), וקראי מה כתוב אחריו.',P2],
+[3,'uWhy',QU+'`Why did the two brothers fight?`',EN(['Because Dan could not find his ticket.','Because the flight was long.','Because Tom wanted to stay home.','Because the village was quiet.']),0,'דן לא מצא את הכרטיס, ומיד אחר כך: `The two brothers started to fight.` זו הסיבה לריב.','u','`fight` = לריב. מה קרה רגע לפני שהם התחילו לריב?',P2],
+[3,'uFind',QU+'`The ticket was in Dan’s bag.`',TF,0,'נכון. טום התעקש שדן יחפש שוב בתיק, ו-`Dan looked, and the ticket was there.` הכרטיס היה בתיק.','u','חפשי את המילה `insist`, וקראי מה קרה אחריה.',P2],
+[3,'uFind',QU+'`What did Tom insist?`',EN(['That Dan look in his bag again','That they go home','That Dan buy a new ticket','That they take a tour']),0,'בקטע: `“I insist that you look in your bag again,” said Tom. insist` = להתעקש.','u','חפשי את המילה `insist` (להתעקש). מה טום אמר?',P2],
+[3,'uGram',QU+'`Which sentence about the village is true?`',EN(['It was quieter than their city.','It was bigger than their city.','It was noisier than their city.','It was the biggest place they know.']),0,'בקטע: `The village was quieter and greener than their city. quieter` = שקט יותר.','u','חפשי את המילה `village`, ואחריה מילה עם -er ו-`than`.',P2],
+[3,'uWord',QU+'`“The country has one big advantage,” said Dan.` ¶ מה פירוש המילה `advantage`?',['יתרון','בעיה','הרפתקה','מטרה'],0,'`advantage` = יתרון. דן מסביר מה טוב בכפר: זה המקום הכי שקט שהוא מכיר.','u','דן אומר על הכפר משהו טוב או רע? המשפט שאחריו עוזר.',P2],
+[3,'uFind',QU+'`What was the purpose of the trip?`',EN(['To rest','To see a doctor','To visit their grandfather','To work']),0,'בסוף הקטע: `The purpose of the trip was to rest.` המילה `purpose` = מטרה.','u','חפשי את המילה `purpose` (מטרה) בסוף הקטע.',P2],
+[3,'uGram','העתיקי מהקטע את צורת ההפלגה (ההכי) שדן אומר על הכפר.',null,null,'דן אמר: `“It’s the quietest place I know.”` ההפלגה: `the quietest` (הכי שקט) – `the + quiet + -est`.','u','הפלגה = `the` + מילה שנגמרת ב-est. חפשי במה שדן אמר בסוף הקטע.',P2],
+[3,'uGram',QU+'`The flight was ______ than they thought.` ¶ איזו מילה כתובה בקטע?',EN(['longer','long','longest','more long']),0,'בקטע: `The flight was longer than they thought` – זה `long + -er + than`.','u','חפשי את המילה `than` בפסקה האחרונה. מה בא לפניה?',P2],
+[3,'uFind',QU+'`How did the boys feel in the village?`',EN(['They had a good time.','They had a problem.','They were afraid.','They wanted to go home.']),0,'בקטע: `The boys had a good time. have a good time` = ליהנות.','u','חפשי בפסקה האחרונה ביטוי שמתחיל ב-`had a…`.',P2],
+// ---- הבנת הנקרא: My Grandfather, the Pilot ----
+[3,'uFind',QU+'`What was Sam’s job?`',EN(['He was a pilot.','He was a passenger.','He was a doctor.','He was a teacher.']),0,'המשפט הראשון בקטע: `My grandfather, Sam, was a pilot for forty years.`','u','קראי את המשפט הראשון בקטע.',P3],
+[3,'uFind',QU+'`What was the hardest part of Grandpa’s job?`',EN(['Landing at night','Landing in the day','Talking to passengers','Long flights']),0,'הנכד שאל `What was the hardest part of your job?` וסבא ענה: `“Landing at night.”` כי `It’s more difficult than landing in the day.`','u','חפשי את `the hardest part`. מה סבא ענה מיד אחרי השאלה?',P3],
+[3,'uWhy',QU+'`Why could the plane not land at the central airport?`',EN(['Because there was a big storm.','Because it was midnight.','Because the passengers were afraid.','Because the airport was small.']),0,'בפסקה השנייה: `There was a big storm, and the plane could not land at the central airport.` הסערה היא הסיבה.','u','חפשי את המילה `central`. מה כתוב לפניה באותו משפט?',P3],
+[3,'uFind',QU+'`What did Grandpa order the passengers to do?`',EN(['To stay in their seats','To leave the plane','To call the pilot','To look for their tickets']),0,'בקטע: `Grandpa ordered them to stay in their seats` – כאן `order` = לצוות.','u','חפשי את המילה `ordered` בפסקה השנייה.',P3],
+[3,'uFind',QU+'`Grandpa says that he is a hero.`',TF,1,'לא נכון. הנכד אמר `“You are a hero!”`, אבל סבא ענה: `“No… I just did my job.”` סבא לא חושב שהוא גיבור.','u','מי אמר את המילה `hero` – הנכד או סבא? ומה סבא ענה?',P3],
+[3,'uFind','לפי סבא, מה הדבר הכי חשוב לטייס? עני באנגלית, במשפט מלא.',null,null,'סבא אומר: `The most important thing for a pilot is to stay calm.` תשובה במשפט מלא: `The most important thing for a pilot is to stay calm.`','u','חפשי את `the most important thing` בפסקה האחרונה, ועני במשפט מלא.',P3],
+[3,'uGram',QU+'`His stories are better than any movie.` ¶ המילה `better` היא צורת ההשוואה של…',EN(['good','bad','far','big']),0,'`good → better` (יוצא דופן). `better than` = טוב יותר מ…','u','יוצאי הדופן: `good` → ?, `bad → worse`, `far → farther`.',P3],
+[3,'uFind',QU+'`In the writer’s opinion, who is the most interesting person in the family?`',EN(['Grandpa','The writer','Grandma','The passengers']),0,'בסוף הקטע: `In my opinion, Grandpa is the most interesting person in our family.`','u','חפשי את `In my opinion` (לדעתי) בסוף הקטע.',P3]
+].map((r,i)=>({id:i,t:r[0],l:r[1],q:r[2],o:r[3],a:r[4],e:r[5],p:r[6],h:r[7]||'',svg:typeof r[8]==='string'?r[8]:'',ef:typeof r[9]==='string'?r[9]:'',f:r.includes(FOCUS)?1:0}));
+Q.forEach(x=>{if(!x.h)console.error('no hint',x.id);if(!L[x.l])console.error('no lesson',x.id);if(x.o&&!(x.a>=0&&x.a<x.o.length))console.error('bad answer',x.id);if(x.p==null)console.error('no page',x.id)});
+
+// קטעי לימוד: נושא ← טבלה
+const LF={
+vTravel:WT([['flight','טיסה'],['plane','מטוס'],['pilot','טייס'],['passenger','נוסע'],['ticket','כרטיס'],['arrival','הגעה'],['land','לנחות'],['vacation','חופשה'],['take a tour','לצאת לסיור'],['country','כפר']]),
+vIdeas:WT([['action','פעולה'],['advantage','יתרון'],['adventure','הרפתקה'],['difficulty','קושי'],['effect','השפעה'],['energy','כוח'],['experience','חוויה'],['opinion','דעה'],['purpose','מטרה']]),
+vDaily:WT([['conversation','שיחה'],['hero','גיבור'],['line','שורה'],['midnight','חצות'],['fight','לריב, להילחם'],['insist','להתעקש'],['order','לצוות, להזמין'],['have a good time','ליהנות'],['have a problem','ישנה בעיה'],['anyway','בכל אופן'],['central','מרכזי']]),
+cShort:GT([['tall','taller than','the tallest'],['cold','colder than','the coldest'],['big','bigger than','the biggest'],['nice','nicer than','the nicest'],['happy','happier than','the happiest']]),
+cLong:GT([['interesting','more interesting than','the most interesting'],['expensive','more expensive than','the most expensive'],['important','more important than','the most important']]),
+cIrr:GT([['good','better than','the best'],['bad','worse than','the worst'],['far','farther than','the farthest']]),
+cMist:MT([['My house is more bigger than yours.','My house is bigger than yours.'],['She is taller then me.','She is taller than me.']]),
+sShort:GT([['tall','taller than','the tallest'],['old','older than','the oldest'],['big','bigger than','the biggest'],['nice','nicer than','the nicest'],['happy','happier than','the happiest']]),
+sLong:GT([['beautiful','more beautiful than','the most beautiful'],['expensive','more expensive than','the most expensive'],['interesting','more interesting than','the most interesting']]),
+sIrr:GT([['good','better than','the best'],['bad','worse than','the worst'],['far','farther than','the farthest']]),
+sMist:MT([['She is best student in the class.','She is the best student in the class.'],['It’s the most biggest city.','It’s the biggest city.']]),
+uFind:'',uWhy:'',uWord:'',uGram:''
+};
+
+// ---------- בדיקה אוטומטית של שאלות פתוחות ----------
+// need = מילים/צירופים שחייבים להופיע (מערך פנימי = אחת מכמה אפשרויות); part = מזכה בחצי נקודה; bad = טעות שמורידה לחצי נקודה
+const OPEN=[
+ ['"נוסע"',{need:['passenger'],part:['pasenger','passanger','pessenger']}],
+ ['"הרפתקה"',{need:['adventure'],part:['adventur','advanture','adventcher']}],
+ ['"חוויה"',{need:['experience'],part:['experiance','expirience','experiens']}],
+ ['`My bag is ______ (big)',{need:['bigger'],part:['biger','bigest','biggest'],bad:['more bigger','more big']}],
+ ['`This book is ______ (interesting)',{need:['more interesting'],part:['interesting','the most interesting'],bad:['more interestinger','most interesting']}],
+ ['`Haifa is ______ (small)',{need:['smaller'],part:['smallest','smaler'],bad:['more smaller','more small']}],
+ ['`This book is more better than that one.`',{need:['better than'],part:['better'],bad:['more better']}],
+ ['`Dan is the ______ (tall)',{need:['tallest'],part:['taller','talest'],bad:['most tallest','most tall']}],
+ ['`It’s the ______ (beautiful)',{need:['most beautiful'],part:['beautiful'],bad:['most beautifulest','beautifulest']}],
+ ['`It’s the ______ (cold)',{need:['coldest'],part:['colder'],bad:['most coldest','most cold']}],
+ ['`She is best student in the class.`',{need:['the best student'],part:['the best'],bad:['is best student']}],
+ ['`It’s the most biggest city.`',{need:['the biggest city'],part:['biggest'],bad:['most biggest']}],
+ ['מה מאיה חושבת על רומא',{need:['most beautiful city'],part:['beautiful']}],
+ ['שדן אומר על הכפר',{need:['quietest'],part:['quiet','quieter']}],
+ ['הדבר הכי חשוב לטייס',{need:['stay calm'],part:['calm']}]
+];
+for(const [s,o] of OPEN){const q=Q.filter(x=>!x.o&&x.q.includes(s));if(q.length!==1)console.error('open',s,q.length);else Object.assign(q[0],o)}
+Q.forEach(x=>{if(!x.o&&!x.need)console.error('open without need',x.id)});
+// ציון לתשובה פתוחה: 1 = כל המילים הנדרשות, 0.5 = חלק מהן או טעות נפוצה, 0 = אף אחת (בלי הבדל בין אותיות גדולות וקטנות)
+function autoGrade(t,q){
+ const n=s=>' '+String(s).toLowerCase().replace(/[’‘`]/g,"'").replace(/[^a-z']+/g,' ').replace(/\s+/g,' ').trim()+' ';
+ const A=n(t),has=k=>[].concat(k).some(v=>A.includes(n(v)));
+ const got=q.need.filter(has).length;
+ let s=got===q.need.length?1:got||(q.part||[]).some(has)?0.5:0;
+ if(s===1&&(q.bad||[]).some(has))s=0.5;
+ return s;
+}
+
+const $=s=>document.querySelector(s);
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+// `...` = ביטוי מתמטי שנכתב משמאל לימין
+const tx=s=>String(s).replace(/\s*¶\s*/g,'<br>').replace(/(^|[^\w`])-(er|est)\b/g,'$1<bdi dir="ltr">-$2</bdi>').replace(/`([^`]+)`/g,'<bdi dir="ltr" class="en">$1</bdi>').replace(/\{(\d+|\?)\/(\d+|\?)\}/g,(_,a,b)=>`<span class="fr"><i>${a==='?'?'<b class="qb">?</b>':a}</i><i>${b==='?'?'<b class="qb">?</b>':b}</i></span>`);
+const txt=s=>tx(esc(s));
+const plain=s=>String(s).replace(/\s*¶\s*/g,' ').replace(/`/g,'').replace(/(\d)\{(\d+|\?)\/(\d+|\?)\}/g,'$1 $2/$3').replace(/\{(\d+|\?)\/(\d+|\?)\}/g,'$1/$2');
+const pg=q=>q.p!=null?` (${SRC(q.p)})`:'';
+const fmt=n=>n%1?n.toFixed(1):n;
+const sel=new Set(T.map((_,i)=>i));
+let hq=[],vi=-1,liveV=null,skp=[],skipPhase=false;
+let list=[],cur=0,res=[],q=null,tries=0,remedial=false,asked=new Set(),extra=0,lessonsSeen=0;
+// שמירת תוצאות לגיליון Google (נשלח אחרי כל תשובה)
+const API='https://script.google.com/macros/s/AKfycbxNTGdVFziQPFmHD2yVDT9pTBzzsY6saPoJoygi6Q441PlFA7QG62xEa4dOQF-80Dfkig/exec';
+let run=null,E=null;
+function sync(){
+ if(!run)return;
+ if(!API){persist();drawSkip();return}
+ const got=res.filter(Boolean).reduce((s,r)=>s+r.s,0);
+ run.answered=res.filter(Boolean).length;run.score=got;
+ if(run.status!=='completed'&&run.status!=='quit early')run.pct=list.length?Math.round(got/list.length*100):0;
+ run.seq=(run.seq||0)+1;dirty=true;pump();
+ persist();drawSkip();
+}
+// שמירת המבחן הפתוח במכשיר, כדי שאפשר יהיה לסגור את הדפדפן ולהמשיך מאותה נקודה
+const CUR='eng7cur';
+function persist(){
+ if(!run)return;
+ if(run.status!=='in progress'){try{localStorage.removeItem(CUR)}catch(e){}return}
+ const snap={v:1,list:list.map(x=>x.id),cur,res:res.map(r=>r&&{...r,q:r.q.id}),q:q&&{id:q.id,o:q.o,a:q.a},tries,remedial,asked:[...asked],extra,lessonsSeen,sel:[...sel],hq,skp,skipPhase,run};
+ try{localStorage.setItem(CUR,JSON.stringify(snap))}catch(e){}
+}
+function restoreQ(s){const b=Q[s.id];return b.o===TF?{...b}:b.o?{...b,o:s.o,a:s.a}:{...b}}
+function resume(){
+ let s;try{s=JSON.parse(localStorage.getItem(CUR))}catch(e){}
+ if(!s||s.v!==1||!s.run||s.run.status!=='in progress'||!s.q)return false;
+ try{
+  list=s.list.map(id=>Q[id]);cur=s.cur;res=s.res.map(r=>r&&{...r,q:Q[r.q]});
+  hq=s.hq||[];vi=-1;skp=s.skp||[];skipPhase=!!s.skipPhase;tries=s.tries;remedial=s.remedial;asked=new Set(s.asked);extra=s.extra;lessonsSeen=s.lessonsSeen;
+  sel.clear();s.sel.forEach(i=>sel.add(i));run=s.run;
+  const last=run.items[run.items.length-1];
+  show('quiz');
+  const failedNow=last&&(last.result==='failed'||(last.result==='self'&&last.self===0));
+  if(last&&last.skipped&&!last.result&&skp.some(x=>x.id===s.q.id)){goTo()} // דילג, ועוד לא נפתחה השאלה הבאה
+  else if(!last||!last.result){load(null,restoreQ(s.q))}           // באמצע שאלה: אותה שאלה, אותו סדר תשובות
+  else if(last.lesson){q=restoreQ(s.q);E=last;showLesson(true)} // באמצע קטע לימוד
+  else if(failedNow){q=restoreQ(s.q);E=last;showLesson()}       // נכשלה ועוד לא פתחה את קטע הלימוד
+  else{q=restoreQ(s.q);E=last;next()}                            // ענתה נכון: ממשיכים לשאלה הבאה
+  if(run.status==='in progress')$('#resumed').hidden=false;
+  return true;
+ }catch(e){try{localStorage.removeItem(CUR)}catch(x){}return false}
+}
+// שליחה אחת בכל פעם, תמיד של המצב העדכני ביותר
+let sending=false,dirty=false;
+function post(){return fetch(API,{method:'POST',mode:'no-cors',keepalive:true,headers:{'Content-Type':'text/plain;charset=utf-8'},body:JSON.stringify(run)}).catch(()=>{})}
+function pump(){
+ if(sending||!dirty)return;
+ dirty=false;sending=true;
+ let p;try{p=post()}catch(e){p=Promise.resolve()}
+ p.finally(()=>{sending=false;pump()});
+}
+addEventListener('visibilitychange',()=>{if(document.visibilityState==='hidden'&&API&&run&&(dirty||sending)){dirty=false;try{post()}catch(e){}}});
+
+function shuffle(a){a=a.slice();for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a}
+function mix(x){if(!x.o||x.o===TF)return x;const idx=shuffle(x.o.map((_,i)=>i));return{...x,o:idx.map(i=>x.o[i]),a:idx.indexOf(x.a)}}
+// זיכרון בדפדפן: האם הושלם מבחן ראשון, ואילו שאלות כבר הוצגו
+const ST=(()=>{try{return JSON.parse(localStorage.getItem('eng7'))||{}}catch(e){return{}}})();
+ST.seen=ST.seen||[];
+const save=()=>{try{localStorage.setItem('eng7',JSON.stringify(ST))}catch(e){}};
+const seen=new Set(ST.seen);
+function markSeen(id){if(!seen.has(id)){seen.add(id);ST.seen=[...seen];save()}}
+const N=30;
+// בחירה מאוזנת בין נושאים, קודם שאלות שעוד לא הוצגו
+function pick(pool,n){
+ const by=T.map((_,t)=>{const p=pool.filter(x=>x.t===t);const u=p.filter(x=>!seen.has(x.id)),s=p.filter(x=>seen.has(x.id));return[...shuffle(u.filter(x=>x.f)),...shuffle(u.filter(x=>!x.f)),...shuffle(s.filter(x=>x.f)),...shuffle(s.filter(x=>!x.f))]}).filter(a=>a.length);
+ const out=[];
+ while(out.length<n&&by.some(a=>a.length))for(const a of shuffle(by)){if(out.length>=n)break;if(a.length)out.push(a.shift())}
+ return out;
+}
+function drawTopics(){
+ $('#pickT').hidden=false;
+ $('#topics').innerHTML=T.map((t,i)=>`<button class="chip" data-i="${i}" aria-pressed="${sel.has(i)}">${t}</button>`).join('');
+ const n=Math.min(N,Q.filter(x=>sel.has(x.t)).length);
+ $('#firstT').textContent=sel.size===T.length?`מבחן של ${n} שאלות על כל הנושאים`:`מבחן של ${n} שאלות על הנושאים שנבחרו`;
+ $('#avail').textContent=ST.done?'בכל מבחן חוזר יופיעו שאלות שעוד לא ראית, כל עוד יש כאלה.':'';
+ $('#start').disabled=!n;
+}
+function show(id){for(const s of ['home','quiz','done'])$('#'+s).hidden=s!==id;scrollTo(0,0)}
+
+function start(pool,n,kind){
+ n=Math.min(n||N,pool.length);
+ list=pick(pool,n).sort((a,b)=>a.t-b.t);
+ hq=[];skp=[];skipPhase=false;cur=0;res=[];asked=new Set();extra=0;lessonsSeen=0;remedial=false;
+ run={id:Date.now().toString(36)+Math.random().toString(36).slice(2,8),started:Date.now(),testId:'english-grade7',test:'אנגלית ז׳ – אוצר מילים, השוואה והפלגה, הבנת הנקרא',kind:kind||(sel.size===T.length?'כל הנושאים':'נושאים נבחרים'),topics:[...new Set(list.map(x=>T[x.t]))],total:list.length,status:'in progress',items:[]};
+ show('quiz');load(list[0]);
+}
+function load(src,resumed){
+ const sk=!resumed&&src&&skp.find(x=>x.id===src.id);
+ if(sk){ // חוזרים לשאלה שדילגו עליה: אותו סדר תשובות, אותם ניסיונות ורמז
+  skp=skp.filter(x=>x!==sk);resumed=restoreQ(sk);
+  const i=run.items.findIndex((it,k)=>hq[k]&&hq[k].id===sk.id&&it.skipped&&!it.result);
+  if(i>=0){const it=run.items.splice(i,1)[0],h=hq.splice(i,1)[0];it.n=cur+1;run.items.push(it);hq[run.items.length-1]=h}
+ }
+ $('#skipc').hidden=true;$('#quiz>.nav').hidden=false;
+ if(resumed){q=resumed;E=run.items[run.items.length-1];tries=E.picks.length}
+ else{
+  q=mix(src);tries=0;asked.add(src.id);markSeen(src.id);
+  E={n:cur+1,kind:remedial?'followup':'main',topic:T[q.t],q:plain(q.q),type:q.o?(q.o===TF?'tf':'mc'):'open',right:plain(q.o?q.o[q.a]:q.e),picks:[],result:'',lesson:false,page:q.p||null,at:Date.now()};
+  run.items.push(E);hq[run.items.length-1]={id:q.id,o:q.o,a:q.a};$('#resumed').hidden=true;
+ }
+ if(vi>=0){vi=-1;$('#rcard').hidden=true;$('#quiz>.nav').hidden=false}
+ $('#lesson').hidden=true;$('#qcard').hidden=false;drawBar();drawNav();
+ const got=res.reduce((s,r)=>s+r.s,0);
+ $('#pos').textContent=remedial?`שאלת חיזוק · אחרי שאלה ${cur+1} מתוך ${list.length}`:`שאלה ${cur+1} מתוך ${list.length}`;
+ $('#pts').textContent=`נקודות: ${fmt(got)}`+(skp.length?` · דילגת: ${skp.length}`:'');
+ $('#prog').style.width=(cur/list.length*100)+'%';
+ $('#qt').textContent=(remedial?'שאלת חיזוק · ':E.skipped?'שאלה שדילגת עליה · ':'')+T[q.t]+(q.o?(q.o===TF?' · נכון / לא נכון':''):' · שאלה פתוחה');
+ $('#qq').innerHTML=txt(q.q);
+ $('#qfig').innerHTML=q.svg||'';
+ $('#fb').hidden=true;$('#self').hidden=true;$('#next').disabled=true;$('#next').textContent='לשאלה הבאה';
+ $('#hint').hidden=true;$('#hintb').hidden=false;$('#solb').hidden=false;
+ if(q.o){
+  $('#open').hidden=true;
+  $('#qo').innerHTML=q.o.map((_,i)=>`<button class="opt" data-i="${i}"></button>`).join('');
+  [...$('#qo').children].forEach((b,i)=>b.innerHTML=(q.o===TF?'':'אבגד'[i]+'. ')+txt(q.o[i]));
+ }else{
+  $('#qo').innerHTML='';$('#open').hidden=false;$('#ta').value='';$('#show').disabled=false;
+ }
+ if(resumed&&q.o&&tries){ // ניסיון שגוי שכבר נעשה לפני הסגירה
+  const btns=[...$('#qo').children];
+  for(const p of E.picks){const k=q.o.findIndex(o=>plain(o)===p);if(k>=0){btns[k].classList.add('bad');btns[k].disabled=true}}
+  fb(false,'לא נכון. נסי שוב, נשאר לך ניסיון אחד.','חשבי שוב על מה שלמדת בנושא הזה.');
+ }
+ if(resumed&&E.hint)showHint();
+ drawTries();drawSkip();
+ persist();
+}
+// רמז: הסבר קצר (לא מוריד נקודות, אבל נרשם)
+function showHint(){
+ const h=$('#hint');h.hidden=false;$('#hintb').hidden=true;
+ h.innerHTML=`<strong>💡 רמז</strong><span>${txt(q.h)}</span><p class="small" style="margin:8px 0 0">📖 ${esc(HSRC(q.p))}</p>`;
+ if(E&&!E.hint){E.hint=true;sync()}
+}
+function drawTries(){
+ const left=q.o?(q.o===TF?1:2)-tries:null;
+ $('#tries').hidden=left===null;
+ if(left!==null)$('#tries').textContent=left===2?'2 ניסיונות':left===1?(q.o===TF?'ניסיון אחד':'נשאר ניסיון אחד'):'';
+}
+// פתרון בשלבים: מפרקים את ההסבר למשפטים (לא בתוך ביטוי מתמטי) ומציגים שלב אחרי שלב
+function splitSteps(t){
+ const P=[];let s='',inb=false;
+ for(let i=0;i<t.length;i++){
+  const c=t[i];s+=c;if(c==='`')inb=!inb;
+  const end=!inb&&t[i+1]===' '&&(c==='.'||c==='✓'||(c===','&&t[i+2]==='`'&&(t[i-1]==='`'||t[i-1]===')')));
+  if(end&&s.trim().length>8){P.push(s.trim().replace(/,$/,''));s=''}
+ }
+ if(s.trim())P.push(s.trim());
+ if(P.length>1&&P[P.length-1][0]==='('){const x=P.pop();P[P.length-1]+=' '+x}
+ return P;
+}
+function fb(ok,title,text,fig,st){
+ const f=$('#fb');f.hidden=false;f.className='fb '+(ok===null?'':ok?'ok':'bad');
+ const P=st?splitSteps(text):[text];
+ if(P.length<2){f.innerHTML=`<strong>${txt(title)}</strong><span>${txt(text)}</span>${fig||''}`;return}
+ f.innerHTML=`<strong>${txt(title)}</strong><ol class="steps">${P.map((p,i)=>`<li${i?' hidden':''}>${txt(p)}</li>`).join('')}</ol><div class="efig" hidden>${fig||''}</div>`+
+  `<div class="row stepnav"><button class="btn sm" id="stepn"></button><button class="btn alt sm" id="stepa">הצג את כל השלבים</button></div>`;
+ const li=[...f.querySelectorAll('.steps li')];let k=1;
+ const done=()=>{f.querySelector('.efig').hidden=false;f.querySelector('.stepnav').remove()};
+ const lab=()=>{$('#stepn').textContent=`השלב הבא ▶ (${k+1} מתוך ${li.length})`};
+ lab();
+ $('#stepn').onclick=()=>{li[k].hidden=false;li[k].classList.add('in');k++;if(k<li.length)lab();else done()};
+ $('#stepa').onclick=()=>{li.forEach(x=>{if(x.hidden){x.hidden=false;x.classList.add('in')}});done()};
+}
+// "הצג פתרון": השאלה נחשבת כלא נפתרה (0 נקודות), ואחריה קטע לימוד ושאלת חיזוק כמו אחרי טעות
+function showSolution(){
+ if(!confirm('להציג את הפתרון? השאלה תיחשב כשאלה שלא נפתרה (0 נקודות).'))return;
+ E.solution=true;
+ if(!q.o){
+  $('#show').disabled=true;$('#hintb').hidden=true;$('#solb').hidden=true;
+  fb(false,'הפתרון',q.e+pg(q),q.ef,1);
+  selfGrade(0);return;
+ }
+ E.result='failed';
+ [...$('#qo').children].forEach((b,j)=>{b.disabled=true;if(j===q.a)b.classList.add('ok')});
+ if(!remedial&&!res[cur])res[cur]={q:list[cur],s:0,pick:'(הוצג פתרון)',tries};
+ fb(false,'הפתרון. התשובה הנכונה: '+q.o[q.a],q.e+pg(q),q.ef,1);
+ $('#tries').hidden=true;$('#hintb').hidden=true;$('#solb').hidden=true;
+ failed();sync();
+}
+function answer(i){
+ const ok=i===q.a,btns=[...$('#qo').children],max=q.o===TF?1:2;
+ E.picks.push(plain(q.o[i]));
+ if(ok){
+  E.result=tries===0?'first':'second';
+  btns.forEach((b,j)=>{b.disabled=true;if(j===q.a)b.classList.add('ok')});
+  const s=tries===0?1:0.5;
+  if(!remedial)res[cur]={q:list[cur],s,pick:plain(q.o[i]),tries:tries+1};else extra++;
+  fb(true,tries===0?'נכון! ✓':'נכון, בניסיון השני ✓',q.e+pg(q),q.ef);
+  $('#tries').hidden=true;$('#hintb').hidden=true;$('#solb').hidden=true;
+  $('#next').disabled=false;$('#next').textContent=nextLabel();$('#next').focus();
+  sync();
+  return;
+ }
+ tries++;
+ btns[i].classList.add('bad');btns[i].disabled=true;
+ if(tries<max){
+  fb(false,'לא נכון. נסי שוב, נשאר לך ניסיון אחד.','חשבי שוב על מה שלמדת בנושא הזה.');
+  drawTries();
+  sync();
+  return;
+ }
+ E.result='failed';
+ btns.forEach((b,j)=>{b.disabled=true;if(j===q.a)b.classList.add('ok')});
+ if(!remedial&&!res[cur])res[cur]={q:list[cur],s:0,pick:plain(q.o[i]),tries:max};
+ fb(false,'לא הצלחת הפעם. התשובה הנכונה: '+q.o[q.a],q.e+pg(q),q.ef,1);
+ $('#tries').hidden=true;$('#hintb').hidden=true;$('#solb').hidden=true;
+ failed();
+ sync();
+}
+function failed(){
+ $('#next').disabled=false;$('#next').textContent='לקטע הלימוד';
+ $('#next').dataset.mode='lesson';$('#next').focus();
+}
+function nextLabel(){$('#next').dataset.mode='';return remedial||cur<list.length-1?'לשאלה הבאה':'לסיכום'}
+function showLesson(again){
+ const k=q.l,[title,paras,pages]=L[k];
+ if(!again){lessonsSeen++;E.lesson=true;sync()}
+ $('#qcard').hidden=true;$('#lesson').hidden=false;drawNav();drawSkip();
+ $('#lt').textContent=title;
+ $('#lx').innerHTML=paras.map(p=>`<p>${tx(p)}</p>`).join('')+(LF[k]?`<div class="wrapx">${LF[k]}</div>`:'');
+ $('#lp').textContent=`לפי ${pages}`;
+ $('#next').disabled=true;$('#next').textContent='לשאלה הבאה';$('#next').dataset.mode='';
+ scrollTo(0,0);$('#learned').focus();
+}
+function pickFollowUp(){
+ const closed=x=>x.o&&x.id!==q.id;
+ const inList=new Set(list.map(x=>x.id));
+ const tiers=[
+  x=>closed(x)&&x.l===q.l&&!asked.has(x.id)&&!inList.has(x.id),
+  x=>closed(x)&&x.l===q.l&&!asked.has(x.id),
+  x=>closed(x)&&x.t===q.t&&!asked.has(x.id)&&!inList.has(x.id),
+  x=>closed(x)&&x.t===q.t&&!asked.has(x.id),
+  x=>closed(x)&&x.l===q.l,
+  x=>closed(x)&&x.t===q.t
+ ];
+ for(const f of tiers){const c=Q.filter(f);if(c.length)return shuffle(c)[0]}
+ return Q.find(x=>x.id===q.id);
+}
+function showOpen(){
+ $('#show').disabled=true;$('#hintb').hidden=true;$('#solb').hidden=true;
+ const s=autoGrade($('#ta').value,q);E.auto=true;
+ fb(s===1?true:s?null:false,(s===1?'✔️ נכון! (נקודה מלאה)':s?'🟡 נכון חלקית (חצי נקודה)':'❌ לא נכון')+' – תשובה לדוגמה',q.e+pg(q),q.ef,1);
+ selfGrade(s);
+}
+function selfGrade(s){
+ $('#self').hidden=true;
+ const pick=$('#ta').value.trim()||'(לא נכתבה תשובה)';
+ E.text=pick.slice(0,1500);E.result='self';E.self=s;
+ setTimeout(sync,0);
+ if(s>0){
+  if(!remedial)res[cur]={q:list[cur],s,pick};else extra++;
+  $('#next').disabled=false;$('#next').textContent=nextLabel();$('#next').focus();
+ }else{
+  if(!remedial&&!res[cur])res[cur]={q:list[cur],s:0,pick};
+  failed();
+ }
+}
+function next(){
+ if($('#next').dataset.mode==='lesson'){showLesson();return}
+ remedial=false;cur++;
+ cur<list.length?goTo():finish();
+}
+function finish(){
+ const done=res.filter(Boolean),tot=list.length,got=done.reduce((s,r)=>s+r.s,0);
+ const pct=Math.round(got/tot*100);
+ $('#final').textContent=pct;
+ const hints=run?run.items.filter(i=>i.hint).length:0;
+ $('#msg').textContent=`${fmt(got)} נקודות מתוך ${tot}. רמזים שנפתחו: ${hints}. קטעי לימוד שנקראו: ${lessonsSeen}. שאלות חיזוק שנפתרו: ${extra}. `+(pct>=90?'מצוין! את מוכנה למבחן.':pct>=75?'יפה מאוד! כדאי לעבור שוב על השאלות למטה.':pct>=55?'בכיוון הנכון. חזרי על הנושאים החלשים ונסי שוב.':'כדאי לחזור על קובץ "חומר למבחן" ולנסות שוב.');
+ ST.done=true;save();
+ const by=T.map((t,i)=>{const r=list.map((x,k)=>[x,res[k]]).filter(([x])=>x.t===i);const s=r.reduce((a,[,x])=>a+(x?x.s:0),0);return{t,i,n:r.length,s,pc:r.length?Math.round(s/r.length*100):0}}).filter(x=>x.n).sort((a,b)=>a.pc-b.pc);
+ if(run){run.status=done.length>=tot?'completed':'quit early';run.pct=pct;run.finished=Date.now();run.lessons=lessonsSeen;run.followups=extra;run.hints=hints;run.byTopic=by.map(x=>({t:x.t,pc:x.pc,n:x.n}));sync()}
+ redoSel=new Set(by.filter(x=>x.pc<80).map(x=>x.i));
+ if(!redoSel.size&&by.length)redoSel.add(by[0].i);
+ $('#bytopic').innerHTML=by.map(x=>`<div class="tb"><span>${x.t}</span><div class="bar"><i style="width:${x.pc}%"></i></div><span>${x.pc}%</span><button class="chip sm" data-i="${x.i}" aria-pressed="${redoSel.has(x.i)}">${redoSel.has(x.i)?'✓ להיבחן שוב':'להיבחן שוב'}</button></div>`).join('');
+ $('#redo').disabled=!redoSel.size;
+ const wrong=list.map((x,k)=>({x,r:res[k]})).filter(o=>!o.r||o.r.s<1);
+ $('#revh').hidden=!wrong.length;$('#retry').hidden=!wrong.length;
+ $('#rev').innerHTML=wrong.map(({x,r})=>`<div class="card"><span class="tag">${T[x.t]}</span><p style="margin:0 0 6px;font-weight:600">${txt(x.q)}</p>${x.svg}${r?`<p class="small" style="margin:0 0 6px">${r.s===0.5?'נענתה נכון בניסיון השני':r.s===0?'לא נענתה נכון':'תשובה חלקית'}</p>`:'<p class="small" style="margin:0 0 6px">לא נענתה</p>'}<p style="margin:0">${x.o?`<b>תשובה נכונה: ${txt(x.o[x.a])}.</b> `:''}${txt(x.e+pg(x))}</p>${x.ef}</div>`).join('');
+ show('done');
+}
+
+$('#topics').onclick=e=>{const b=e.target.closest('.chip');if(!b)return;const i=+b.dataset.i;sel.has(i)?sel.delete(i):sel.add(i);drawTopics()};
+$('#start').onclick=()=>start(Q.filter(x=>sel.has(x.t)));
+$('#qo').onclick=e=>{const b=e.target.closest('.opt');if(b&&!b.disabled)answer(+b.dataset.i)};
+$('#show').onclick=showOpen;
+$('#hintb').onclick=showHint;$('#solb').onclick=showSolution;
+$('#self').onclick=e=>{const b=e.target.closest('[data-s]');if(b)selfGrade(+b.dataset.s)};
+$('#next').onclick=next;
+$('#learned').onclick=()=>{remedial=true;load(pickFollowUp())};
+$('#quit').onclick=finish;
+// התחלה מחדש: המבחן הנוכחי נרשם כ"הופסק באמצע", והמכשיר מתחיל מבחן חדש של 30 שאלות
+function closeRun(){
+ if(run&&run.status==='in progress'){
+  const done=res.filter(Boolean),got=done.reduce((s,r)=>s+r.s,0);
+  run.status='quit early';run.pct=list.length?Math.round(got/list.length*100):0;run.finished=Date.now();
+  run.answered=done.length;run.score=got;run.lessons=lessonsSeen;run.followups=extra;run.hints=run.items.filter(i=>i.hint).length;
+  run.seq=(run.seq||0)+1;if(API)post(); // נשלח מיד, לפני שהמבחן החדש מחליף אותו
+ }
+ try{localStorage.removeItem(CUR)}catch(e){}
+}
+function restart(){
+ if(!confirm('להתחיל מבחן חדש? ההתקדמות במבחן הנוכחי תימחק'))return;
+ closeRun();
+ sel.clear();T.forEach((_,i)=>sel.add(i));
+ start(Q);
+}
+// מעבר מיידי בין נושאים באמצע מבחן: המבחן הנוכחי נרשם כ"הופסק באמצע" ומתחיל מבחן על הנושא שנבחר
+function drawBar(){
+ const all=sel.size===T.length;
+ $('#tbar').innerHTML=`<span class="small">מעבר לנושא:</span><button class="chip" data-i="-1" aria-pressed="${all}">כל הנושאים</button>`+
+  T.map((t,i)=>`<button class="chip" data-i="${i}" aria-pressed="${!all&&sel.has(i)}">${t}</button>`).join('');
+}
+function switchTopic(i){
+ closeRun();
+ sel.clear();if(i<0)T.forEach((_,k)=>sel.add(k));else sel.add(i);
+ drawTopics();start(Q.filter(x=>sel.has(x.t)));
+}
+$('#tbar').onclick=e=>{const b=e.target.closest('.chip');if(b)switchTopic(+b.dataset.i)};
+// חזרה לשאלות קודמות: צפייה בלבד – בלי לענות שוב, בלי לשנות ניקוד או את מה שנשלח לגיליון
+const lastI=()=>run?run.items.length-1:0;
+const inHist=k=>hq[k]&&!(run.items[k].skipped&&!run.items[k].result);
+function prevIdx(f){for(let k=f-1;k>=0;k--)if(inHist(k))return k;return -1}
+function nextIdx(f){for(let k=f+1;k<lastI();k++)if(inHist(k))return k;return -1}
+function drawNav(){
+ const rv=vi>=0,p=prevIdx(rv?vi:lastI());
+ $('#hprev').hidden=!rv&&p<0;$('#hprev').disabled=p<0;
+ $('#hnext').hidden=!rv;$('#hcur').hidden=!rv;
+}
+function outcome(it){
+ if(it.solution)return 'ביקשת לראות את הפתרון (0 נקודות)';
+ if(it.result==='first')return 'ענית נכון בניסיון הראשון ✓';
+ if(it.result==='second')return 'ענית נכון בניסיון השני ✓';
+ if(it.result==='failed')return 'לא הצלחת בשאלה הזאת';
+ if(it.result==='self')return it.self===1?'ענית נכון ✓':it.self?'ענית נכון חלקית':'התשובה לא הייתה נכונה';
+ return 'עוד לא ענית על השאלה';
+}
+function review(i){
+ if(vi<0)liveV={q:!$('#qcard').hidden,l:!$('#lesson').hidden,s:!$('#skipc').hidden};
+ vi=i;
+ const it=run.items[i],h=hq[i],b=Q[h.id],o=b.o?(h.o||b.o):null,a=b.o?h.a:null;
+ const P=splitSteps(b.e+pg(b)),ok=it.result==='first'||it.result==='second'||(it.result==='self'&&it.self===1);
+ let body='';
+ if(o)body=`<div class="opts">${o.map((x,j)=>{const k=it.picks.indexOf(plain(x));return `<button class="opt${j===a?' ok':k>=0?' bad':''}" disabled>${b.o===TF?'':'אבגד'[j]+'. '}${txt(x)}${k>=0?` <span class="small">(ניסיון ${k+1})</span>`:''}</button>`}).join('')}</div>`;
+ else body=`<div class="fb"><strong>התשובה שכתבת</strong><span class="yours">${esc(it.text||'(לא נכתבה תשובה)')}</span></div>`;
+ $('#rcard').innerHTML=`<span class="tag">צפייה בלבד · ${it.kind==='followup'?'שאלת חיזוק אחרי שאלה '+it.n:'שאלה '+it.n}</span> <span class="tag">${T[b.t]}</span>`+
+  `<p class="q">${txt(b.q)}</p>${b.svg||''}${body}`+
+  `<p class="rres ${ok?'good':'bad'}">${outcome(it)}${it.hint?' · פתחת רמז':''}</p>`+
+  `<div class="fb ${ok?'ok':'bad'}"><strong>${o?'התשובה הנכונה: '+txt(o[a]):'תשובה לדוגמה'}</strong><ol class="steps">${P.map(p=>`<li>${txt(p)}</li>`).join('')}</ol>${b.ef||''}</div>`;
+ $('#qcard').hidden=true;$('#lesson').hidden=true;$('#skipc').hidden=true;$('#quiz>.nav').hidden=true;$('#rcard').hidden=false;
+ drawNav();scrollTo(0,0);
+}
+function backLive(){
+ vi=-1;$('#rcard').hidden=true;$('#quiz>.nav').hidden=false;
+ if(liveV){$('#qcard').hidden=!liveV.q;$('#lesson').hidden=!liveV.l;$('#skipc').hidden=!liveV.s;$('#quiz>.nav').hidden=liveV.s}
+ drawNav();scrollTo(0,0);
+}
+$('#hprev').onclick=()=>{const p=prevIdx(vi>=0?vi:lastI());if(p>=0)review(p)};
+$('#hnext').onclick=()=>{const n=nextIdx(vi);n<0?backLive():review(n)};
+$('#hcur').onclick=backLive;
+// דילוג: השאלה עוברת לסוף התור (בלי לחשוף תשובה), ונענית אחרי כל השאלות הרגילות
+function drawSkip(){
+ const b=$('#skip');if(!b)return;
+ b.hidden=!(run&&run.status==='in progress'&&q&&E&&!remedial&&!E.result&&!$('#qcard').hidden&&$('#next').disabled&&cur<list.length-1);
+}
+function skip(){
+ if($('#skip').hidden)return;
+ E.skipped=(E.skipped||0)+1;
+ skp.push({id:q.id,o:q.o,a:q.a});
+ list.push(list.splice(cur,1)[0]);
+ sync();goTo();
+}
+function goTo(){
+ if(skp.length&&!skipPhase&&cur>=list.length-skp.length){
+  const n=skp.length;
+  $('#skipt').textContent=n===1?'נשארה שאלה אחת שדילגת עליה – בואי נשלים אותה':`נשארו ${n} שאלות שדילגת עליהן – בואי נשלים אותן`;
+  $('#skipgo').textContent=n===1?'בואי נשלים אותה ▶':'בואי נשלים אותן ▶';
+  $('#qcard').hidden=true;$('#lesson').hidden=true;$('#skipc').hidden=false;$('#quiz>.nav').hidden=true;
+  $('#pos').textContent=`שאלה ${cur+1} מתוך ${list.length}`;
+  $('#pts').textContent=`נקודות: ${fmt(res.reduce((s,r)=>s+(r?r.s:0),0))} · דילגת: ${n}`;
+  drawNav();scrollTo(0,0);$('#skipgo').focus();return;
+ }
+ load(list[cur]);
+}
+$('#skip').onclick=skip;
+$('#skipgo').onclick=()=>{skipPhase=true;load(list[cur])};
+$('#restart').onclick=restart;$('#restart1').onclick=restart;
+addEventListener('pagehide',persist);
+let redoSel=new Set();
+$('#bytopic').onclick=e=>{const b=e.target.closest('.chip');if(!b)return;const i=+b.dataset.i;redoSel.has(i)?redoSel.delete(i):redoSel.add(i);const on=redoSel.has(i);b.setAttribute('aria-pressed',on);b.textContent=on?'✓ להיבחן שוב':'להיבחן שוב';$('#redo').disabled=!redoSel.size};
+$('#redo').onclick=()=>{sel.clear();redoSel.forEach(i=>sel.add(i));start(Q.filter(x=>sel.has(x.t)))};
+$('#again').onclick=()=>{sel.clear();T.forEach((_,i)=>sel.add(i));start(Q)};
+$('#retry').onclick=()=>{const w=list.filter((x,k)=>!res[k]||res[k].s<1);start(w,w.length,'תרגול טעויות')};
+drawTopics();
+resume();
+}
+</script>
+</body>
+</html>

@@ -36,7 +36,7 @@ a.big small{display:block;font-size:.9rem;font-weight:400;color:var(--muted);mar
 // Grade -> subject -> that subject's tests, newest first.
 // To add a test: add one line to TESTS (date as dd.mm.yyyy).
 const GRADES=[{id:'grade7',name:'כיתה ז׳',pick:'בחרי'},{id:'grade5',name:'כיתה ה׳',pick:'בחר'}];
-const SUBJECTS=[{id:'math',name:'מתמטיקה'},{id:'science',name:'מדעים'},{id:'english',name:'אנגלית'}];
+const SUBJECTS=[{id:'math',name:'מתמטיקה'},{id:'science',name:'מדעים'},{id:'english',name:'אנגלית'},{id:'hebrew',name:'עברית'}];
 const TESTS=[
  {grade:'grade7',subject:'science',href:'science-grade7/',date:'14.12.2026',topic:'גזים, נוזלים, מוצקים ומתכות',
   info:'"מדעי החומר לכיתה ז", עמ\' 79–86, 90–92, 95–98 · 30 שאלות'},
@@ -46,6 +46,8 @@ const TESTS=[
   info:'דף התרגול למבחן, עמ׳ 1–10 · 30 שאלות'},
  {grade:'grade7',subject:'english',href:'english-grade7/',date:'22.12.2026',topic:'אוצר מילים, השוואה והפלגה, הבנת הנקרא',
   info:'קובץ "חומר למבחן" מהמורה, עמ׳ 1–4 · 30 שאלות'},
+ {grade:'grade7',subject:'hebrew',href:'hebrew-grade7/',date:'26.12.2026',topic:'הבנת הנקרא, אוצר מילים, סדר הא״ב, חלקי דיבור, מיליות וקשרים',
+  info:'דף התרגול למבחן בעברית, עמ׳ 1–7 · 30 שאלות'},
 ];
 // The bare address always opens on the grade choice; only a #gradeN link (e.g. a test's home button) opens a grade.
 const view=document.getElementById('view');

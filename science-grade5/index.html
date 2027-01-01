@@ -1,0 +1,931 @@
+<!DOCTYPE html>
+<html lang="he" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>מבחן תרגול במדעים – כיתה ה</title>
+<meta name="description" content="מבחן תרגול במדעים לכיתה ה: קבוצות המזון ומרכיבי המזון, תזונה בריאה, מערכת הנשימה ותהליך הנשימה.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Rubik:wght@400;500;700;800&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light dark;
+--bg:light-dark(#ffffff,#0c1a22);--ink:light-dark(#10252f,#e8f1f4);--mute:light-dark(#4d6470,#9bb3bd);
+--deep:light-dark(#0b4f6c,#0b4f6c);--sky:light-dark(#e3f3f8,#143340);--line:light-dark(#cfe3ea,#24485a);
+--acc:#ff6b4a;--ok:light-dark(#1d8a52,#4fd18c);--okbg:light-dark(#e2f6ea,#123a27);--bad:light-dark(#c63b2b,#ff8a78);--badbg:light-dark(#fde7e3,#43201b);
+--fig:light-dark(#0b4f6c,#8fd3ff);--arc:light-dark(#d9452a,#ff8a6e);--co:light-dark(#2f6fb3,#7fb8f5)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.55 Rubik,"Segoe UI",Arial,sans-serif;overflow-x:clip}
+header{background:var(--deep);color:#fff;padding:22px 16px 26px}
+.wrap{max-width:860px;margin:0 auto;padding:0 16px}
+header .wrap{padding:0}
+.home{display:inline-block;margin:0 0 12px;padding:6px 14px;background:var(--bg);border:1px solid var(--line);border-radius:999px;color:var(--ink);text-decoration:none;font-weight:500;font-size:15px}
+.home:hover{border-color:var(--acc)}
+h1{font-size:clamp(28px,5vw,44px);line-height:1.05;margin:0 0 6px;font-weight:800}
+header p{margin:0;color:#bfe3ef}
+main{padding:22px 0 60px}
+h2{font-size:22px;margin:0 0 10px}
+.chips{display:flex;flex-wrap:wrap;gap:8px;margin:8px 0 18px}
+.chip{font:inherit;font-size:16px;min-height:44px;padding:8px 16px;border-radius:999px;border:2px solid var(--line);background:var(--bg);color:var(--ink);cursor:pointer}
+.chip[aria-pressed=true]{background:var(--deep);border-color:var(--deep);color:#fff}
+.row{display:flex;flex-wrap:wrap;gap:10px;align-items:center}
+button{font:inherit}
+.btn{min-height:48px;padding:10px 22px;border-radius:12px;border:0;background:var(--acc);color:#fff;font-weight:700;font-size:17px;cursor:pointer}
+.btn.alt{background:transparent;color:var(--ink);border:2px solid var(--line)}
+.btn:disabled{opacity:.45;cursor:default}
+button:focus-visible,textarea:focus-visible,select:focus-visible{outline:3px solid var(--acc);outline-offset:2px}
+.bar{height:10px;background:var(--sky);border-radius:99px;overflow:hidden;margin:4px 0 16px}
+.bar i{display:block;height:100%;background:var(--acc);transition:width .3s}
+.meta{display:flex;justify-content:space-between;color:var(--mute);font-size:15px}
+.card{background:var(--sky);border-radius:20px;padding:clamp(18px,4vw,30px)}
+.tag{display:inline-block;background:var(--deep);color:#fff;border-radius:8px;padding:2px 10px;font-size:14px;margin-bottom:10px}
+.q{font-size:clamp(20px,3.2vw,25px);line-height:1.35;font-weight:600;margin:0 0 18px}
+.opts{display:grid;gap:10px}
+.opt{text-align:start;min-height:52px;padding:12px 16px;border-radius:14px;border:2px solid var(--line);background:var(--bg);color:var(--ink);font-size:17px;cursor:pointer}
+.opt:hover:not(:disabled){border-color:var(--deep)}
+.opt.ok{background:var(--okbg);border-color:var(--ok)}
+.opt.bad{background:var(--badbg);border-color:var(--bad)}
+.opt:disabled{cursor:default}
+textarea{width:100%;min-height:120px;font:inherit;font-size:16px;padding:12px;border-radius:14px;border:2px solid var(--line);background:var(--bg);color:var(--ink);resize:vertical}
+.fb{margin-top:16px;padding:14px 16px;border-radius:14px;background:var(--bg);border-inline-start:6px solid var(--deep)}
+.fb.ok{border-color:var(--ok)}.fb.bad{border-color:var(--bad)}
+.fb strong{display:block;margin-bottom:4px}
+.fb .steps{margin:6px 0 0;padding-inline-start:24px}.fb .steps li{margin:6px 0}
+.fb .steps li.in{animation:stepin .5s ease}@keyframes stepin{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:none}}
+.fb .stepnav{margin-top:12px}
+.fr .qb{display:inline-block;min-width:.9em;padding:0 .1em;margin:1px 0;border:1.5px dashed currentColor;border-radius:4px;font-weight:700;line-height:1.05}
+#quiz [hidden]{display:none!important}
+.hnav{margin:8px 0 4px;gap:8px;flex-wrap:wrap}
+.review .opt.bad{text-decoration:line-through}
+.review .rres{font-weight:700;margin:14px 0 0}.review .rres.good{color:var(--ok)}.review .rres.bad{color:var(--bad)}
+.review .yours{white-space:pre-wrap}
+.tbar{margin:10px 0 4px;align-items:center}.tbar .chip{font-size:.85rem;padding:6px 12px}
+.resumed{margin:12px 0 18px;padding:8px 14px;border-radius:12px;background:var(--sky);font-weight:500;display:flex;flex-wrap:wrap;gap:10px;align-items:center;justify-content:space-between}
+.resumed[hidden]{display:none}
+.nav{margin-top:18px;justify-content:space-between}
+.score{font-size:clamp(56px,12vw,96px);font-weight:800;line-height:1;color:var(--acc)}
+.tbars{display:grid;gap:10px;margin:18px 0}
+.tb{display:grid;grid-template-columns:12em minmax(0,1fr) 3.5em auto;gap:10px;align-items:center}
+.chip.sm{min-height:40px;font-size:14px;padding:6px 12px}
+@media(max-width:620px){.tb{grid-template-columns:minmax(0,1fr) 3.5em;row-gap:6px}.tb .bar{grid-column:1/-1;grid-row:2}.tb .chip{grid-column:1/-1}}
+.tb .bar{margin:0;height:14px}
+.tb .bar i{background:var(--deep)}
+.rev{display:grid;gap:12px;margin-top:12px}
+.rev .card{padding:16px}
+.rev .fig{max-width:260px!important}
+.small{font-size:14px;color:var(--mute)}
+[hidden]{display:none!important}
+@media(prefers-reduced-motion:reduce){.bar i{transition:none}}
+.tag.try{background:var(--acc)}
+.lesson{border:3px solid var(--acc);background:var(--bg)}
+.lesson h2{font-size:clamp(22px,3.4vw,28px);margin:6px 0 12px}
+.lesson p{margin:0 0 10px}
+#learned{margin-top:8px}
+.m{unicode-bidi:isolate;direction:ltr;font-variant-numeric:tabular-nums;white-space:nowrap}
+.fr{display:inline-flex;flex-direction:column;vertical-align:middle;text-align:center;font-size:.78em;line-height:1.1;margin:0 .12em}
+.fr i{font-style:normal;padding:0 .15em}.fr i:first-child{border-bottom:1.5px solid currentColor}
+/* שרטוטים */
+.fig{display:block;width:100%;height:auto;margin:0 auto 16px;background:var(--bg);border-radius:14px;direction:ltr}
+.fig text{font:13px Rubik,Arial,sans-serif;fill:var(--ink)}
+.fig .gr{stroke:var(--line);stroke-width:1}
+.fig .ax{stroke:var(--ink);stroke-width:1.6}
+.fig .ah{fill:var(--ink)}
+.fig .nx{text-anchor:middle;fill:var(--mute);font-size:12px}
+.fig .ny{text-anchor:end;fill:var(--mute);font-size:12px}
+.fig .axl{font-style:italic;font-weight:700;font-size:15px}
+.fig .tt{fill:var(--mute);font-size:12px}
+.fig .pt{fill:var(--acc)}
+.fig .pl{font-weight:700;font-size:15px;text-anchor:middle}
+.fig .sg{stroke:var(--fig);stroke-width:3;stroke-linecap:round}
+.fig .pf{fill:var(--acc);fill-opacity:.22;stroke:var(--acc);stroke-width:2}
+.fig .tr{fill:var(--sky);stroke:var(--fig);stroke-width:3;stroke-linejoin:round}
+.fig .tk{stroke:var(--fig);stroke-width:2.5}
+.fig .ar{fill:none;stroke:var(--arc);stroke-width:2.2}
+.fig .at{text-anchor:middle;font-weight:700;font-size:14px;fill:var(--arc)}
+.fig .pr{font-size:9px;text-anchor:middle;fill:var(--ink)}
+.fig .pr2{font-size:9px;text-anchor:middle;fill:var(--mute)}
+.fig .ql{text-anchor:middle;font-weight:700;font-size:14px;fill:var(--mute)}
+.fb .fig,.lesson .fig{margin-top:12px;max-width:340px!important}
+.btn.sm{min-height:40px;padding:6px 16px;font-size:15px}
+.hint{margin-top:12px;padding:12px 16px;border-radius:14px;background:var(--bg);border-inline-start:6px solid #f2b705}
+.hint strong{display:block;margin-bottom:4px}
+.hint a{color:var(--ink);font-weight:700}
+.fig .sh{fill:var(--acc);fill-opacity:.55;stroke:var(--fig);stroke-width:2}
+.fig .pc{fill:var(--bg);stroke:var(--fig);stroke-width:2}
+.fig .dd{fill:var(--arc);fill-opacity:.25;stroke:var(--arc);stroke-width:2}
+.fig .gb{fill:none;stroke:var(--mute);stroke-dasharray:4 3;stroke-width:1.5}
+.fig .bd{fill:none;stroke:var(--mute);stroke-width:2.2;stroke-linecap:round}
+.fig .lg{fill:var(--acc);fill-opacity:.16;stroke:var(--fig);stroke-width:2}
+.fig .tb{fill:var(--fig)}
+.fig .al{fill:var(--acc);stroke:var(--fig);stroke-width:1}
+.fig .df{fill:none;stroke:var(--arc);stroke-width:6;stroke-linecap:round}
+.fig .wt{fill:var(--co);fill-opacity:.4;stroke:var(--fig);stroke-width:2}
+.fig .hl{paint-order:stroke;stroke:var(--bg);stroke-width:5px;stroke-linejoin:round}
+.fig .tl{font-size:14px}
+.fig .md{text-anchor:middle}
+</style>
+</head>
+<body>
+<header><div class="wrap">
+<a class="home" href="../#grade5">🏠 בית</a>
+<h1>מבחן תרגול במדעים</h1>
+<p>כיתה ה · <b>מועד המבחן: 17.1 (ה׳2), 18.1 (ה׳1)</b> · קבוצות המזון ומרכיבי המזון, תזונה בריאה, מערכת הנשימה, תהליך הנשימה · מבוסס על רשימת הנושאים של המורה ועל מקורות לימוד פתוחים (משרד החינוך, אוניברסיטת תל אביב, משרד הבריאות), ועדיין לא על הספר של הכיתה · נוצר: 01.01.2027</p>
+</div></header>
+<main class="wrap">
+
+<section id="home">
+<div id="pickT" hidden>
+<h2>על מה מתרגלים?</h2>
+<div class="chips" id="topics"></div>
+</div>
+<h2 id="firstT">מבחן של 30 שאלות על כל הנושאים</h2>
+<div class="row">
+<button class="btn" id="start">התחל מבחן</button>
+</div>
+<p class="small" id="avail"></p>
+</section>
+
+<section id="quiz" hidden>
+<div class="meta"><span id="pos"></span><span id="pts"></span></div>
+<div class="bar"><i id="prog"></i></div>
+<div class="chips tbar" id="tbar"></div>
+<div class="row hnav" id="hnav"><button class="btn alt sm" id="hprev" hidden>▶ לשאלה הקודמת</button><button class="btn alt sm" id="hnext" hidden>הבאה ◀</button><button class="btn sm" id="hcur" hidden>חזרה לשאלה הנוכחית</button></div>
+<div class="card review" id="rcard" hidden></div>
+<div class="resumed" id="resumed" hidden><span>ממשיכים מאיפה שהפסקת ✓</span><button class="btn alt sm" id="restart1">התחלה מחדש</button></div>
+
+<div class="card" id="qcard">
+<span class="tag" id="qt"></span> <span class="tag try" id="tries"></span>
+<p class="q" id="qq"></p>
+<div id="qfig"></div>
+<div class="opts" id="qo"></div>
+<div id="open" hidden>
+<textarea id="ta" placeholder="כתוב כאן את התשובה שלך…"></textarea>
+<div class="row" style="margin-top:10px"><button class="btn alt" id="show">בדוק את התשובה</button></div>
+</div>
+<div class="row" style="margin-top:14px"><button class="btn alt sm" id="hintb">💡 רמז</button><button class="btn alt sm" id="solb" style="margin-inline-start:auto">👀 הצג פתרון</button></div>
+<div class="hint" id="hint" hidden></div>
+<div class="fb" id="fb" hidden></div>
+<div class="row" id="self" hidden style="margin-top:12px">
+<span>איך הלך?</span>
+<button class="btn alt" data-s="1">עניתי נכון</button>
+<button class="btn alt" data-s="0.5">חלקית</button>
+<button class="btn alt" data-s="0">לא ידעתי</button>
+</div>
+</div>
+
+<div class="card" id="skipc" hidden><span class="tag">שאלות שדילגת עליהן</span><p class="q" id="skipt"></p><button class="btn" id="skipgo">בוא נשלים אותן ▶</button></div>
+
+<div class="card lesson" id="lesson" hidden>
+<span class="tag">קטע לימוד</span>
+<h2 id="lt"></h2>
+<div id="lx"></div>
+<p class="small" id="lp"></p>
+<button class="btn" id="learned">קראתי ושיננתי, תנו לי שאלה נוספת</button>
+</div>
+
+<div class="row nav">
+<div class="row"><button class="btn alt" id="skip" hidden>⏭ דלג</button><button class="btn alt" id="quit">סיום מוקדם</button><button class="btn alt sm" id="restart">התחלה מחדש</button></div>
+<button class="btn" id="next" disabled>לשאלה הבאה</button>
+</div>
+</section>
+
+<section id="done" hidden>
+<h2>הציון שלך</h2>
+<div class="score" id="final"></div>
+<p id="msg"></p>
+<p class="small">ציון: תשובה נכונה בניסיון הראשון = נקודה מלאה, בניסיון השני = חצי נקודה. שאלות החיזוק שאחרי קטע לימוד לא נכנסות לציון.</p>
+<h2 style="margin-top:24px">ציון לפי נושאים</h2>
+<p class="small">מהנושא החלש לחזק. סמן נושאים כדי להיבחן עליהם שוב (נושאים מתחת ל-80% מסומנים מראש). בכל מבחן חוזר יופיעו שאלות אחרות.</p>
+<div class="tbars" id="bytopic"></div>
+<div class="row">
+<button class="btn" id="redo">היבחן שוב על הנושאים שסומנו</button>
+<button class="btn alt" id="again">מבחן חדש על כל הנושאים</button>
+<button class="btn alt" id="retry">תרגול רק של הטעויות</button>
+</div>
+<h2 style="margin-top:28px" id="revh">שאלות לחזרה</h2>
+<div class="rev" id="rev"></div>
+</section>
+
+</main>
+<script>
+{
+const T=['קבוצות המזון ומרכיבי המזון','תזונה בריאה','מערכת הנשימה – חלקים ותפקידים','תהליך הנשימה'];
+const TF=['נכון','לא נכון'];
+
+// ---------- שרטוטים (SVG) ----------
+const f1=n=>+n.toFixed(1);
+const svg=(w,h,b)=>`<svg class="fig" viewBox="0 0 ${f1(w)} ${f1(h)}" style="max-width:${Math.round(w*1.35)}px" role="img" aria-label="שרטוט" xmlns="http://www.w3.org/2000/svg">${b}</svg>`;
+// טקסט בעברית בתוך שרטוט (direction:rtl, כדי שמספרים ומילים לא יתהפכו). a='start' = מיושר לימין
+const he=(x,y,t,c,a)=>`<text class="${c||'pl'}" x="${f1(x)}" y="${f1(y)}" style="direction:rtl${a?`;text-anchor:${a}`:''}">${t}</text>`;
+// חץ ישר
+function AR(x1,y1,x2,y2,col){
+ const a=Math.atan2(y2-y1,x2-x1),c=Math.cos(a),s=Math.sin(a),p=(d,e)=>`${f1(x2-d*c-e*s)},${f1(y2-d*s+e*c)}`;
+ return `<line x1="${x1}" y1="${y1}" x2="${f1(x2-8*c)}" y2="${f1(y2-8*s)}" style="stroke:${col};stroke-width:4"/><polygon points="${x2},${y2} ${p(12,7)} ${p(12,-7)}" style="fill:${col}"/>`;
+}
+const CO='var(--co)',OX='var(--arc)',FG='var(--fig)';
+// שורות של מזונות: [שם, ציורים]
+function FOOD(rows){
+ let g='';
+ rows.forEach(([n,e],i)=>{const y=6+i*50;g+=`<rect x="4" y="${y}" width="322" height="44" rx="10" class="pc"/>`+he(n?250:165,y+27,n||'')+`<text x="${n?95:165}" y="${y+32}" style="${/[א-ת]/.test(e)?'font-size:15px;direction:rtl':'font-size:25px'};text-anchor:middle">${e}</text>`});
+ return svg(330,rows.length*50+8,g);
+}
+// פירמידת המזון. q = מספר הקומה שמוסתרת בסימן שאלה (0 = מים), all = 1 כל השמות
+const PYN=['מים','דגנים','ירקות ופירות','עשירים בחלבונים','עשירים בשומנים','ממתקים'];
+function PYR(q){
+ const cx=100,base=250,h=38,H=238,hw=y=>92*(y-(base-H))/H;let g='';
+ for(let i=0;i<6;i++){
+  const y2=base-i*h-(i===5?6:0),y1=i===5?y2-34:y2-h+3;
+  g+=`<polygon points="${f1(cx-hw(y1))},${y1} ${f1(cx+hw(y1))},${y1} ${f1(cx+hw(y2))},${y2} ${f1(cx-hw(y2))},${y2}" class="${i===q?'sh':i===0?'wt':i===5?'dd':'pc'}"/>`;
+  const my=(y1+y2)/2;g+=`<line class="gr" x1="${f1(cx+hw(my)+3)}" y1="${my}" x2="202" y2="${my}"/>`+he(262,my+5,i===q?'?':PYN[i]);
+ }
+ return svg(330,262,g);
+}
+// תווית מזון (דוגמה שהמצאנו): שם, רשימת רכיבים, ערכים
+function LABEL(name,ing,rows){
+ let g=`<rect x="4" y="4" width="312" height="${74+rows.length*24}" rx="10" class="pc"/>`+he(160,28,name)+he(304,50,'רכיבים: '+ing,'','start').replace('class="pl"','class="tl"');
+ g+=`<line class="ax" x1="14" y1="60" x2="306" y2="60"/>`;
+ rows.forEach(([a,b],i)=>{g+=he(304,80+i*24,a,'tl','start')+he(60,80+i*24,b,'tl','middle')});
+ return svg(320,84+rows.length*24,g);
+}
+// מערכת הנשימה. show = האיברים שכותבים את שמם, q = האיבר שמסומן בסימן שאלה
+const RP={nose:['אף',294,44,175,50],mouth:['פה',294,76,179,82],phar:['לוע',294,106,172,97],lar:['גרון',294,136,177,117],lung:['ריאה',300,196,238,222],alv:['נאדיות',298,258,219,249],
+ tra:['קנה הנשימה',50,144,157,152],bro:['סמפון',36,190,137,206],dia:['סרעפת',34,322,82,290]};
+const RALL=Object.keys(RP);
+function RESP(show,q){
+ const on=k=>k===q;
+ let g=`<ellipse cx="165" cy="58" rx="45" ry="52" class="bd"/><path class="bd" d="M145,104 V122 C120,136 62,128 50,178 L44,326 M185,104 V122 C210,136 268,128 280,178 L286,326"/>`;
+ const lung=m=>{const X=x=>m?330-x:x;return `<path class="lg${on('lung')?' hi':''}" d="M${X(146)},152 C${X(112)},138 ${X(78)},200 ${X(74)},276 C${X(96)},272 ${X(122)},262 ${X(144)},260 Z"/>`};
+ g+=lung(0)+lung(1);
+ const br=m=>{const X=x=>m?330-x:x,l=(a,b,c,d,w)=>`<line x1="${X(a)}" y1="${b}" x2="${X(c)}" y2="${d}" style="stroke:var(--fig);stroke-width:${w};stroke-linecap:round"/>`;
+  let s=l(162,184,128,212,10)+l(128,212,106,236,5)+l(128,212,128,240,4)+l(128,212,104,206,4)+l(106,236,92,250,2.5)+l(106,236,111,250,2.5);
+  for(const [a,b] of [[90,254],[111,254],[128,245],[100,203]])for(const [u,v] of [[0,0],[6,3],[-5,4],[1,7]])s+=`<circle cx="${X(a+u)}" cy="${b+v}" r="4" class="al"/>`;
+  return s};
+ g+=br(0)+br(1);
+ g+=`<ellipse cx="165" cy="50" rx="9" ry="15" class="tb"/><ellipse cx="165" cy="82" rx="14" ry="5" class="tb"/><rect x="159" y="62" width="12" height="44" class="tb"/><rect x="153" y="106" width="24" height="21" rx="5" class="tb"/><rect x="157" y="127" width="16" height="59" class="tb"/>`;
+ for(let y=133;y<184;y+=8)g+=`<line x1="157" y1="${y}" x2="173" y2="${y}" style="stroke:var(--bg);stroke-width:2"/>`;
+ g+=`<path d="M58,298 Q165,246 272,298" class="df"/>`;
+ for(const k of RALL){if(k!==q&&!show.includes(k))continue;const [n,x,y,a,b]=RP[k],e=x>165?x-(k==='alv'||k==='lar'||k==='lung'?24:16):x+(k==='tra'?46:24);
+  g+=`<line x1="${e}" y1="${y-4}" x2="${a}" y2="${b}" style="stroke:var(--arc);stroke-width:1.8"/><circle cx="${a}" cy="${b}" r="3.5" style="fill:var(--arc)"/>`+(k===q?`<circle cx="${x}" cy="${y-5}" r="14" style="fill:var(--acc)"/><text x="${x}" y="${y+1}" style="text-anchor:middle;font-size:18px;font-weight:700;fill:#fff">?</text>`:he(x,y,n,'pl hl'))}
+ return svg(335,332,g);
+}
+const RES=RESP(RALL);
+// בית החזה: m=1 שאיפה, m=0 נשיפה. o.t = כותרת, o.air = חץ אוויר, o.l = שמות
+function CH(ox,m,o){
+ const X=x=>ox+x,w=m?62:50,d=m?178:184;let g='';
+ g+=`<path class="bd" d="M${X(80-w+14)},52 C${X(80-w-8)},80 ${X(80-w-8)},150 ${X(80-w-4)},${d} M${X(80+w-14)},52 C${X(80+w+8)},80 ${X(80+w+8)},150 ${X(80+w+4)},${d}"/>`;
+ const a=m?24:18,b=m?50:38,cy=m?112:102;
+ g+=`<ellipse class="lg" cx="${X(80-a-5)}" cy="${cy}" rx="${a}" ry="${b}"/><ellipse class="lg" cx="${X(80+a+5)}" cy="${cy}" rx="${a}" ry="${b}"/><path d="M${X(80)},34 V74 M${X(80)},72 L${X(68)},88 M${X(80)},72 L${X(92)},88" style="stroke:var(--fig);stroke-width:6;fill:none;stroke-linecap:round"/>`;
+ g+=`<path class="df" d="M${X(80-w-4)},${d} Q${X(80)},${m?168:112} ${X(80+w+4)},${d}"/>`;
+ g+=m?AR(X(80),182,X(80),208,OX):AR(X(80),196,X(80),160,OX);
+ if(o.air)g+=m?AR(X(100),10,X(100),42,CO):AR(X(100),42,X(100),10,CO);
+ if(o.t)g+=he(X(80),232,o.t);
+ if(o.l)g+=he(X(80),250,o.l,'tt').replace('class="tt"','class="tt md"');
+ return g;
+}
+const CHQ=m=>svg(160,216,CH(0,m,{}));
+const CH2=svg(330,258,CH(0,0,{t:'נשיפה',l:'הסרעפת עולה, החלל קטן',air:1})+CH(168,1,{t:'שאיפה',l:'הסרעפת יורדת, החלל גדל',air:1}));
+// נאדית ונים דם: אם q – אותיות במקום שמות הגזים
+function ALV(q){
+ let g=`<path d="M26,136 C52,190 150,205 210,150 C240,120 235,60 205,20" style="fill:none;stroke:var(--arc);stroke-opacity:.35;stroke-width:34;stroke-linecap:round"/><circle cx="118" cy="82" r="66" class="lg"/>`;
+ g+=he(104,54,'נאדית')+he(104,72,'(אוויר)','tt md')+he(292,26,'נים דם');
+ g+=AR(140,88,214,112,OX)+AR(88,176,98,108,CO);
+ g+=he(276,126,q?'א':'חמצן')+he(86,226,q?'ב':'פחמן דו-חמצני');
+ return svg(330,236,g);
+}
+// הרכב האוויר: עמודות
+function AIR(q){
+ const u=5.4,B=150;let g=`<line class="ax" x1="10" y1="${B}" x2="320" y2="${B}"/>`;
+ const bar=(x,v,c,t)=>{const h=Math.max(1.5,v*u);g+=`<rect x="${x}" y="${f1(B-h)}" width="44" height="${f1(h)}" class="${c}"/><text class="pl" x="${x+22}" y="${f1(B-h-7)}" style="direction:ltr">${t}</text>`};
+ bar(220,21,'sh','21%');bar(270,17,'dd','17%');bar(50,0.04,'sh','0.04%');bar(100,3,'dd','3%');
+ g+=he(267,B+20,'חמצן')+he(97,B+20,'פחמן דו-חמצני');
+ g+=`<rect x="196" y="${B+32}" width="14" height="14" class="sh"/>`+he(252,B+44,q?'אוויר א':'אוויר שאוף','tt md')+`<rect x="36" y="${B+32}" width="14" height="14" class="dd"/>`+he(92,B+44,q?'אוויר ב':'אוויר נשוף','tt md');
+ return svg(330,B+54,g);
+}
+// קצב נשימה: [שם, מספר נשימות בדקה] (מספרים לדוגמה)
+function RATE(rows){
+ const B=150;let g=`<line class="ax" x1="20" y1="${B}" x2="270" y2="${B}"/>`;
+ rows.forEach(([n,v],i)=>{const x=190-i*120,h=v*3;g+=`<rect x="${x}" y="${B-h}" width="54" height="${h}" class="${i?'dd':'sh'}"/><text class="pl" x="${x+27}" y="${B-h-7}">${v}</text>`+he(x+27,B+20,n)});
+ return svg(290,B+44,g+he(145,B+38,'נשימות בדקה','tt md'));
+}
+// מסלול האוויר
+function FLOW(names){
+ let g='';names.forEach((n,i)=>{const c=i%3,r=Math.floor(i/3),x=226-c*110,y=8+r*62;
+  g+=`<rect x="${x}" y="${y}" width="92" height="40" rx="10" class="pc"/>`+he(x+46,y+25,n);if(c<2&&i<names.length-1)g+=AR(x-1,y+20,x-17,y+20,OX)});
+ if(names.length>3)g+=`<path d="M52,49 V59 H272 V68" style="fill:none;stroke:var(--arc);stroke-width:3"/>`;
+ return svg(330,Math.ceil(names.length/3)*62,g);
+}
+const FL=FLOW(['אף','לוע','גרון','קנה','סמפונות','נאדיות']);
+// מכסה הגרון: פתוח בנשימה, סגור בבליעה
+function EPI(){
+ const P=(ox,shut)=>{const X=x=>ox+x;
+  let g=`<rect x="${X(26)}" y="70" width="36" height="90" class="lg"/>`;for(let y=82;y<158;y+=14)g+=`<line x1="${X(26)}" y1="${y}" x2="${X(62)}" y2="${y}" style="stroke:var(--fig);stroke-width:4"/>`;
+  g+=`<rect x="${X(84)}" y="70" width="28" height="90" class="pc"/><path class="bd" d="M${X(14)},24 V64 M${X(122)},24 V64"/>`;
+  g+=`<line x1="${X(66)}" y1="66" x2="${shut?X(22):X(50)}" y2="${shut?66:28}" style="stroke:var(--arc);stroke-width:7;stroke-linecap:round"/>`;
+  g+=shut?`<circle cx="${X(98)}" cy="48" r="10" class="sh"/>`+AR(X(98),62,X(98),100,OX):AR(X(36),22,X(36),100,CO);
+  g+=he(X(44),178,'קנה','tt md')+he(X(98),178,'ושט','tt md')+he(X(68),200,shut?'בבליעה: סגור':'בנשימה: פתוח');return g};
+ return svg(320,208,P(0,1)+P(164,0));
+}
+const EP=EPI();
+const G5=FOOD([['דגנים','🍞🍚🌽🥔'],['ירקות ופירות','🥕🥒🍅🍎'],['עשירים בחלבונים','🥚🐟🍗🥛'],['עשירים בשומנים','🥑🥜🧈'],['ממתקים','🍬🍫🍰🥤']]);
+const IOD=(()=>{let g='';[[ 'תפוח אדמה',1],['סוכר',0]].forEach(([n,b],i)=>{const x=i?75:235;g+=`<ellipse cx="${x}" cy="60" rx="58" ry="30" class="pc"/><circle cx="${x}" cy="58" r="14" style="fill:${b?'#1a1a2e':'#b5651d'};stroke:var(--ink)"/>`+he(x,112,n)+he(x,130,b?'שחור: יש עמילן':'חום: אין עמילן','tt md')});return svg(310,138,g)})();
+const LAB=LABEL('חטיף ״קראנץ׳״','סוכר, קמח לבן, שמן, קקאו, מלח',[['ערכים ל-100 גרם',''],['אנרגיה','480 קלוריות'],['פחמימות','65 גרם'],['חלבונים','6 גרם'],['שומנים','22 גרם']]);
+
+// ---------- קטעי לימוד ----------
+const BK='חוברת ״מזון ותזונה״ לכיתות ה–ו, משרד החינוך',NF='״נפלאות המדע והטכנולוגיה״ לכיתה ה, אוניברסיטת תל אביב ומשרד החינוך',KS='קשת המזון, משרד הבריאות',SM='סימון מזון, משרד הבריאות';
+const L={
+nutr:['ששת רכיבי המזון',['<b>רכיבי המזון</b> (נקראים גם <b>אבות המזון</b>) הם קבוצות החומרים שהגוף מקבל מהמזון. יש שישה: <b>פחמימות, שומנים, חלבונים, ויטמינים, מינרלים ומים</b>.','הגוף צריך אותם לשני דברים: <b>חומרים לבנייה ולגדילה</b>, ו<b>אנרגיה</b> לכל הפעולות.','כמעט בכל מזון יש <b>כמה רכיבים יחד</b>. למשל, בפרוסת לחם יש הרבה פחמימות, אבל גם חלבונים ורכיבים אחרים.','פחמימות, חלבונים ושומנים דרושים בכמויות גדולות יחסית. ויטמינים ומינרלים דרושים בכמויות <b>קטנות מאוד</b>, אבל בלעדיהם הגוף לא יכול לפעול כראוי.'],BK],
+carb:['פחמימות',['<b>התפקיד העיקרי של הפחמימות: לספק אנרגיה</b> לגוף.','פחמימות נקראות גם <b>סוכרים</b>. יש סוגים שונים: הסוכר הלבן שממתיקים בו, וגם <b>עמילן</b>, שנמצא בתפוחי אדמה, בחיטה, בתירס ובאורז.','<b>איך מזהים עמילן?</b> מטפטפים תמיסת יוד. הצבע החום של היוד הופך ל<b>שחור</b> כשיש עמילן. על סוכר לבן הצבע לא משתנה, כי אין בו עמילן.'],BK],
+fat:['שומנים',['השומנים הם <b>מקור לאנרגיה</b>, ומהם הגוף יוצר חומרים חשובים.','שומן שנאגר בגוף <b>מגן על איברים פנימיים</b> ו<b>מבודד</b>: הוא עוזר לגוף לא לאבד חום.','<b>מהצומח</b>: זיתים, אבוקדו, טחינה, אגוזים, שמן. <b>מבעלי חיים</b>: חמאה, גבינה, בשר בקר.','<b>איך מזהים שומן?</b> מועכים את המזון על נייר. כתם שומן עושה את הנייר <b>שקוף</b> יותר.','הגוף צריך שומן, אבל <b>במידה</b>.'],BK],
+prot:['חלבונים',['<b>התפקיד העיקרי של החלבונים: בנייה</b>. מהם בנויים איברים בגוף: עור, שרירים, עצמות ועוד. לכן הם חשובים במיוחד לגדילה.','<b>מבעלי חיים</b>: ביצים, דגים, עוף, בשר, חלב ומוצרי חלב.','<b>מהצומח</b>: קטניות (עדשים, שעועית, חומוס, סויה), וגם אגוזי מלך וקינואה.','מי שלא אוכל בשר יכול לקבל חלבונים מקטניות.'],BK],
+vit:['ויטמינים ומינרלים',['<b>ויטמינים ומינרלים</b> חיוניים לגדילה ולהתפתחות, ועוזרים לגוף לעמוד בפני זיהומים ומחלות. הגוף צריך מהם כמויות קטנות מאוד.','<b>סידן</b> (מינרל): חשוב לעצמות ולשיניים. יש הרבה ממנו במוצרי חלב.','<b>ברזל</b> (מינרל): קשור להובלת החמצן בדם. נמצא בבשר, ביצים, עדשים ושעועית. מחסור בברזל עלול לגרום ל<b>אנמיה</b>, שמרגישים בה חולשה.','<b>ויטמין D</b> משתתף בבניית העצמות, <b>ויטמין A</b> מסייע לראייה, <b>ויטמין C</b> מסייע למנוע מחלות.','ירקות ופירות עשירים בוויטמינים. <b>בישול</b> עלול להרוס חלק מהוויטמינים.'],BK],
+grp:['חמש קבוצות המזון',['תזונאים ממיינים את המזונות ל<b>חמש קבוצות</b>, לפי רכיב המזון שיש בהם הרבה ממנו.','<b>דגנים</b>: לחם, אורז, פסטה, תירס ותפוחי אדמה. עשירים בפחמימות (עמילן).','<b>ירקות ופירות</b>: עשירים בוויטמינים, במינרלים ובסיבים.','<b>מזונות עשירים בחלבונים</b>: ביצים, חלב, דגים, עוף, בשר וקטניות.','<b>מזונות עשירים בשומנים</b>: שמן, אבוקדו, טחינה, אגוזים וחמאה.','<b>ממתקים</b>: סוכריות, עוגות ומשקאות ממותקים. עשירים בסוכר, ולא חיוניים לגוף.','<b>שים לב</b>: <b>רכיב מזון</b> הוא חומר (כמו פחמימות). <b>קבוצת מזון</b> היא קבוצה של מאכלים (כמו דגנים).'],BK],
+vari:['תזונה מגוונת ומאוזנת, ופירמידת המזון',['<b>תזונה מגוונת</b>: אוכלים מזונות <b>מסוגים שונים</b>, מכל הקבוצות. אף מזון אחד לא מכיל את כל מה שהגוף צריך.','<b>תזונה מאוזנת</b>: אוכלים מכל קבוצה ב<b>כמות המתאימה</b>.','<b>פירמידת המזון</b> היא תרשים שעוזר לבחור. הבסיס <b>רחב</b>: מים ודגנים, שצורכים מהם יותר. ככל שעולים הקומות צרות יותר, וצורכים מהן <b>פחות</b>. הממתקים נמצאים למעלה, בנפרד.','משרד הבריאות פרסם גם תרשים חדש יותר, <b>קשת המזון</b>. בקשת הירוקה, מזונות לכמה פעמים ביום: מים, ירקות, פירות ודגנים מלאים.'],BK+'; '+KS],
+water:['שתיית מים',['מים הם החומר שיש ממנו הכי הרבה בגוף: כ-60 עד 70 אחוז מגופו של מבוגר.','<b>תפקידי המים</b>: ממיסים חומרים, מובילים חומרים לכל חלקי הגוף, משתתפים בעיכול ובפירוק המזון ועוזרים לפזר חום.','הגוף מאבד מים כל הזמן: בשתן, בזיעה, בנשימה ובצואה. לכן צריך לשתות לאורך היום, <b>גם כשלא צמאים</b>. שתייה מועטה מדי עלולה לגרום ל<b>התייבשות</b>.','<b>צריך לשתות יותר</b> ביום חם, במאמץ גופני, וכשחולים (חום, הקאות או שלשול).','<b>סימן טוב</b>: שתן בצבע בהיר. שתן כהה הוא סימן שצריך לשתות עוד.','המשקה המומלץ ביותר הוא <b>מים</b>.'],BK],
+choice:['בחירות בריאות',['<b>דגנים מלאים</b> (לחם מחיטה מלאה, אורז מלא) נטחנים עם הקליפה. לכן יש בהם יותר סיבים, ויטמינים ומינרלים. ה<b>סיבים</b> עוזרים למערכת העיכול לפעול כראוי.','<b>ירקות</b>: לגוון בצבעים. <b>פירות</b>: 2 עד 3 ביום, כי יש בהם סוכר.','<b>שומנים</b>: להעדיף שומן מהצומח, כמו שמן זית. הרבה שומן מבעלי חיים מגדיל את הסיכון למחלות לב.','<b>ממתקים</b>: להמעיט. הרבה סוכר עלול להזיק לשיניים ולגרום להשמנה ולמחלות.','להעדיף מזון <b>שלא עבר הרבה עיבוד</b>, ולבשל בבית.'],BK+'; '+KS],
+label:['תוויות וסמלים על מזון',['על אריזת המזון כתובים לפי חוק: רשימת הרכיבים, הערכים התזונתיים, המשקל, היצרן ו<b>תאריך התפוגה</b>.','<b>רשימת הרכיבים</b> כתובה לפי הכמות: <b>הרכיב שיש ממנו הכי הרבה מופיע ראשון</b>.','<b>הערכים התזונתיים</b> כתובים ל-100 גרם מוצר, כדי שיהיה אפשר להשוות בין מוצרים. האנרגיה נמדדת ב<b>קלוריות</b>.','<b>סמל אדום</b> מזהיר: במוצר יש כמות גבוהה של סוכר, נתרן (מלח) או שומן רווי.','פרסומת רוצה לשכנע אותנו לקנות. כדי לדעת מה באמת יש במוצר, קוראים את התווית.'],BK+'; '+SM],
+habit:['ארוחת בוקר ופעילות גופנית',['<b>ארוחת הבוקר</b> מפסיקה את הצום של הלילה, ונותנת לגוף <b>אנרגיה</b> ליום. היא עוזרת להתרכז בלימודים.','ארוחת בוקר טובה כוללת כמה קבוצות מזון, למשל: לחם מחיטה מלאה, גבינה או ביצה, וירקות.','<b>פעילות גופנית</b> מומלצת בכל יום: הליכה, ריצה, אופניים, משחקי כדור.','<b>אכילה מכניסה</b> אנרגיה לגוף, ו<b>פעילות גופנית מוציאה</b> אנרגיה. חשוב לאזן ביניהן.'],BK],
+path:['המסלול של האוויר',['<b>מערכת הנשימה</b> קולטת חמצן מהאוויר, ומוציאה מהגוף פחמן דו-חמצני.','<b>המסלול בשאיפה</b>: אף או פה ← לוע ← גרון ← קנה הנשימה ← סמפונות ← ריאות ← נאדיות.','<b>בנשיפה</b> האוויר חוזר באותו מסלול, בכיוון ההפוך.','מערכת הנשימה היא <b>מערכת</b>: היא בנויה מכמה איברים שפועלים יחד. אם איבר אחד נפגע, כל המערכת מושפעת.'],NF],
+nose:['האף והפה',['<b>האף והפה</b> הם פתחי הנשימה: דרכם האוויר נכנס לגוף.','בתוך האף יש <b>שערות (ריסים)</b> ושכבת <b>ריר</b>. הם עושים לאוויר שלושה דברים: <b>מנקים</b> אותו מאבק ומחיידקים, <b>מחממים</b> אותו, ומוסיפים לו <b>לחות</b> (אדי מים).','אוויר שנכנס דרך הפה לא מתנקה ולא מתחמם כך. לכן <b>עדיף לנשום דרך האף</b>.'],NF],
+trac:['הלוע, הגרון וקנה הנשימה',['ה<b>לוע</b> נמצא מאחורי האף והפה. דרכו עוברים גם אוויר וגם מזון.','ב<b>גרון</b> נמצאים <b>מיתרי הקול</b>. כשמדברים, האוויר שיוצא מהריאות מרעיד אותם ונוצר קול.','<b>קנה הנשימה</b> הוא צינור שמעביר אוויר. הוא בנוי מ<b>טבעות סחוס</b> קשיחות, ששומרות שיהיה <b>תמיד פתוח</b>.','מאחורי הקנה נמצא ה<b>ושט</b>, צינור המזון. בזמן בליעה, <b>מכסה הגרון</b> מכסה את הקנה כדי שמזון לא ייכנס אליו.','כשמדברים הקנה חייב להיות פתוח. לכן לא מדברים כשאוכלים: המזון עלול להיכנס לקנה, וזה עלול לגרום לשיעול ואפילו לחנק.'],NF],
+lung:['הסמפונות, הריאות והנאדיות',['קנה הנשימה מתפצל לשני <b>סמפונות</b> (כותבים גם סימפונות): אחד לכל ריאה. גם הם בנויים מטבעות סחוס.','בתוך ה<b>ריאות</b> הצינורות מתפצלים שוב ושוב, ונעשים דקים יותר, עד ל<b>נאדיות הריאה</b>.','<b>נאדית</b> היא שקיק קטן ודק מאוד שיש בו אוויר. היא עטופה ב<b>נימי דם</b>, כלי דם דקיקים.','בנאדיות <b>החמצן עובר לדם</b>, ו<b>הפחמן הדו-חמצני עובר מהדם לאוויר</b>.','הנאדיות מותאמות לתפקידן: יש מאות מיליונים מהן, והדופן שלהן דקה מאוד, ולכן הגזים עוברים בה בקלות.'],NF],
+care:['שומרים על מערכת הנשימה',['<b>עישון ואוויר מזוהם</b> פוגעים במערכת הנשימה. חלקיקי זיהום עלולים לשקוע על הנאדיות ולסתום אותן, ואז פחות חמצן עובר לדם.','עישון פוגע <b>גם במי שלא מעשן</b> ונמצא ליד מעשנים.','<b>דלקת ריאות</b> נגרמת לרוב מחיידקים או מנגיפים. ב<b>אסתמה</b> (קצרת) הסמפונות נעשים צרים, וקשה לנשום.','<b>איך שומרים?</b> לא מעשנים, מתרחקים מעשן, מאווררים חדרים, ונשארים בבית כשחולים כדי לא להדביק.'],NF],
+why:['למה אנחנו נושמים?',['<b>נשימה היא מאפיין חיים</b>: כל היצורים החיים נושמים, גם צמחים. אנחנו נושמים כל הזמן, גם כשאנחנו ישנים.','תאי הגוף מפיקים <b>אנרגיה</b> מהמזון <b>בעזרת חמצן</b>. בלי חמצן הם לא יכולים להפיק את האנרגיה הדרושה.','בתהליך הזה נוצר <b>פחמן דו-חמצני</b>. הוא עלול להזיק לגוף, ולכן הגוף מוציא אותו בנשיפה.','<b>הדם</b> מוביל את החמצן מהריאות אל התאים, ומחזיר מהם פחמן דו-חמצני אל הריאות.'],NF],
+inout:['שאיפה ונשיפה',['<b>שאיפה</b>: הכנסת אוויר אל תוך הגוף.','<b>נשיפה</b>: הוצאת אוויר מהגוף.','<b>פעולת נשימה אחת</b> = שאיפה אחת ונשיפה אחת.','בשאיפה בית החזה <b>מתרחב ועולה</b>. בנשיפה הוא <b>קטן ויורד</b>.','<b>איך זוכרים?</b> בנשיפה מכבים נרות ומנפחים בלון: האוויר יוצא החוצה.'],NF],
+mech:['איך האוויר נכנס ויוצא? הסרעפת והצלעות',['בריאות עצמן אין שרירים שמכניסים אוויר. את העבודה עושים <b>שרירי הנשימה</b>: ה<b>סרעפת</b>, שנמצאת מתחת לריאות, וה<b>שרירים שבין הצלעות</b>.','<b>בשאיפה</b> השרירים <b>מתכווצים</b>: הסרעפת מתיישרת ויורדת, הצלעות עולות, חלל בית החזה <b>גדל</b>, והאוויר נכנס.','<b>בנשיפה</b> השרירים <b>מתרפים</b>: הסרעפת מתקמרת ועולה, הצלעות יורדות, חלל בית החזה <b>קטן</b>, והאוויר יוצא.'],NF],
+gas:['חילוף הגזים בריאות',['<b>חילוף גזים</b> מתרחש בנאדיות הריאה, בין האוויר שבנאדית לבין הדם שבנימים.','<b>חמצן</b> עובר מהנאדית <b>אל הדם</b>. הדם מוביל אותו לכל תאי הגוף.','<b>פחמן דו-חמצני</b> עובר מהדם <b>אל הנאדית</b>, ויוצא מהגוף בנשיפה.','<b>בתאי הגוף</b> קורה ההפך: חמצן עובר מהדם אל התאים, ופחמן דו-חמצני עובר מהתאים אל הדם.'],NF],
+air:['האוויר שנכנס והאוויר שיוצא',['האוויר הוא <b>תערובת של גזים</b>: כ-`78%` חנקן, כ-`21%` חמצן, וכ-`1%` גזים אחרים, ובהם פחמן דו-חמצני.','<b>באוויר הנשוף</b> יש <b>פחות חמצן</b> (כ-`17%`), כי חלק ממנו עבר לדם, ו<b>יותר פחמן דו-חמצני</b> (כ-`3%`), כי הוא עבר מהדם לאוויר.','אחוז ה<b>חנקן</b> לא משתנה: הגוף לא משתמש בו.','שים לב: גם באוויר הנשוף נשאר הרבה חמצן.','בחדר סגור שיש בו הרבה אנשים, החמצן יורד והפחמן הדו-חמצני עולה. לכן חשוב <b>לאוורר</b>.'],NF],
+rate:['קצב הנשימה',['<b>קצב הנשימה</b> הוא מספר פעולות הנשימה <b>בדקה אחת</b>.','<b>במאמץ גופני הקצב עולה</b>: השרירים צריכים יותר אנרגיה, ולכן הגוף צריך יותר חמצן.','<b>במנוחה</b> הקצב איטי ורגוע יותר.','גם התרגשות, פחד ומחלה יכולים לשנות את הקצב.','<b>איך מודדים בניסוי?</b> סופרים נשימות בדקה במנוחה, ואחר כך מיד אחרי מאמץ. חוזרים על המדידה כמה פעמים, כדי להיות בטוחים בתוצאה.'],NF]
+};
+// קטעי לימוד: נושא ← שרטוט
+const LF={nutr:'',carb:IOD,fat:FOOD([['מהצומח','🥑🥜🌻'],['מבעלי חיים','🧈🧀🥩']]),prot:FOOD([['מבעלי חיים','🥚🐟🍗🥛'],['מהצומח','עדשים, שעועית, חומוס']]),vit:FOOD([['ויטמינים','🍊🍅🥕🥦'],['סידן','🥛🧀'],['ברזל','🥩🥚🍗']]),grp:G5,
+ vari:PYR(),water:'',choice:'',label:LAB,habit:'',path:RES,nose:RESP(['nose','mouth']),trac:EP,lung:RESP(['bro','lung','alv','tra']),care:'',why:'',inout:CH2,mech:CH2,gas:ALV(),air:AIR(),rate:RATE([['במנוחה',18],['אחרי ריצה',36]])};
+
+// שורה: [נושא, קטע לימוד, שאלה, תשובות (null = פתוחה), אינדקס התשובה הנכונה, הסבר, רמז, שרטוט לשאלה, שרטוט להסבר]
+const Q=[
+// ---- קבוצות המזון ומרכיבי המזון ----
+[0,'nutr','איזו רשימה כוללת רק רכיבי מזון (אבות מזון)?',['פחמימות, חלבונים, שומנים','לחם, ביצים, שמן','דגנים, ירקות, ממתקים','בוקר, צהריים, ערב'],0,'רכיבי המזון הם חומרים: פחמימות, שומנים, חלבונים, ויטמינים, מינרלים ומים. לחם וביצים הם מאכלים. דגנים וירקות הם קבוצות מזון.','רכיב מזון הוא חומר שנמצא בתוך המאכל, ולא המאכל עצמו.'],
+[0,'nutr','כמה רכיבי מזון עיקריים יש?',['6','3','10','4'],0,'יש שישה: פחמימות, שומנים, חלבונים, ויטמינים, מינרלים ומים.','ספור: שלושה שצריך מהם הרבה, שניים שצריך מהם מעט מאוד, ועוד אחד ששותים.'],
+[0,'nutr','בפרוסת לחם יש רק פחמימות, בלי שום רכיב אחר.',TF,1,'לא נכון. בלחם יש הרבה פחמימות, אבל יש בו גם רכיבים אחרים, כמו חלבונים. ברוב המזונות יש כמה רכיבי מזון יחד.','חשוב: האם יש בדרך כלל רק חומר אחד בכל מאכל?'],
+[0,'nutr','אילו שני רכיבי מזון הגוף צריך בכמויות קטנות מאוד?',['ויטמינים ומינרלים','פחמימות וחלבונים','שומנים ומים','חלבונים ושומנים'],0,'את הוויטמינים והמינרלים מודדים במיליגרמים, שהם כמויות זעירות. למרות זאת הם חיוניים לגוף.','אלה הרכיבים שיש הרבה מהם בירקות ובפירות.'],
+[0,'nutr','למה הגוף צריך מזון?',['כדי לקבל אנרגיה וחומרים לבנייה','רק כדי ליהנות מהטעם','כדי לקבל את החמצן שבאוויר','כדי שלא נצטרך לשתות'],0,'המזון נותן לגוף אנרגיה לכל הפעולות. הוא נותן גם חומרים לבנייה, לגדילה ולהתפתחות.','חשוב מה צריך ילד שגם רץ וגם גדל.'],
+[0,'nutr','כתוב את השמות של ששת רכיבי המזון העיקריים.',null,null,'ששת רכיבי המזון הם: פחמימות, שומנים, חלבונים, ויטמינים, מינרלים ומים.','שלושה צריך בכמות גדולה יחסית (אחד לאנרגיה, אחד לבנייה, ואחד שיש בשמן). שניים צריך בכמות קטנה מאוד. ואחד יוצא מהברז.'],
+[0,'carb','מה התפקיד העיקרי של הפחמימות?',['לספק אנרגיה לגוף','לבנות שרירים ועור','לחזק את השיניים','לשפר את הראייה'],0,'הפחמימות הן מקור חשוב לאנרגיה. את הבנייה של השרירים עושים בעיקר החלבונים.','מה אתה צריך לפני שרצים הרבה?'],
+[0,'carb','איזה מזון עשיר בפחמימות?',['אורז','ביצה קשה','שמן זית','עוף'],0,'אורז הוא דגן ויש בו הרבה עמילן, שהוא סוג של פחמימה. ביצה ועוף עשירים בחלבונים, ושמן זית עשיר בשומן.','חפש את המזון ששייך לקבוצת הדגנים.',null,FOOD([['פחמימות','🍚🍞🌽🥔']])],
+[0,'carb','מהו עמילן?',['סוג של פחמימה','סוג של שומן','סוג של ויטמין','סוג של מינרל'],0,'עמילן הוא סוג של פחמימה. הוא נמצא בתפוחי אדמה, בחיטה ובתירס.','הוא נמצא בהרבה דגנים. איזה רכיב מזון יש הרבה בדגנים?'],
+[0,'carb','טפטפו יוד על פרוסת תפוח אדמה, והצבע הפך לשחור. מה זה מראה?',['שיש בתפוח האדמה עמילן','שיש בתפוח האדמה שומן','שתפוח האדמה התקלקל','שאין בתפוח האדמה פחמימות'],0,'יוד משנה את צבעו לשחור כשהוא פוגש עמילן. לכן יש בתפוח האדמה עמילן, שהוא פחמימה.','יוד הוא חומר שמזהה רכיב מזון אחד מסוים. חשוב איזה רכיב יש הרבה בתפוחי אדמה.',null,IOD],
+[0,'carb','איזה מהמזונות האלה ישחיר כשנטפטף עליו יוד?',['לחם','סוכר לבן','שמן','מלח'],0,'בלחם יש עמילן, ולכן היוד ישחיר. בסוכר לבן, בשמן ובמלח אין עמילן.','חפש מזון שעשוי מדגן. שים לב: לא בכל סוכר יש עמילן.'],
+[0,'carb','רון טפטף יוד על חתיכת מזון, והצבע החום הפך לשחור. איזה חומר יש במזון?',null,null,'במזון יש עמילן. עמילן הוא סוג של פחמימה, ויוד משחיר כשהוא נוגע בו.','זה סוג של פחמימה שנמצא באורז, בלחם ובתפוחי אדמה.',null,IOD],
+[0,'fat','איזה מזון עשיר בשומן?',['אבוקדו','מלפפון','אורז','תפוח'],0,'אבוקדו עשיר בשומן מהצומח. במלפפון ובתפוח יש הרבה מים וויטמינים, ובאורז יש הרבה פחמימות.','זה מזון ירוק שמורחים על לחם במקום חמאה.'],
+[0,'fat','איך השומן שנאגר בגוף עוזר לנו?',['מגן על איברים פנימיים ושומר על החום','מעביר חמצן מהריאות אל תאי הגוף','מנקה את האוויר שנכנס דרך האף','מחזק את השיניים ומונע חורים'],0,'רקמות השומן מגינות על איברים פנימיים. הן גם מבודדות, וכך הגוף מאבד פחות חום.','חשוב על שמיכה ועל כרית. מה כל אחת מהן עושה?'],
+[0,'fat','מועכים מזון על נייר, והנייר נעשה שקוף יותר. איזה רכיב יש במזון?',['שומן','עמילן','ויטמין C','סידן'],0,'כתם של שומן עושה את הנייר שקוף יותר. כך מזהים שומן במזון.','חשוב מה קורה למפית כשמניחים עליה בורקס.'],
+[0,'fat','איזה מהמזונות האלה מכיל שומן שמקורו בבעלי חיים?',['חמאה','שמן זית','טחינה','אגוזים'],0,'חמאה מכינים מחלב של בעלי חיים. שמן זית, טחינה ואגוזים באים מהצומח.','בדוק ממה מכינים כל אחד מהם. מה לא גדל על צמח?',null,FOOD([['מהצומח','🥑🥜🌻'],['מבעלי חיים','🧈🧀🥩']])],
+[0,'fat','שומן תמיד מזיק, ולכן כדאי לא לאכול שומן בכלל.',TF,1,'לא נכון. הגוף צריך שומן: הוא מקור לאנרגיה, ומגן על איברים. חשוב לאכול ממנו במידה, ולהעדיף שומן מהצומח.','האם לשומן יש תפקידים בגוף?'],
+[0,'prot','מה התפקיד העיקרי של החלבונים?',['לבנות את הגוף, למשל שרירים ועור','לספק לגוף את כל המים שהוא צריך','לנקות את הדם מפחמן דו-חמצני','לקרר את הגוף כשחם בחוץ'],0,'מהחלבונים הגוף בונה שרירים, עור, עצמות ועוד. לכן הם חשובים במיוחד כשגדלים.','חשוב למה ילדים וספורטאים צריכים אותם.'],
+[0,'prot','איזה מהמזונות האלה עשיר בחלבונים?',['דג','תפוז','אורז לבן','ריבה'],0,'דג הוא מקור טוב לחלבונים. בתפוז יש הרבה ויטמינים, באורז הרבה עמילן, ובריבה הרבה סוכר.','חפש מזון שבא מבעל חיים.'],
+[0,'prot','תמר לא אוכלת בשר, עוף או דגים. איזה מזון מהצומח ייתן לה הרבה חלבונים?',['עדשים','מלפפון','תפוח','סוכר'],0,'עדשים הן קטניות, וקטניות עשירות בחלבונים. גם שעועית, חומוס וסויה מתאימים.','חפש מזון ממשפחת הקטניות.'],
+[0,'prot','אפשר לקבל חלבונים גם ממזון מהצומח, ולא רק מבשר וביצים.',TF,0,'נכון. גם בצמחים יש חלבונים, במיוחד בקטניות כמו עדשים, שעועית, חומוס וסויה.','חשוב על עדשים, חומוס וסויה. מאיפה הם באים?'],
+[0,'vit','איזה מינרל חשוב לעצמות ולשיניים, ונמצא במוצרי חלב?',['סידן','ברזל','נתרן','עמילן'],0,'סידן הוא מרכיב חיוני בעצמות ובשיניים. ברזל קשור להובלת חמצן בדם. עמילן הוא בכלל פחמימה.','בגללו אומרים לילדים שחלב וגבינה טובים לעצמות.'],
+[0,'vit','מה עלול לקרות למי שחסר לו ברזל?',['אנמיה, שמרגישים בה חולשה','יהיו לו עצמות חזקות מדי','הוא לא יהיה צמא אף פעם','הגוף שלו יתמלא בשומן'],0,'ברזל קשור להובלת החמצן בדם. מחסור בו עלול לגרום לאנמיה, שגורמת לחולשה.','ברזל עוזר לדם להוביל חמצן. איך תרגיש אם יגיע פחות חמצן לגוף?'],
+[0,'vit','איזו קבוצת מזון עשירה במיוחד בוויטמינים?',['ירקות ופירות','ממתקים','שמנים','משקאות ממותקים'],0,'ירקות ופירות עשירים בוויטמינים, במינרלים ובסיבים. בממתקים ובמשקאות ממותקים יש בעיקר סוכר.','חשוב על קבוצה עם הרבה צבעים: אדום, ירוק, כתום.'],
+[0,'vit','למה כדאי לאכול חלק מהירקות טריים ולא מבושלים?',['כי בישול עלול להרוס ויטמינים','כי בישול מוסיף לירקות סוכר','כי בירק מבושל אין מים','כי בישול הופך ויטמינים לשומן'],0,'ויטמינים רגישים, והבישול עלול להרוס חלק מהם. לכן כדאי לשלב גם ירקות טריים.','חשוב מה החום יכול לעשות לחומרים עדינים.'],
+[0,'grp','לאיזו קבוצת מזון שייכים לחם, אורז ופסטה?',['דגנים','ירקות ופירות','מזונות עשירים בחלבונים','מזונות עשירים בשומנים'],0,'לחם, אורז ופסטה שייכים לקבוצת הדגנים. הם עשירים בפחמימות.','לחם ופסטה עושים מחיטה. מה היא חיטה?',null,G5],
+[0,'grp','מה משותף לכל המזונות שבשרטוט?',['הם עשירים בחלבונים','הם עשירים בסוכר','הם מהצומח','הם ממתקים'],0,'ביצה, דג, עוף וחלב הם מזונות עשירים בחלבונים. כולם באים מבעלי חיים, ולא מהצומח.','איזה רכיב מזון, שבונה את הגוף, יש הרבה בביצים ובדגים?',FOOD([['','🥚 🐟 🍗 🥛']]),G5],
+[0,'grp','איזו קבוצת מזון לא חיונית לגוף?',['ממתקים','דגנים','ירקות ופירות','מזונות עשירים בחלבונים'],0,'הממתקים עשירים בסוכר, ולא תורמים לבניית הגוף ולתפקודו. הגוף יכול להסתדר היטב בלעדיהם.','על איזו קבוצה אפשר לוותר, והגוף לא יפסיד כלום?'],
+[0,'grp','לאיזו קבוצת מזון שייכת השעועית?',['מזונות עשירים בחלבונים','ממתקים','מזונות עשירים בשומנים','ירקות ופירות'],0,'שעועית היא קטנית. הקטניות שייכות לקבוצת המזונות העשירים בחלבונים.','שעועית היא קטנית, כמו עדשים וחומוס. איזה רכיב יש בהן הרבה?'],
+[0,'grp','״דגנים״ הם רכיב מזון, ו״פחמימות״ הן קבוצת מזון.',TF,1,'לא נכון. זה בדיוק הפוך: פחמימות הן רכיב מזון (חומר). דגנים הם קבוצת מזון (מאכלים כמו לחם ואורז).','רכיב = חומר שבתוך המזון. קבוצה = מאכלים דומים. מה אפשר לשים בצלחת?'],
+// ---- תזונה בריאה ----
+[1,'vari','מהי תזונה מגוונת?',['אוכלים מזונות מסוגים שונים, מכל הקבוצות','אוכלים בכל יום את אותו מאכל, אם הוא בריא','אוכלים כמה שיותר אוכל בכל ארוחה','אוכלים רק ירקות ופירות, בלי שום דבר אחר'],0,'מגוונת פירושה הרבה סוגים שונים. כך מקבלים את כל רכיבי המזון, כי אף מזון אחד לא מכיל את כולם.','״מגוון״ פירושו הרבה סוגים שונים.'],
+[1,'vari','מהי תזונה מאוזנת?',['אוכלים מכל קבוצה בכמות המתאימה','אוכלים מכל קבוצה בדיוק אותה כמות','אוכלים רק פעם אחת ביום','אוכלים רק מה שטעים'],0,'מאוזנת פירושה כמות מתאימה מכל קבוצה. הכמויות לא שוות: מירקות אוכלים הרבה, ומממתקים מעט.','המילה ״מאוזנת״ קשורה לכמויות. האם צריך לאכול ממתקים וירקות באותה כמות?'],
+[1,'vari','איזו קבוצה חסרה במקום סימן השאלה בפירמידת המזון?',['ירקות ופירות','שתייה ממותקת','חטיפים','גלידות'],0,'מעל הדגנים נמצאים הירקות והפירות. חטיפים, גלידות ושתייה ממותקת שייכים לקומה העליונה.','זו קומה רחבה, ולכן אוכלים ממנה הרבה. איזו קבוצה היא בריאה ומומלצת בכל ארוחה?',PYR(2),PYR()],
+[1,'vari','מה אומרת הצורה של פירמידת המזון?',['מקומה רחבה אוכלים יותר, ומקומה צרה פחות','ככל שהקומה גבוהה יותר, המזון בה בריא יותר','ככל שהקומה רחבה יותר, המזון בה טעים יותר','בכל ארוחה מתחילים לאכול מהקומה העליונה'],0,'רוחב הקומה מתאים לכמות. בבסיס הרחב נמצאים מים ודגנים, ולמעלה, בקומה הצרה, נמצאים הממתקים.','השווה בין הקומה של הממתקים לקומה של המים. איזו מהן רחבה יותר?',PYR(),null],
+[1,'vari','איזו ארוחת צהריים היא המגוונת ביותר?',['אורז מלא, עוף, סלט עם שמן זית ומים','פסטה, לחם, תפוחי אדמה ותירס','צ׳יפס, חטיף מלוח ומשקה ממותק','עוגה, גלידה, שוקו וסוכריות'],0,'בארוחה הזאת יש דגנים, חלבונים, ירקות, מעט שומן מהצומח ומים. פסטה, לחם ותפוחי אדמה הם כולם מאותה קבוצה, הדגנים.','ספור כמה קבוצות מזון שונות יש בכל ארוחה.'],
+[1,'vari','בקשת המזון של משרד הבריאות, אילו מזונות מומלץ לאכול כמה פעמים ביום?',['ירקות, פירות ודגנים מלאים','נקניקים, נקניקיות וחטיפים','בשר בקר וגבינות שמנות','עוגות, ממתקים וגלידות'],0,'בקשת הירוקה נמצאים ירקות, פירות ודגנים מלאים, יחד עם מים. נקניקים, חטיפים וממתקים מומלץ להפחית מאוד.','הם נמצאים בקשת הירוקה. ירוק פירושו ״אפשר להרבות״.'],
+[1,'vari','הסבר במילים שלך: מה ההבדל בין תזונה מגוונת לתזונה מאוזנת?',null,null,'תזונה מגוונת: אוכלים סוגים שונים של מזון, מכל הקבוצות. תזונה מאוזנת: אוכלים מכל קבוצה בכמות המתאימה.','מילה אחת קשורה לשאלה ״איזה מזון?״, והשנייה לשאלה ״כמה?״.'],
+[1,'water','מהו המשקה המומלץ ביותר?',['מים','מיץ ממותק','משקה אנרגיה','שוקו'],0,'מים הם המשקה המומלץ ביותר: הגוף חייב אותם, ואין בהם סוכר.','איזה משקה חיוני לגוף ואין בו סוכר בכלל?'],
+[1,'water','מתי הגוף צריך יותר מים מהרגיל?',['כשרצים ביום חם','כשיושבים בחדר קריר','כשצופים בסרט','כשקוראים ספר'],0,'בריצה וביום חם הגוף מזיע ומאבד הרבה נוזלים. לכן צריך לשתות יותר.','מתי מזיעים הכי הרבה?'],
+[1,'water','מספיק לשתות רק כשמרגישים צמא.',TF,1,'לא נכון. הגוף מאבד מים כל הזמן, גם כשלא מרגישים צמא. לכן כדאי לשתות לאורך כל היום.','האם הגוף מפסיק לאבד מים כשאין תחושת צמא?'],
+[1,'water','מה יכול להראות לנו ששתינו מספיק מים?',['שתן בצבע בהיר','שתן בצבע כהה','הרבה זיעה','כאב ראש'],0,'שתן בהיר הוא סימן ששתינו מספיק. שתן כהה הוא סימן שצריך לשתות עוד.','כשיש בגוף הרבה מים, הצבע של השתן מדולל יותר.'],
+[1,'water','איזה מהדברים האלה הוא תפקיד של המים בגוף?',['להוביל חומרים לכל חלקי הגוף','להפוך חלבונים לוויטמינים','להחליף את החמצן','לייצר סוכר'],0,'המים ממיסים חומרים ומובילים אותם בגוף. הם גם עוזרים בעיכול ובפיזור חום.','המים זורמים. מה אפשר לעשות בעזרת משהו שזורם?'],
+[1,'water','כתוב שני מצבים שבהם הגוף צריך לשתות יותר מים מהרגיל.',null,null,'למשל: ביום חם מאוד, ובזמן מאמץ גופני או אחריו. גם כשחולים צריך יותר, למשל כשיש הקאות או שלשול.','חשוב מתי הגוף מאבד הרבה נוזלים: מזג אוויר, תנועה, בריאות.'],
+[1,'choice','איזה לחם הוא הבחירה הבריאה ביותר?',['לחם מחיטה מלאה','לחם לבן','לחמנייה מתוקה','קרואסון'],0,'בחיטה מלאה הגרגיר נטחן עם הקליפה. לכן יש בה יותר סיבים, ויטמינים ומינרלים.','באיזה לחם השתמשו בכל הגרגיר, כולל הקליפה?'],
+[1,'choice','איך עוזרים לנו הסיבים שבדגנים מלאים ובירקות?',['הם עוזרים למערכת העיכול לפעול כראוי','הם מרעידים את מיתרי הקול כשמדברים','הם מוסיפים הרבה סוכר לאוכל','הם מכניסים יותר אוויר לריאות'],0,'הסיבים תורמים לתפקוד תקין של מערכת העיכול. הם נמצאים בדגנים מלאים, בירקות, בפירות ובקטניות.','הסיבים עוברים בגוף במסלול של האוכל. לאיזו מערכת הם קשורים?'],
+[1,'choice','למה מומלץ לאכול רק 2 עד 3 פירות ביום, ולא יותר?',['כי יש בפירות גם הרבה סוכר','כי אין בפירות ויטמינים','כי פירות עשירים בשומן','כי פירות מייבשים את הגוף'],0,'פירות בריאים ויש בהם ויטמינים, אבל יש בהם גם סוכר. לכן אוכלים מהם במידה, ומירקות אפשר לאכול יותר.','למה פירות מתוקים?'],
+[1,'choice','איזה שומן עדיף לבחור?',['שמן זית','חמאה','השומן של בשר בקר','מרגרינה'],0,'שמן זית הוא שומן נוזלי מהצומח, והוא מומלץ. הרבה שומן מבעלי חיים מגדיל את הסיכון למחלות לב, וגם מרגרינה לא מומלצת.','חפש שומן שהוא גם מהצומח וגם נוזלי.'],
+[1,'choice','איזה נזק עלול להיגרם מאכילת הרבה ממתקים?',['פגיעה בשיניים והשמנה','מחסור בסוכר בגוף','עצמות ארוכות מדי','יותר מדי ויטמינים'],0,'הרבה סוכר עלול להזיק לשיניים ולגרום להשמנה, לסוכרת ולמחלות לב. לכן כדאי להמעיט בממתקים.','מה אומר רופא השיניים על סוכריות?'],
+[1,'choice','איזה מזון עבר הכי מעט עיבוד?',['תפוח','נקניקייה','חטיף מלוח','משקה ממותק'],0,'תפוח נאכל כמו שהוא גדל. נקניקייה, חטיף ומשקה ממותק מכינים במפעל, עם הרבה תוספות.','מה אפשר לקטוף ישר מהעץ?'],
+[1,'choice','כתוב שתי סיבות להעדיף מים על פני משקה ממותק.',null,null,'למשל: במשקה ממותק יש הרבה סוכר, והסוכר מזיק לשיניים. הרבה סוכר עלול גם לגרום להשמנה ולמחלות. מים חיוניים לגוף ואין בהם סוכר.','מה יש במשקה ממותק ואין במים? ולמה זה עלול להזיק בגוף?'],
+[1,'label','לפי התווית שבשרטוט, ממה יש בחטיף הכי הרבה?',['סוכר','מלח','קקאו','שמן'],0,'רשימת הרכיבים מסודרת מהכמות הגדולה לקטנה. סוכר כתוב ראשון, ולכן יש ממנו הכי הרבה.','הרכיבים לא כתובים סתם בסדר כלשהו. מי כתוב ראשון?',LAB,null],
+[1,'label','על מה מזהיר סמל אדום על אריזה של מזון?',['על הרבה סוכר, נתרן (מלח) או שומן רווי','על מזון חריף שלא מתאים לילדים','על מזון שעבר את תאריך התפוגה שלו','על מזון קפוא שחייבים לבשל'],0,'הסמל האדום אומר שיש במוצר כמות גבוהה של סוכר, נתרן או שומן רווי. כדאי לבחור פחות מוצרים כאלה.','אדום פירושו ״עצור וחשוב״. ממה כדאי לאכול פחות?'],
+[1,'label','למה כותבים על כל המוצרים את הערכים התזונתיים ל-100 גרם?',['כדי שיהיה אפשר להשוות בין מוצרים','כי כל אריזה שוקלת 100 גרם','כי צריך לאכול 100 גרם בכל ארוחה','כדי שהאריזה תהיה יפה'],0,'כשהכמות שווה, 100 גרם, אפשר לבדוק איפה יש יותר סוכר ואיפה פחות. המשקל של כל אריזה יכול להיות שונה.','איך בודקים באיזה מוצר יש יותר סוכר, אם האריזות בגודל שונה?'],
+[1,'label','בפרסומת נאמר שחטיף הוא ״הכי בריא״. איך כדאי לבדוק אם זה נכון?',['לקרוא את התווית שעל האריזה','להאמין, כי פרסומות תמיד מדויקות','לבדוק אם האריזה ירוקה','לשאול מה המחיר שלו'],0,'פרסומת רוצה לשכנע אותנו לקנות. בתווית כתוב מה באמת יש במוצר: רכיבים, סוכר, שומן ועוד.','איפה כתובים הרכיבים האמיתיים של המוצר?'],
+[1,'label','איזה מידע חשוב לבדוק כדי לדעת שהמזון עדיין טוב לאכילה?',['תאריך התפוגה','שם היצרן','צבע האריזה','הציור שעל האריזה'],0,'תאריך התפוגה אומר עד מתי מומלץ לאכול את המוצר.','חפש מידע שקשור לזמן.'],
+[1,'habit','למה חשוב לאכול ארוחת בוקר?',['היא נותנת אנרגיה ליום ועוזרת להתרכז','היא מחליפה את שתיית המים','היא מאפשרת לוותר על ירקות כל היום','היא מאריכה את הצום של הלילה'],0,'בלילה הגוף לא מקבל מזון. ארוחת הבוקר מפסיקה את הצום, נותנת אנרגיה ועוזרת להתרכז בלימודים.','כמה שעות לא אכלת בלילה? מה הגוף צריך אחרי זה?'],
+[1,'habit','איזו ארוחת בוקר היא הבריאה ביותר?',['לחם מחיטה מלאה, גבינה לבנה ועגבנייה','לחם לבן עם הרבה חמאה וריבה','עוגייה, שוקולד ומיץ ממותק','שקית חטיף מלוח ומשקה ממותק'],0,'יש בה שלוש קבוצות מזון: דגן מלא, מזון עשיר בחלבונים וירק.','חפש ארוחה עם כמה קבוצות מזון שונות ובלי הרבה סוכר או שומן.'],
+[1,'habit','מה הקשר בין אכילה לפעילות גופנית?',['אכילה מכניסה אנרגיה, ופעילות מוציאה אנרגיה','אכילה מוציאה אנרגיה, ופעילות מכניסה אנרגיה','שתיהן רק מכניסות אנרגיה','אין ביניהן שום קשר'],0,'מהמזון הגוף מקבל אנרגיה, ובתנועה הוא משתמש בה. חשוב לאזן בין שתיהן.','מאיפה מגיעה האנרגיה, ומתי משתמשים בה?'],
+[1,'habit','מי שאוכל בריא לא צריך לעשות פעילות גופנית.',TF,1,'לא נכון. אורח חיים בריא כולל גם תזונה בריאה וגם פעילות גופנית בכל יום.','האם אוכל לבדו מספיק כדי לשמור על הבריאות?'],
+// ---- מערכת הנשימה: חלקים ותפקידים ----
+[2,'path','מה התפקיד של מערכת הנשימה?',['לקלוט חמצן ולהוציא פחמן דו-חמצני','לפרק את המזון לחלקים קטנים','להזרים את הדם לכל חלקי הגוף','להזיז את העצמות והשרירים'],0,'מערכת הנשימה קולטת חמצן מהאוויר ומוציאה פחמן דו-חמצני. את המזון מפרקת מערכת העיכול.','איזה גז הגוף צריך, ואיזה גז הוא צריך להוציא?',null,RES],
+[2,'path','מה הסדר הנכון של המסלול שהאוויר עובר בשאיפה?',['אף, גרון, קנה, סמפונות, נאדיות','אף, קנה, גרון, נאדיות, סמפונות','קנה, אף, סמפונות, גרון, נאדיות','נאדיות, סמפונות, קנה, גרון, אף'],0,'האוויר נכנס באף, עובר בלוע ובגרון, יורד בקנה הנשימה, מתפצל לסמפונות ומגיע לנאדיות שבריאות. הסדר ההפוך מתאר את הנשיפה.','התחל מהמקום שבו האוויר נכנס לגוף, ורד עם האצבע מהפנים אל החזה.',null,FL],
+[2,'path','לאן מגיע האוויר מיד אחרי קנה הנשימה?',['לסמפונות','לאף','לקיבה','ללוע'],0,'קנה הנשימה מתפצל לשני סמפונות, אחד לכל ריאה.','הקנה מתפצל לשני צינורות.',null,FL],
+[2,'path','מערכת הנשימה היא מערכת, כי היא בנויה מכמה איברים שפועלים יחד.',TF,0,'נכון. לכל איבר יש תפקיד, וכולם פועלים בשיתוף פעולה. אם איבר אחד נפגע, כל המערכת מושפעת.','חשוב על קבוצת כדורגל. מה הופך אותה לקבוצה?'],
+[2,'path','מה השם של האיבר שמסומן בסימן שאלה?',['קנה הנשימה','ושט','סמפון','סרעפת'],0,'זה קנה הנשימה: הצינור הראשי שיורד מהגרון ומתפצל לשני סמפונות. הפסים בשרטוט הם טבעות הסחוס.','זה צינור אחד, עם פסים של טבעות, בין הגרון לריאות.',RESP([],'tra'),RES],
+[2,'path','מה השם של האיבר שמסומן בסימן שאלה?',['גרון','אף','ריאה','סמפון'],0,'זה הגרון. הוא נמצא בין הלוע לקנה הנשימה, ובו מיתרי הקול.','הוא נמצא בצוואר, ובו נוצר הקול.',RESP([],'lar'),RES],
+[2,'path','סדר לפי מסלול השאיפה, מהראשון לאחרון: סמפונות, גרון, נאדיות, קנה.',null,null,'הסדר הוא: גרון, קנה, סמפונות, נאדיות. האוויר עובר מהצוואר למטה, אל צינורות צרים יותר ויותר.','התחל מהצוואר, והמשך למטה אל הצינורות הצרים. האחרון הוא שקיק קטן.',null,FL],
+[2,'nose','מה קורה לאוויר כשהוא עובר באף?',['הוא מתנקה, מתחמם ונעשה לח','הוא מתקרר ומתייבש','הוא הופך לחמצן נקי','הוא הופך לפחמן דו-חמצני'],0,'השערות והריר שבאף מנקים את האוויר. הוא גם מתחמם ומקבל לחות (אדי מים).','האף מכין את האוויר לריאות. איזה אוויר נעים יותר לריאות?'],
+[2,'nose','למה עדיף לנשום דרך האף ולא דרך הפה?',['כי האף מנקה ומחמם את האוויר','כי דרך הפה האוויר לא מגיע לריאות','כי באף יש נאדיות','כי דרך הפה נכנס רק חנקן'],0,'באף יש שערות וריר שמנקים את האוויר ומחממים אותו. גם אוויר מהפה מגיע לריאות, אבל הוא נקי פחות וחם פחות.','מה יש בתוך האף ואין בפה?'],
+[2,'nose','מה עוצר אבק וחיידקים בתוך האף?',['שערות (ריסים) ושכבת ריר','מיתרי הקול ומכסה הגרון','הסרעפת והצלעות','נימי הדם שבנאדיות'],0,'האבק והחיידקים נדבקים לריר ונתפסים בשערות, וכך האוויר מתנקה.','משהו דביק, ועוד משהו שפועל כמו מסננת.'],
+[2,'nose','כתוב שני דברים שהאף עושה לאוויר לפני שהוא מגיע לריאות.',null,null,'האף מנקה את האוויר מאבק ומחיידקים. הוא מחמם את האוויר. הוא גם מוסיף לו לחות (אדי מים).','חשוב על שלוש תכונות של אוויר: כמה הוא נקי, כמה הוא חם וכמה הוא לח.'],
+[2,'nose','אוויר שנכנס דרך הפה מתנקה ומתחמם בדיוק כמו אוויר שנכנס דרך האף.',TF,1,'לא נכון. אוויר שנכנס דרך הפה לא עובר בשערות ובריר שבאף, ולכן הוא לא מתנקה ולא מתחמם כמוהו.','מה יש בתוך האף ואין בפה?'],
+[2,'trac','למה קנה הנשימה בנוי מטבעות סחוס קשיחות?',['כדי שיישאר תמיד פתוח','כדי שהאוויר יתקרר','כדי שהמזון יעבור בו','כדי לייצר חמצן'],0,'הטבעות הקשיחות שומרות שהקנה לא ייסגר, והאוויר יכול לעבור תמיד. המזון עובר בצינור אחר, הוושט.','מה היה קורה לאוויר אם הצינור היה רך ונמעך?',null,RESP(['tra'])],
+[2,'trac','מה התפקיד של מכסה הגרון?',['למנוע ממזון להיכנס לקנה הנשימה','לחמם את האוויר שנכנס מהאף','להעביר חמצן מהאוויר אל הדם','להזיז את הצלעות בזמן נשימה'],0,'בזמן בליעה מכסה הגרון מכסה את הקנה, והמזון יורד לוושט. אחרי הבליעה הקנה נפתח שוב.','המכסה נסגר בזמן בליעה. על מה הוא שומר?',null,EP],
+[2,'trac','איפה נמצאים מיתרי הקול?',['בגרון','באף','בריאות','בסרעפת'],0,'מיתרי הקול נמצאים בגרון. כשמדברים, האוויר שיוצא מהריאות מרעיד אותם.','שים יד על הצוואר וזמזם. איפה מרגישים רעד?'],
+[2,'trac','הקנה והוושט הם שני צינורות שונים.',TF,0,'נכון. אלה שני צינורות נפרדים: בקנה עובר אוויר לריאות, ובוושט עובר מזון לקיבה. הוושט נמצא מאחורי הקנה.','לאן צריך להגיע האוויר, ולאן צריך להגיע המזון?',null,EP],
+[2,'trac','למה לא כדאי לדבר בזמן שאוכלים?',null,null,'כשמדברים, קנה הנשימה פתוח. לכן מזון עלול להיכנס לקנה במקום לוושט. זה עלול לגרום לשיעול ואפילו לחנק.','לאיזה צינור המזון עלול להיכנס בטעות, ומה יקרה אז?',null,EP],
+[2,'lung','כמה סמפונות יוצאים מקנה הנשימה?',['שניים','אחד','ארבעה','מאות מיליונים'],0,'הקנה מתפצל לסמפון ימני ולסמפון שמאלי. מאות מיליונים זה מספר הנאדיות.','כמה ריאות יש לנו?',null,RESP(['tra','bro','lung'])],
+[2,'lung','מה הן נאדיות הריאה?',['שקיקי אוויר קטנים ודקים מאוד','טבעות סחוס קשיחות בקנה','שרירים שנמצאים בין הצלעות','שערות קטנות בתוך האף'],0,'הנאדיות הן שקיקים זעירים שיש בהם אוויר. הן נמצאות בקצות הצינורות הדקים בריאות, ועטופות בנימי דם.','הן נמצאות בקצה של הצינורות הכי דקים, ונראות כמו אשכול ענבים קטן.',null,RESP(['alv','lung'])],
+[2,'lung','מה השם של החלקים שמסומנים בסימן שאלה?',['נאדיות','סמפונות','צלעות','מיתרי הקול'],0,'אלה נאדיות הריאה: שקיקים קטנים בקצה הצינורות הדקים. בהן החמצן עובר לדם.','אלה שקיקים קטנים בקצה הצינורות.',RESP([],'alv'),RES],
+[2,'lung','מה השם של האיבר שמסומן בסימן שאלה?',['סמפון','קנה הנשימה','ושט','לוע'],0,'זה סמפון: אחד משני הצינורות שיוצאים מקנה הנשימה. כל סמפון מוביל אוויר לריאה אחת.','הוא יוצא מהקנה ונכנס לריאה. יש שניים כאלה.',RESP([],'bro'),RES],
+[2,'lung','למה חשוב שהדופן של הנאדית דקה מאוד?',['כדי שהגזים יעברו בה בקלות','כדי שהמזון יעבור בה','כדי שהנאדית תהיה כבדה','כדי שהאוויר לא יצא לעולם'],0,'החמצן והפחמן הדו-חמצני עוברים דרך הדופן, בין האוויר לדם. דופן דקה מאפשרת מעבר קל ומהיר.','מה צריך לעבור דרך הדופן של הנאדית?',null,ALV()],
+[2,'lung','מה עוטף את הנאדיות?',['נימי דם','טבעות סחוס','מיתרי הקול','שערות'],0,'נימי דם הם כלי דם דקיקים. הם עוטפים כל נאדית, וכך החמצן עובר ישר אל הדם.','החמצן צריך לעבור מהנאדית אל משהו שיוביל אותו לכל הגוף.',null,ALV()],
+[2,'care','איך עשן ואוויר מזוהם פוגעים בנאדיות?',['הם סותמים אותן, ופחות חמצן עובר לדם','הם מוסיפים להן ויטמינים ומינרלים','הם הופכים אותן לטבעות סחוס','הם מגדילים את כמות החמצן שעוברת לדם'],0,'חלקיקי זיהום שוקעים על הנאדיות ועלולים לסתום אותן. אז פחות חמצן עובר לדם, וקשה יותר לנשום.','מה קורה למסננת שמצטבר עליה הרבה לכלוך?'],
+[2,'care','עישון יכול להזיק גם למי שלא מעשן.',TF,0,'נכון. גם מי שנמצא ליד מעשנים נושם את העשן, ובריאותו עלולה להיפגע. לכן יש חוק שמגביל עישון במקומות ציבוריים.','מי עוד נושם את העשן?'],
+[2,'care','מה קורה בסמפונות בהתקף אסתמה (קצרת)?',['הם נעשים צרים, וקשה לנשום','הם נעשים רחבים, וקל יותר לנשום','הם מתמלאים במזון מהוושט','הם הופכים לנאדיות קטנות'],0,'בהתקף אסתמה הסמפונות נעשים צרים. פחות אוויר עובר בהם, ולכן קשה לנשום.','מתי קשה יותר להעביר אוויר: בקש רחב או בקש צר?'],
+[2,'care','מה עוזר לשמור על מערכת הנשימה?',['לאוורר את החדר ולהתרחק מעשן','לשבת ליד מי שמעשן','לסגור תמיד את כל החלונות','לנשום רק דרך הפה'],0,'אוויר נקי שומר על מערכת הנשימה. חשוב לאוורר, להתרחק מעשן, ולהישאר בבית כשחולים.','איזו פעולה נותנת לנו אוויר נקי יותר?'],
+// ---- תהליך הנשימה ----
+[3,'why','למה תאי הגוף צריכים חמצן?',['כדי להפיק אנרגיה מהמזון','כדי לייצר פחמן דו-חמצני','כדי להתקרר','כדי להפוך לשרירים'],0,'התאים מפיקים אנרגיה מהמזון בעזרת חמצן. פחמן דו-חמצני רק נוצר בתהליך, והוא לא המטרה.','מה הגוף מקבל מהמזון כשיש לו גם חמצן?'],
+[3,'why','מי נושם?',['כל היצורים החיים, גם צמחים','רק בני אדם','רק בעלי חיים שיש להם ריאות','רק מי שער'],0,'נשימה היא מאפיין חיים. כל היצורים החיים נושמים, גם צמחים, וגם כשישנים.','נשימה היא אחד ממאפייני החיים. מי שייך לקבוצת ״חיים״?'],
+[3,'why','אפשר לא לאכול כמה שעות, אבל אי אפשר להפסיק לנשום לזמן ארוך. למה?',['כי התאים צריכים חמצן כל הזמן','כי הריאות מתמלאות במזון','כי האוויר נגמר','כי האף נסתם'],0,'התאים מפיקים אנרגיה כל הזמן, ולשם כך הם צריכים אספקה קבועה של חמצן.','מה התאים מקבלים מהנשימה, ומתי הם משתמשים בו?'],
+[3,'why','מי מוביל את החמצן מהריאות אל תאי הגוף?',['הדם','השרירים','העצמות','הסרעפת'],0,'החמצן עובר בנאדיות אל הדם, והדם מוביל אותו בכלי הדם לכל חלקי הגוף.','מה זורם בכל הגוף?'],
+[3,'why','איזה גז נוצר בתאי הגוף כשמפיקים אנרגיה?',['פחמן דו-חמצני','חמצן','חנקן','הליום'],0,'בתהליך הפקת האנרגיה נוצר פחמן דו-חמצני. הוא עלול להזיק לגוף, ולכן מוציאים אותו בנשיפה.','זה הגז שהגוף צריך להיפטר ממנו.'],
+[3,'inout','מהי שאיפה?',['הכנסת אוויר לגוף','הוצאת אוויר מהגוף','עצירת הנשימה','בליעת מזון'],0,'בשאיפה האוויר נכנס אל הריאות. ההוצאה של האוויר היא נשיפה.','חשוב על שואב אבק: לאן הוא מושך את האוויר?',null,CH2],
+[3,'inout','דן מכבה נרות על עוגה. איזו פעולת נשימה הוא עושה כשהאוויר יוצא מהפה?',['נשיפה','שאיפה','בליעה','פיהוק'],0,'כדי לכבות נר מוציאים אוויר מהגוף. הוצאת אוויר היא נשיפה.','האם האוויר נכנס לגוף או יוצא ממנו?'],
+[3,'inout','ממה מורכבת פעולת נשימה אחת?',['משאיפה אחת ונשיפה אחת','משתי שאיפות, בלי נשיפה','משתי נשיפות, בלי שאיפה','משאיפה אחת ועשר נשיפות'],0,'פעולת נשימה אחת היא שאיפה אחת ועוד נשיפה אחת.','האוויר נכנס, ואז...'],
+[3,'inout','מה קורה לבית החזה בשאיפה?',['הוא מתרחב ועולה','הוא קטן ויורד','הוא לא זז','הוא מתמלא במים'],0,'בשאיפה האוויר נכנס ובית החזה מתרחב. בנשיפה הוא חוזר וקטן.','שים יד על החזה ושאף עמוק. מה אתה מרגיש?',null,CH2],
+[3,'inout','כשמנפחים בלון, האוויר שבבלון הגיע מנשיפה.',TF,0,'נכון. כדי לנפח בלון מוציאים אוויר מהריאות אל הבלון. הוצאת אוויר היא נשיפה.','מאיפה מגיע האוויר שבבלון, ובאיזה כיוון הוא זז?'],
+[3,'mech','מהי הסרעפת?',['שריר שנמצא מתחת לריאות','עצם שנמצאת בבית החזה','צינור שמעביר אוויר לריאות','שכבת ריר בתוך האף'],0,'הסרעפת היא שריר הנשימה שנמצא מתחת לריאות, בין בית החזה לבטן.','היא מתכווצת ומתרפה. איזה סוג של איבר עושה את זה?',null,RESP(['dia','lung'])],
+[3,'mech','מה השם של האיבר שמסומן בסימן שאלה?',['סרעפת','קנה הנשימה','לוע','נאדית'],0,'זו הסרעפת, השריר שמתחת לריאות. כשהיא יורדת, האוויר נכנס.','זה שריר שנמצא מתחת לריאות.',RESP([],'dia'),RES],
+[3,'mech','מה עושה הסרעפת בשאיפה?',['מתכווצת ויורדת','מתרפה ועולה','לא זזה','נפתחת כדי שמזון יעבור'],0,'בשאיפה הסרעפת מתכווצת, מתיישרת ויורדת. כך נוצר מקום לאוויר בריאות.','כשהאוויר נכנס, הריאות צריכות יותר מקום. לאן תזוז הסרעפת כדי לפנות מקום?',null,CH2],
+[3,'mech','החץ בשרטוט מראה לאן הסרעפת זזה. איזו פעולה מוצגת?',['שאיפה','נשיפה','בליעה','דיבור'],0,'הסרעפת יורדת וחלל בית החזה גדל. לכן האוויר נכנס, וזו שאיפה.','הסרעפת יורדת. האם עכשיו יש לריאות יותר מקום או פחות?',CHQ(1),CH2],
+[3,'mech','החץ בשרטוט מראה לאן הסרעפת זזה. איזו פעולה מוצגת?',['נשיפה','שאיפה','בליעה','אכילה'],0,'הסרעפת עולה וחלל בית החזה קטן. לכן האוויר יוצא, וזו נשיפה.','הסרעפת עולה. האם עכשיו יש לריאות יותר מקום או פחות?',CHQ(0),CH2],
+[3,'mech','מה קורה לחלל בית החזה בנשיפה?',['הוא קטן, והאוויר יוצא','הוא גדל, והאוויר נכנס','הוא גדל, והאוויר יוצא','הוא לא משתנה'],0,'בנשיפה הסרעפת עולה והצלעות יורדות. החלל קטן, והאוויר נדחק החוצה.','כשלוחצים על בקבוק פלסטיק והוא קטן, מה קורה לאוויר שבתוכו?',null,CH2],
+[3,'mech','אילו שרירים עוזרים לנו לנשום?',['הסרעפת והשרירים שבין הצלעות','שרירי הידיים ושרירי הכתפיים','שרירי הלשון ושרירי הפנים','השרירים שבתוך הנאדיות'],0,'הסרעפת והשרירים שבין הצלעות מגדילים ומקטינים את חלל בית החזה. בריאות עצמן אין שרירים שעושים את זה.','אחד מהם מתחת לריאות, והאחרים מסביב להן.'],
+[3,'gas','איפה מתרחש חילוף הגזים בריאות?',['בנאדיות','בקנה הנשימה','באף','בגרון'],0,'בנאדיות הדופן דקה מאוד, ומסביב יש נימי דם. שם החמצן והפחמן הדו-חמצני מתחלפים.','זה המקום שבו האוויר הכי קרוב לדם.',null,ALV()],
+[3,'gas','איזה גז עובר מהנאדיות אל הדם?',['חמצן','פחמן דו-חמצני','חנקן בלבד','אדי מים בלבד'],0,'החמצן עובר מהאוויר שבנאדית אל הדם, והדם מוביל אותו לתאים.','איזה גז תאי הגוף מחכים לקבל?',null,ALV()],
+[3,'gas','איזה גז מסומן באות ב׳, שעובר מנים הדם אל הנאדית?',['פחמן דו-חמצני','חמצן','חנקן','אוויר נקי'],0,'חץ ב׳ יוצא מהדם ונכנס לנאדית. זה הפחמן הדו-חמצני, שיוצא אחר כך בנשיפה. חץ א׳ הוא החמצן.','הגז הזה בדרך החוצה מהגוף.',ALV(1),ALV()],
+[3,'gas','מה קורה לפחמן הדו-חמצני שמגיע לנאדיות?',['הוא יוצא מהגוף בנשיפה','הוא הופך לחמצן','הוא נשאר בריאות לתמיד','הוא עובר לקיבה'],0,'הפחמן הדו-חמצני יוצא עם האוויר בנשיפה. הוא לא הופך לחמצן.','איך הגוף נפטר מגז שהוא לא צריך?'],
+[3,'gas','בתאי הגוף החמצן עובר מהדם אל התאים.',TF,0,'נכון. הדם מביא חמצן, והחמצן עובר אל התאים. הפחמן הדו-חמצני עובר בכיוון ההפוך, מהתאים אל הדם.','מי צריך את החמצן: הדם או התאים?'],
+[3,'gas','אילו שני גזים מתחלפים בנאדיות, בין האוויר לבין הדם?',null,null,'חמצן ופחמן דו-חמצני. החמצן עובר מהנאדית אל הדם. הפחמן הדו-חמצני עובר מהדם אל הנאדית.','גז אחד הגוף צריך, וגז אחר הגוף מוציא.',null,ALV()],
+[3,'air','איזה גז יש באוויר הכי הרבה?',['חנקן','חמצן','פחמן דו-חמצני','אדי מים'],0,'כ-`78%` מהאוויר הוא חנקן. חמצן הוא רק כ-`21%`.','זה לא הגז שאנחנו משתמשים בו בנשימה.'],
+[3,'air','מה ההבדל בין האוויר הנשוף לאוויר השאוף?',['בנשוף יש פחות חמצן ויותר פחמן דו-חמצני','בנשוף יש יותר חמצן ופחות פחמן דו-חמצני','בנשוף אין חמצן בכלל','אין ביניהם שום הבדל'],0,'חלק מהחמצן עבר לדם, ולכן יש ממנו פחות: כ-`17%` במקום `21%`. פחמן דו-חמצני נוסף מהדם, ולכן יש ממנו יותר.','מה הגוף לקח מהאוויר, ומה הוא הוסיף לו?',null,AIR()],
+[3,'air','בגרף יש שני סוגי אוויר. איזה מהם הוא האוויר הנשוף?',['אוויר ב׳, כי יש בו פחות חמצן','אוויר א׳, כי יש בו יותר חמצן','שניהם','אף אחד מהם'],0,'באוויר ב׳ יש פחות חמצן (`17%`) ויותר פחמן דו-חמצני (`3%`). כך נראה אוויר שכבר היה בריאות.','בדוק באיזה אוויר החמצן ירד והפחמן הדו-חמצני עלה.',AIR(1),AIR()],
+[3,'air','באוויר שאנחנו נושפים אין חמצן בכלל.',TF,1,'לא נכון. באוויר הנשוף יש כ-`17%` חמצן. הגוף לוקח רק חלק מהחמצן ששאפנו.','האם הגוף לוקח את כל החמצן, או רק חלק ממנו?',null,AIR()],
+[3,'air','אחוז החנקן באוויר השאוף ובאוויר הנשוף כמעט שווה. מה אפשר להסיק?',['הגוף לא משתמש בחנקן שבאוויר','הגוף צורך הרבה חנקן בכל שאיפה','הגוף מייצר חנקן בתוך התאים','אין בכלל חנקן באוויר שבחוץ'],0,'אם הכמות לא השתנתה, הגוף לא לקח חנקן ולא הוסיף. לכן הוא לא משתמש בחנקן שבאוויר.','אם נכנס ויצא אותו אחוז, האם הגוף השתמש בגז הזה?'],
+[3,'air','למה חשוב לאוורר חדר סגור שיש בו הרבה ילדים?',null,null,'כל הילדים נושמים, ולכן כמות החמצן בחדר יורדת. כמות הפחמן הדו-חמצני עולה. כשפותחים חלון נכנס אוויר נקי.','מה כל הילדים לוקחים מהאוויר, ומה הם מוסיפים לו?'],
+[3,'rate','מהו קצב הנשימה?',['מספר פעולות הנשימה בדקה','כמות האוויר בחדר','מספר הנאדיות בריאה','הזמן שאפשר לעצור את הנשימה'],0,'קצב הנשימה הוא מספר פעולות הנשימה (שאיפה ונשיפה) בדקה אחת.','קצב אומר כמה פעמים משהו קורה בזמן מסוים.'],
+[3,'rate','מה קורה לקצב הנשימה בזמן ריצה?',['הוא עולה','הוא יורד','הוא לא משתנה','הנשימה נעצרת'],0,'בריצה השרירים צריכים יותר אנרגיה, ולכן הגוף צריך יותר חמצן. הקצב עולה כדי לספק אותו.','איך אתה נושם אחרי שרצת מהר?',null,RATE([['במנוחה',18],['אחרי ריצה',36]])],
+[3,'rate','נועה מדדה את קצב הנשימה שלה פעמיים. איזו מדידה נעשתה כנראה מיד אחרי ריצה?',['מדידה ב׳, כי הקצב גבוה יותר','מדידה א׳, כי הקצב נמוך יותר','שתיהן','אי אפשר לדעת שום דבר מהגרף'],0,'במדידה ב׳ היו יותר נשימות בדקה. במאמץ גופני הקצב עולה, ולכן היא כנראה נעשתה אחרי הריצה.','מתי נושמים יותר פעמים בדקה?',RATE([['מדידה א׳',17],['מדידה ב׳',34]]),null],
+[3,'rate','בניסוי על קצב הנשימה, למה מודדים כמה פעמים ולא רק פעם אחת?',['כדי להיות בטוחים יותר בתוצאה','כדי להתעייף יותר','כי אסור למדוד פעם אחת','כדי לקבל בכל פעם תוצאה אחרת'],0,'מדידה אחת יכולה להיות לא מדויקת. כשחוזרים על המדידה ומקבלים תוצאה דומה, אפשר לסמוך עליה יותר.','ומה אם טעית בספירה בפעם הראשונה?'],
+[3,'rate','למה קצב הנשימה עולה בזמן מאמץ גופני?',null,null,'במאמץ השרירים צריכים יותר אנרגיה. כדי להפיק אנרגיה צריך יותר חמצן. לכן נושמים מהר יותר.','מה השרירים צריכים כדי לעבוד קשה, ואיזה גז עוזר להפיק את זה?']
+].map((r,i)=>({id:i,t:r[0],l:r[1],q:r[2],o:r[3],a:r[4],e:r[5],p:null,h:r[6]||'',svg:typeof r[7]==='string'?r[7]:'',ef:typeof r[8]==='string'?r[8]:'',f:0}));
+Q.forEach(x=>{if(!x.h)console.error('no hint',x.id);if(!L[x.l])console.error('no lesson',x.id)});
+
+// ---------- בדיקה אוטומטית של שאלות פתוחות ----------
+// need = רעיונות (ביטוי לכל רעיון); n = כמה מהם דרושים לנקודה מלאה; seq = מילים שצריכות להופיע בסדר הזה
+// לפני הבדיקה "פחמן דו-חמצני" הופך למילה אחת (פדח), כדי שלא ייחשב כ"חמצן"
+const OPEN=[
+ ['ששת רכיבי המזון',{need:['פחמימ|פחממ','שומנ|שומן','חלבונ|חלבון','ויטמינ|ויטמין','מינרל','(^| )ו?ה?מים( |$)'],n:6}],
+ ['רון טפטף יוד',{need:['עמיל|פחמימ|פחממ'],n:1}],
+ ['מה ההבדל בין תזונה מגוונת',{need:['סוג|שונ|קבוצ|הרבה מאכל|הרבה דבר|מהכל|מהכול|כל המזונות|מבחר','כמות|כמויות|מידה|לא יותר מדי|יותר מדי|(^| )כמה( |$)'],n:2}],
+ ['שני מצבים שבהם הגוף',{need:['(^| )[בושהלכמ]*חם( |$)|חמה|חמים|שרב|קיץ|(^| )[בושהלכמ]*חום( |$)|שמש','ספורט|מאמצ|מאמץ|פעילות|רצ|ריצ|אימון|מתאמן|משחק|כדורגל|הולכ|טיול|מזיע|הזע','חול[הי]|מחלה|הקא|מקיא|שלשול']
+  ,n:2}],
+ ['שתי סיבות להעדיף מים',{need:['סוכר( |$)|סוכרים|ממותק|מתוק','שיני|עששת|חורים','השמנ|משמינ|משמין|שמנ|משקל|סוכרת|מחל|קלורי','חיוני|התייבש|הגוף צריך|הגוף זקוק|נוזל|מרוו|צמא|בריא'],n:2}],
+ ['סדר לפי מסלול השאיפה',{seq:['גרון','קנה','ס[יִ]?מפונ','נ[או]?[או]?די']}],
+ ['שני דברים שהאף עושה',{need:['נקה|ניקוי|נקי|סינ|מסנ|אבק|חיידק|לכלוך','חמם|חימום|חממ|(^| )[והש]*חם( |$)|חום','(^| )[והלש]*לח( |$)|לחות|לחלח|אדי|מים|רטוב'],n:2}],
+ ['למה לא כדאי לדבר',{need:['קנה|נשימה|ריאות|לא נכון|צינור','חנק|נחנק|להיחנק|שיעול|השתעל|להשתעל|משתעל'],n:2}],
+ ['אילו שני גזים',{need:['חמצנ|חמצן','פדח'],n:2}],
+ ['למה חשוב לאוורר',{need:['חמצנ|חמצן|אוויר נקי|אויר נקי|אוויר חדש|אויר חדש|אוויר טרי|אויר טרי','פדח'],n:2}],
+ ['למה קצב הנשימה עולה',{need:['חמצנ|חמצן','אנרגי'],n:2}]
+];
+for(const [s,o] of OPEN){const q=Q.filter(x=>!x.o&&x.q.includes(s));if(q.length!==1)console.error('open',s,q.length);else Object.assign(q[0],o)}
+Q.forEach(x=>{if(!x.o&&!x.need&&!x.seq)console.error('open without need',x.id)});
+// ציון לתשובה פתוחה: 1 = כל מה שנדרש, 0.5 = חלק, 0 = כלום
+function autoGrade(t,q){
+ const A=' '+String(t).replace(/[\u0591-\u05C7]/g,'').replace(/co\s*[2₂]/gi,' פדח ').replace(/\bo\s*[2₂]/gi,' חמצן ').replace(/[^א-תa-z0-9]+/gi,' ').trim()+' ';
+ const S=A.replace(/פחמן\s+ה?דו\s*ה?חמצני|הפחמן\s+ה?דו\s*ה?חמצני|דו\s*תחמוצת\s+ה?פחמן|פחמן/g,' פדח ');
+ if(q.seq){
+  const p=q.seq.map(r=>S.search(new RegExp(r))),g=p.filter(x=>x>=0);
+  const b=g.map(()=>1);let m=0;
+  g.forEach((v,i)=>{for(let j=0;j<i;j++)if(g[j]<v)b[i]=Math.max(b[i],b[j]+1);m=Math.max(m,b[i])});
+  return m===q.seq.length?1:m>=q.seq.length-1?0.5:0;
+ }
+ const k=q.need.filter(r=>new RegExp(r).test(S)).length;
+ return k>=q.n?1:k?0.5:0;
+}
+
+const $=s=>document.querySelector(s);
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+// `...` = ביטוי מתמטי שנכתב משמאל לימין
+const tx=s=>String(s).replace(/`([^`]+)`/g,'<bdi dir="ltr" class="m">$1</bdi>').replace(/\{(\d+|\?)\/(\d+|\?)\}/g,(_,a,b)=>`<span class="fr"><i>${a==='?'?'<b class="qb">?</b>':a}</i><i>${b==='?'?'<b class="qb">?</b>':b}</i></span>`);
+const txt=s=>tx(esc(s));
+const plain=s=>String(s).replace(/`/g,'').replace(/(\d)\{(\d+|\?)\/(\d+|\?)\}/g,'$1 $2/$3').replace(/\{(\d+|\?)\/(\d+|\?)\}/g,'$1/$2');
+const pg=q=>''; // אין עדיין ספר, ולכן אין מספרי עמודים
+const fmt=n=>n%1?n.toFixed(1):n;
+const sel=new Set(T.map((_,i)=>i));
+let hq=[],vi=-1,liveV=null,skp=[],skipPhase=false;
+let list=[],cur=0,res=[],q=null,tries=0,remedial=false,asked=new Set(),extra=0,lessonsSeen=0;
+// שמירת תוצאות לגיליון Google (נשלח אחרי כל תשובה)
+const API='https://script.google.com/macros/s/AKfycbxNTGdVFziQPFmHD2yVDT9pTBzzsY6saPoJoygi6Q441PlFA7QG62xEa4dOQF-80Dfkig/exec';
+let run=null,E=null;
+function sync(){
+ if(!run)return;
+ if(!API){persist();drawSkip();return}
+ const got=res.filter(Boolean).reduce((s,r)=>s+r.s,0);
+ run.answered=res.filter(Boolean).length;run.score=got;
+ if(run.status!=='completed'&&run.status!=='quit early')run.pct=list.length?Math.round(got/list.length*100):0;
+ run.seq=(run.seq||0)+1;dirty=true;pump();
+ persist();drawSkip();
+}
+// שמירת המבחן הפתוח במכשיר, כדי שאפשר יהיה לסגור את הדפדפן ולהמשיך מאותה נקודה
+const CUR='science5cur';
+function persist(){
+ if(!run)return;
+ if(run.status!=='in progress'){try{localStorage.removeItem(CUR)}catch(e){}return}
+ const snap={v:1,list:list.map(x=>x.id),cur,res:res.map(r=>r&&{...r,q:r.q.id}),q:q&&{id:q.id,o:q.o,a:q.a},tries,remedial,asked:[...asked],extra,lessonsSeen,sel:[...sel],hq,skp,skipPhase,run};
+ try{localStorage.setItem(CUR,JSON.stringify(snap))}catch(e){}
+}
+function restoreQ(s){const b=Q[s.id];return b.o===TF?{...b}:b.o?{...b,o:s.o,a:s.a}:{...b}}
+function resume(){
+ let s;try{s=JSON.parse(localStorage.getItem(CUR))}catch(e){}
+ if(!s||s.v!==1||!s.run||s.run.status!=='in progress'||!s.q)return false;
+ try{
+  list=s.list.map(id=>Q[id]);cur=s.cur;res=s.res.map(r=>r&&{...r,q:Q[r.q]});
+  hq=s.hq||[];vi=-1;skp=s.skp||[];skipPhase=!!s.skipPhase;tries=s.tries;remedial=s.remedial;asked=new Set(s.asked);extra=s.extra;lessonsSeen=s.lessonsSeen;
+  sel.clear();s.sel.forEach(i=>sel.add(i));run=s.run;
+  const last=run.items[run.items.length-1];
+  show('quiz');
+  const failedNow=last&&(last.result==='failed'||(last.result==='self'&&last.self===0));
+  if(last&&last.skipped&&!last.result&&skp.some(x=>x.id===s.q.id)){goTo()} // דילג, ועוד לא נפתחה השאלה הבאה
+  else if(!last||!last.result){load(null,restoreQ(s.q))}           // באמצע שאלה: אותה שאלה, אותו סדר תשובות
+  else if(last.lesson){q=restoreQ(s.q);E=last;showLesson(true)} // באמצע קטע לימוד
+  else if(failedNow){q=restoreQ(s.q);E=last;showLesson()}       // נכשלה ועוד לא פתחה את קטע הלימוד
+  else{q=restoreQ(s.q);E=last;next()}                            // ענתה נכון: ממשיכים לשאלה הבאה
+  if(run.status==='in progress')$('#resumed').hidden=false;
+  return true;
+ }catch(e){try{localStorage.removeItem(CUR)}catch(x){}return false}
+}
+// שליחה אחת בכל פעם, תמיד של המצב העדכני ביותר
+let sending=false,dirty=false;
+function post(){return fetch(API,{method:'POST',mode:'no-cors',keepalive:true,headers:{'Content-Type':'text/plain;charset=utf-8'},body:JSON.stringify(run)}).catch(()=>{})}
+function pump(){
+ if(sending||!dirty)return;
+ dirty=false;sending=true;
+ let p;try{p=post()}catch(e){p=Promise.resolve()}
+ p.finally(()=>{sending=false;pump()});
+}
+addEventListener('visibilitychange',()=>{if(document.visibilityState==='hidden'&&API&&run&&(dirty||sending)){dirty=false;try{post()}catch(e){}}});
+
+function shuffle(a){a=a.slice();for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a}
+function mix(x){if(!x.o||x.o===TF)return x;const idx=shuffle(x.o.map((_,i)=>i));return{...x,o:idx.map(i=>x.o[i]),a:idx.indexOf(x.a)}}
+// זיכרון בדפדפן: האם הושלם מבחן ראשון, ואילו שאלות כבר הוצגו
+const ST=(()=>{try{return JSON.parse(localStorage.getItem('science5'))||{}}catch(e){return{}}})();
+ST.seen=ST.seen||[];
+const save=()=>{try{localStorage.setItem('science5',JSON.stringify(ST))}catch(e){}};
+const seen=new Set(ST.seen);
+function markSeen(id){if(!seen.has(id)){seen.add(id);ST.seen=[...seen];save()}}
+const N=30;
+// בחירה מאוזנת בין נושאים, קודם שאלות שעוד לא הוצגו
+function pick(pool,n){
+ const by=T.map((_,t)=>{const p=pool.filter(x=>x.t===t);const u=p.filter(x=>!seen.has(x.id)),s=p.filter(x=>seen.has(x.id));return[...shuffle(u.filter(x=>x.f)),...shuffle(u.filter(x=>!x.f)),...shuffle(s.filter(x=>x.f)),...shuffle(s.filter(x=>!x.f))]}).filter(a=>a.length);
+ const out=[];
+ while(out.length<n&&by.some(a=>a.length))for(const a of shuffle(by)){if(out.length>=n)break;if(a.length)out.push(a.shift())}
+ return out;
+}
+function drawTopics(){
+ $('#pickT').hidden=false;
+ $('#topics').innerHTML=T.map((t,i)=>`<button class="chip" data-i="${i}" aria-pressed="${sel.has(i)}">${t}</button>`).join('');
+ const n=Math.min(N,Q.filter(x=>sel.has(x.t)).length);
+ $('#firstT').textContent=sel.size===T.length?`מבחן של ${n} שאלות על כל הנושאים`:`מבחן של ${n} שאלות על הנושאים שנבחרו`;
+ $('#avail').textContent=ST.done?'בכל מבחן חוזר יופיעו שאלות שעוד לא ראית, כל עוד יש כאלה.':'';
+ $('#start').disabled=!n;
+}
+function show(id){for(const s of ['home','quiz','done'])$('#'+s).hidden=s!==id;scrollTo(0,0)}
+
+function start(pool,n,kind){
+ n=Math.min(n||N,pool.length);
+ list=pick(pool,n).sort((a,b)=>a.t-b.t);
+ hq=[];skp=[];skipPhase=false;cur=0;res=[];asked=new Set();extra=0;lessonsSeen=0;remedial=false;
+ run={id:Date.now().toString(36)+Math.random().toString(36).slice(2,8),started:Date.now(),testId:'science-grade5',test:'מדעים ה׳ – מזון, תזונה בריאה ונשימה',kind:kind||(sel.size===T.length?'כל הנושאים':'נושאים נבחרים'),topics:[...new Set(list.map(x=>T[x.t]))],total:list.length,status:'in progress',items:[]};
+ show('quiz');load(list[0]);
+}
+function load(src,resumed){
+ const sk=!resumed&&src&&skp.find(x=>x.id===src.id);
+ if(sk){ // חוזרים לשאלה שדילגו עליה: אותו סדר תשובות, אותם ניסיונות ורמז
+  skp=skp.filter(x=>x!==sk);resumed=restoreQ(sk);
+  const i=run.items.findIndex((it,k)=>hq[k]&&hq[k].id===sk.id&&it.skipped&&!it.result);
+  if(i>=0){const it=run.items.splice(i,1)[0],h=hq.splice(i,1)[0];it.n=cur+1;run.items.push(it);hq[run.items.length-1]=h}
+ }
+ $('#skipc').hidden=true;$('#quiz>.nav').hidden=false;
+ if(resumed){q=resumed;E=run.items[run.items.length-1];tries=E.picks.length}
+ else{
+  q=mix(src);tries=0;asked.add(src.id);markSeen(src.id);
+  E={n:cur+1,kind:remedial?'followup':'main',topic:T[q.t],q:plain(q.q),type:q.o?(q.o===TF?'tf':'mc'):'open',right:plain(q.o?q.o[q.a]:q.e),picks:[],result:'',lesson:false,page:q.p||null,at:Date.now()};
+  run.items.push(E);hq[run.items.length-1]={id:q.id,o:q.o,a:q.a};$('#resumed').hidden=true;
+ }
+ if(vi>=0){vi=-1;$('#rcard').hidden=true;$('#quiz>.nav').hidden=false}
+ $('#lesson').hidden=true;$('#qcard').hidden=false;drawBar();drawNav();
+ const got=res.reduce((s,r)=>s+r.s,0);
+ $('#pos').textContent=remedial?`שאלת חיזוק · אחרי שאלה ${cur+1} מתוך ${list.length}`:`שאלה ${cur+1} מתוך ${list.length}`;
+ $('#pts').textContent=`נקודות: ${fmt(got)}`+(skp.length?` · דילגת: ${skp.length}`:'');
+ $('#prog').style.width=(cur/list.length*100)+'%';
+ $('#qt').textContent=(remedial?'שאלת חיזוק · ':E.skipped?'שאלה שדילגת עליה · ':'')+T[q.t]+(q.o?(q.o===TF?' · נכון / לא נכון':''):' · שאלה פתוחה');
+ $('#qq').innerHTML=txt(q.q);
+ $('#qfig').innerHTML=q.svg||'';
+ $('#fb').hidden=true;$('#self').hidden=true;$('#next').disabled=true;$('#next').textContent='לשאלה הבאה';
+ $('#hint').hidden=true;$('#hintb').hidden=false;$('#solb').hidden=false;
+ if(q.o){
+  $('#open').hidden=true;
+  $('#qo').innerHTML=q.o.map((_,i)=>`<button class="opt" data-i="${i}"></button>`).join('');
+  [...$('#qo').children].forEach((b,i)=>b.innerHTML=(q.o===TF?'':'אבגד'[i]+'. ')+txt(q.o[i]));
+ }else{
+  $('#qo').innerHTML='';$('#open').hidden=false;$('#ta').value='';$('#show').disabled=false;
+ }
+ if(resumed&&q.o&&tries){ // ניסיון שגוי שכבר נעשה לפני הסגירה
+  const btns=[...$('#qo').children];
+  for(const p of E.picks){const k=q.o.findIndex(o=>plain(o)===p);if(k>=0){btns[k].classList.add('bad');btns[k].disabled=true}}
+  fb(false,'לא נכון. נסה שוב, נשאר לך ניסיון אחד.','חשוב שוב על מה שלמדת בנושא הזה.');
+ }
+ if(resumed&&E.hint)showHint();
+ drawTries();drawSkip();
+ persist();
+}
+// רמז: הסבר קצר (לא מוריד נקודות, אבל נרשם)
+function showHint(){
+ const h=$('#hint');h.hidden=false;$('#hintb').hidden=true;
+ h.innerHTML=`<strong>💡 רמז</strong><span>${txt(q.h)}</span>`;
+ if(E&&!E.hint){E.hint=true;sync()}
+}
+function drawTries(){
+ const left=q.o?(q.o===TF?1:2)-tries:null;
+ $('#tries').hidden=left===null;
+ if(left!==null)$('#tries').textContent=left===2?'2 ניסיונות':left===1?(q.o===TF?'ניסיון אחד':'נשאר ניסיון אחד'):'';
+}
+// פתרון בשלבים: מפרקים את ההסבר למשפטים (לא בתוך ביטוי מתמטי) ומציגים שלב אחרי שלב
+function splitSteps(t){
+ const P=[];let s='',inb=false;
+ for(let i=0;i<t.length;i++){
+  const c=t[i];s+=c;if(c==='`')inb=!inb;
+  const end=!inb&&t[i+1]===' '&&(c==='.'||c==='✓'||(c===','&&t[i+2]==='`'&&(t[i-1]==='`'||t[i-1]===')')));
+  if(end&&s.trim().length>8){P.push(s.trim().replace(/,$/,''));s=''}
+ }
+ if(s.trim())P.push(s.trim());
+ if(P.length>1&&P[P.length-1][0]==='('){const x=P.pop();P[P.length-1]+=' '+x}
+ return P;
+}
+function fb(ok,title,text,fig,st){
+ const f=$('#fb');f.hidden=false;f.className='fb '+(ok===null?'':ok?'ok':'bad');
+ const P=st?splitSteps(text):[text];
+ if(P.length<2){f.innerHTML=`<strong>${txt(title)}</strong><span>${txt(text)}</span>${fig||''}`;return}
+ f.innerHTML=`<strong>${txt(title)}</strong><ol class="steps">${P.map((p,i)=>`<li${i?' hidden':''}>${txt(p)}</li>`).join('')}</ol><div class="efig" hidden>${fig||''}</div>`+
+  `<div class="row stepnav"><button class="btn sm" id="stepn"></button><button class="btn alt sm" id="stepa">הצג את כל השלבים</button></div>`;
+ const li=[...f.querySelectorAll('.steps li')];let k=1;
+ const done=()=>{f.querySelector('.efig').hidden=false;f.querySelector('.stepnav').remove()};
+ const lab=()=>{$('#stepn').textContent=`השלב הבא ▶ (${k+1} מתוך ${li.length})`};
+ lab();
+ $('#stepn').onclick=()=>{li[k].hidden=false;li[k].classList.add('in');k++;if(k<li.length)lab();else done()};
+ $('#stepa').onclick=()=>{li.forEach(x=>{if(x.hidden){x.hidden=false;x.classList.add('in')}});done()};
+}
+// "הצג פתרון": השאלה נחשבת כלא נפתרה (0 נקודות), ואחריה קטע לימוד ושאלת חיזוק כמו אחרי טעות
+function showSolution(){
+ if(!confirm('להציג את הפתרון? השאלה תיחשב כשאלה שלא נפתרה (0 נקודות).'))return;
+ E.solution=true;
+ if(!q.o){
+  $('#show').disabled=true;$('#hintb').hidden=true;$('#solb').hidden=true;
+  fb(false,'הפתרון',q.e+pg(q),q.ef,1);
+  selfGrade(0);return;
+ }
+ E.result='failed';
+ [...$('#qo').children].forEach((b,j)=>{b.disabled=true;if(j===q.a)b.classList.add('ok')});
+ if(!remedial&&!res[cur])res[cur]={q:list[cur],s:0,pick:'(הוצג פתרון)',tries};
+ fb(false,'הפתרון. התשובה הנכונה: '+q.o[q.a],q.e+pg(q),q.ef,1);
+ $('#tries').hidden=true;$('#hintb').hidden=true;$('#solb').hidden=true;
+ failed();sync();
+}
+function answer(i){
+ const ok=i===q.a,btns=[...$('#qo').children],max=q.o===TF?1:2;
+ E.picks.push(plain(q.o[i]));
+ if(ok){
+  E.result=tries===0?'first':'second';
+  btns.forEach((b,j)=>{b.disabled=true;if(j===q.a)b.classList.add('ok')});
+  const s=tries===0?1:0.5;
+  if(!remedial)res[cur]={q:list[cur],s,pick:plain(q.o[i]),tries:tries+1};else extra++;
+  fb(true,tries===0?'נכון! ✓':'נכון, בניסיון השני ✓',q.e+pg(q),q.ef);
+  $('#tries').hidden=true;$('#hintb').hidden=true;$('#solb').hidden=true;
+  $('#next').disabled=false;$('#next').textContent=nextLabel();$('#next').focus();
+  sync();
+  return;
+ }
+ tries++;
+ btns[i].classList.add('bad');btns[i].disabled=true;
+ if(tries<max){
+  fb(false,'לא נכון. נסה שוב, נשאר לך ניסיון אחד.','חשוב שוב על מה שלמדת בנושא הזה.');
+  drawTries();
+  sync();
+  return;
+ }
+ E.result='failed';
+ btns.forEach((b,j)=>{b.disabled=true;if(j===q.a)b.classList.add('ok')});
+ if(!remedial&&!res[cur])res[cur]={q:list[cur],s:0,pick:plain(q.o[i]),tries:max};
+ fb(false,'לא הצלחת הפעם. התשובה הנכונה: '+q.o[q.a],q.e+pg(q),q.ef,1);
+ $('#tries').hidden=true;$('#hintb').hidden=true;$('#solb').hidden=true;
+ failed();
+ sync();
+}
+function failed(){
+ $('#next').disabled=false;$('#next').textContent='לקטע הלימוד';
+ $('#next').dataset.mode='lesson';$('#next').focus();
+}
+function nextLabel(){$('#next').dataset.mode='';return remedial||cur<list.length-1?'לשאלה הבאה':'לסיכום'}
+function showLesson(again){
+ const k=q.l,[title,paras,pages]=L[k];
+ if(!again){lessonsSeen++;E.lesson=true;sync()}
+ $('#qcard').hidden=true;$('#lesson').hidden=false;drawNav();drawSkip();
+ $('#lt').textContent=title;
+ $('#lx').innerHTML=paras.map(p=>`<p>${tx(p)}</p>`).join('')+(LF[k]||'');
+ $('#lp').textContent='לפי: '+pages;
+ $('#next').disabled=true;$('#next').textContent='לשאלה הבאה';$('#next').dataset.mode='';
+ scrollTo(0,0);$('#learned').focus();
+}
+function pickFollowUp(){
+ const closed=x=>x.o&&x.id!==q.id;
+ const inList=new Set(list.map(x=>x.id));
+ const tiers=[
+  x=>closed(x)&&x.l===q.l&&!asked.has(x.id)&&!inList.has(x.id),
+  x=>closed(x)&&x.l===q.l&&!asked.has(x.id),
+  x=>closed(x)&&x.t===q.t&&!asked.has(x.id)&&!inList.has(x.id),
+  x=>closed(x)&&x.t===q.t&&!asked.has(x.id),
+  x=>closed(x)&&x.l===q.l,
+  x=>closed(x)&&x.t===q.t
+ ];
+ for(const f of tiers){const c=Q.filter(f);if(c.length)return shuffle(c)[0]}
+ return Q.find(x=>x.id===q.id);
+}
+function showOpen(){
+ $('#show').disabled=true;$('#hintb').hidden=true;$('#solb').hidden=true;
+ const s=autoGrade($('#ta').value,q);E.auto=true;
+ fb(s===1?true:s?null:false,(s===1?'✔️ נכון! (נקודה מלאה)':s?'🟡 נכון חלקית (חצי נקודה)':'❌ לא נכון')+' – תשובה לדוגמה',q.e+pg(q),q.ef,1);
+ selfGrade(s);
+}
+function selfGrade(s){
+ $('#self').hidden=true;
+ const pick=$('#ta').value.trim()||'(לא נכתבה תשובה)';
+ E.text=pick.slice(0,1500);E.result='self';E.self=s;
+ setTimeout(sync,0);
+ if(s>0){
+  if(!remedial)res[cur]={q:list[cur],s,pick};else extra++;
+  $('#next').disabled=false;$('#next').textContent=nextLabel();$('#next').focus();
+ }else{
+  if(!remedial&&!res[cur])res[cur]={q:list[cur],s:0,pick};
+  failed();
+ }
+}
+function next(){
+ if($('#next').dataset.mode==='lesson'){showLesson();return}
+ remedial=false;cur++;
+ cur<list.length?goTo():finish();
+}
+function finish(){
+ const done=res.filter(Boolean),tot=list.length,got=done.reduce((s,r)=>s+r.s,0);
+ const pct=Math.round(got/tot*100);
+ $('#final').textContent=pct;
+ const hints=run?run.items.filter(i=>i.hint).length:0;
+ $('#msg').textContent=`${fmt(got)} נקודות מתוך ${tot}. רמזים שנפתחו: ${hints}. קטעי לימוד שנקראו: ${lessonsSeen}. שאלות חיזוק שנפתרו: ${extra}. `+(pct>=90?'מצוין! אתה מוכן למבחן.':pct>=75?'יפה מאוד! כדאי לעבור שוב על השאלות למטה.':pct>=55?'בכיוון הנכון. חזור על הנושאים החלשים ונסה שוב.':'כדאי לחזור על קטעי הלימוד ועל המחברת ולנסות שוב.');
+ ST.done=true;save();
+ const by=T.map((t,i)=>{const r=list.map((x,k)=>[x,res[k]]).filter(([x])=>x.t===i);const s=r.reduce((a,[,x])=>a+(x?x.s:0),0);return{t,i,n:r.length,s,pc:r.length?Math.round(s/r.length*100):0}}).filter(x=>x.n).sort((a,b)=>a.pc-b.pc);
+ if(run){run.status=done.length>=tot?'completed':'quit early';run.pct=pct;run.finished=Date.now();run.lessons=lessonsSeen;run.followups=extra;run.hints=hints;run.byTopic=by.map(x=>({t:x.t,pc:x.pc,n:x.n}));sync()}
+ redoSel=new Set(by.filter(x=>x.pc<80).map(x=>x.i));
+ if(!redoSel.size&&by.length)redoSel.add(by[0].i);
+ $('#bytopic').innerHTML=by.map(x=>`<div class="tb"><span>${x.t}</span><div class="bar"><i style="width:${x.pc}%"></i></div><span>${x.pc}%</span><button class="chip sm" data-i="${x.i}" aria-pressed="${redoSel.has(x.i)}">${redoSel.has(x.i)?'✓ להיבחן שוב':'להיבחן שוב'}</button></div>`).join('');
+ $('#redo').disabled=!redoSel.size;
+ const wrong=list.map((x,k)=>({x,r:res[k]})).filter(o=>!o.r||o.r.s<1);
+ $('#revh').hidden=!wrong.length;$('#retry').hidden=!wrong.length;
+ $('#rev').innerHTML=wrong.map(({x,r})=>`<div class="card"><span class="tag">${T[x.t]}</span><p style="margin:0 0 6px;font-weight:600">${txt(x.q)}</p>${x.svg}${r?`<p class="small" style="margin:0 0 6px">${r.s===0.5?'נענתה נכון בניסיון השני':r.s===0?'לא נענתה נכון':'תשובה חלקית'}</p>`:'<p class="small" style="margin:0 0 6px">לא נענתה</p>'}<p style="margin:0">${x.o?`<b>תשובה נכונה: ${txt(x.o[x.a])}.</b> `:''}${txt(x.e+pg(x))}</p>${x.ef}</div>`).join('');
+ show('done');
+}
+
+$('#topics').onclick=e=>{const b=e.target.closest('.chip');if(!b)return;const i=+b.dataset.i;sel.has(i)?sel.delete(i):sel.add(i);drawTopics()};
+$('#start').onclick=()=>start(Q.filter(x=>sel.has(x.t)));
+$('#qo').onclick=e=>{const b=e.target.closest('.opt');if(b&&!b.disabled)answer(+b.dataset.i)};
+$('#show').onclick=showOpen;
+$('#hintb').onclick=showHint;$('#solb').onclick=showSolution;
+$('#self').onclick=e=>{const b=e.target.closest('[data-s]');if(b)selfGrade(+b.dataset.s)};
+$('#next').onclick=next;
+$('#learned').onclick=()=>{remedial=true;load(pickFollowUp())};
+$('#quit').onclick=finish;
+// התחלה מחדש: המבחן הנוכחי נרשם כ"הופסק באמצע", והמכשיר מתחיל מבחן חדש של 30 שאלות
+function closeRun(){
+ if(run&&run.status==='in progress'){
+  const done=res.filter(Boolean),got=done.reduce((s,r)=>s+r.s,0);
+  run.status='quit early';run.pct=list.length?Math.round(got/list.length*100):0;run.finished=Date.now();
+  run.answered=done.length;run.score=got;run.lessons=lessonsSeen;run.followups=extra;run.hints=run.items.filter(i=>i.hint).length;
+  run.seq=(run.seq||0)+1;if(API)post(); // נשלח מיד, לפני שהמבחן החדש מחליף אותו
+ }
+ try{localStorage.removeItem(CUR)}catch(e){}
+}
+function restart(){
+ if(!confirm('להתחיל מבחן חדש? ההתקדמות במבחן הנוכחי תימחק'))return;
+ closeRun();
+ sel.clear();T.forEach((_,i)=>sel.add(i));
+ start(Q);
+}
+// מעבר מיידי בין נושאים באמצע מבחן: המבחן הנוכחי נרשם כ"הופסק באמצע" ומתחיל מבחן על הנושא שנבחר
+function drawBar(){
+ const all=sel.size===T.length;
+ $('#tbar').innerHTML=`<span class="small">מעבר לנושא:</span><button class="chip" data-i="-1" aria-pressed="${all}">כל הנושאים</button>`+
+  T.map((t,i)=>`<button class="chip" data-i="${i}" aria-pressed="${!all&&sel.has(i)}">${t}</button>`).join('');
+}
+function switchTopic(i){
+ closeRun();
+ sel.clear();if(i<0)T.forEach((_,k)=>sel.add(k));else sel.add(i);
+ drawTopics();start(Q.filter(x=>sel.has(x.t)));
+}
+$('#tbar').onclick=e=>{const b=e.target.closest('.chip');if(b)switchTopic(+b.dataset.i)};
+// חזרה לשאלות קודמות: צפייה בלבד – בלי לענות שוב, בלי לשנות ניקוד או את מה שנשלח לגיליון
+const lastI=()=>run?run.items.length-1:0;
+const inHist=k=>hq[k]&&!(run.items[k].skipped&&!run.items[k].result);
+function prevIdx(f){for(let k=f-1;k>=0;k--)if(inHist(k))return k;return -1}
+function nextIdx(f){for(let k=f+1;k<lastI();k++)if(inHist(k))return k;return -1}
+function drawNav(){
+ const rv=vi>=0,p=prevIdx(rv?vi:lastI());
+ $('#hprev').hidden=!rv&&p<0;$('#hprev').disabled=p<0;
+ $('#hnext').hidden=!rv;$('#hcur').hidden=!rv;
+}
+function outcome(it){
+ if(it.solution)return 'ביקשת לראות את הפתרון (0 נקודות)';
+ if(it.result==='first')return 'ענית נכון בניסיון הראשון ✓';
+ if(it.result==='second')return 'ענית נכון בניסיון השני ✓';
+ if(it.result==='failed')return 'לא הצלחת בשאלה הזאת';
+ if(it.result==='self')return it.self===1?'ענית נכון ✓':it.self?'ענית נכון חלקית':'התשובה לא הייתה נכונה';
+ return 'עוד לא ענית על השאלה';
+}
+function review(i){
+ if(vi<0)liveV={q:!$('#qcard').hidden,l:!$('#lesson').hidden,s:!$('#skipc').hidden};
+ vi=i;
+ const it=run.items[i],h=hq[i],b=Q[h.id],o=b.o?(h.o||b.o):null,a=b.o?h.a:null;
+ const P=splitSteps(b.e+pg(b)),ok=it.result==='first'||it.result==='second'||(it.result==='self'&&it.self===1);
+ let body='';
+ if(o)body=`<div class="opts">${o.map((x,j)=>{const k=it.picks.indexOf(plain(x));return `<button class="opt${j===a?' ok':k>=0?' bad':''}" disabled>${b.o===TF?'':'אבגד'[j]+'. '}${txt(x)}${k>=0?` <span class="small">(ניסיון ${k+1})</span>`:''}</button>`}).join('')}</div>`;
+ else body=`<div class="fb"><strong>התשובה שכתבת</strong><span class="yours">${esc(it.text||'(לא נכתבה תשובה)')}</span></div>`;
+ $('#rcard').innerHTML=`<span class="tag">צפייה בלבד · ${it.kind==='followup'?'שאלת חיזוק אחרי שאלה '+it.n:'שאלה '+it.n}</span> <span class="tag">${T[b.t]}</span>`+
+  `<p class="q">${txt(b.q)}</p>${b.svg||''}${body}`+
+  `<p class="rres ${ok?'good':'bad'}">${outcome(it)}${it.hint?' · פתחת רמז':''}</p>`+
+  `<div class="fb ${ok?'ok':'bad'}"><strong>${o?'התשובה הנכונה: '+txt(o[a]):'תשובה לדוגמה'}</strong><ol class="steps">${P.map(p=>`<li>${txt(p)}</li>`).join('')}</ol>${b.ef||''}</div>`;
+ $('#qcard').hidden=true;$('#lesson').hidden=true;$('#skipc').hidden=true;$('#quiz>.nav').hidden=true;$('#rcard').hidden=false;
+ drawNav();scrollTo(0,0);
+}
+function backLive(){
+ vi=-1;$('#rcard').hidden=true;$('#quiz>.nav').hidden=false;
+ if(liveV){$('#qcard').hidden=!liveV.q;$('#lesson').hidden=!liveV.l;$('#skipc').hidden=!liveV.s;$('#quiz>.nav').hidden=liveV.s}
+ drawNav();scrollTo(0,0);
+}
+$('#hprev').onclick=()=>{const p=prevIdx(vi>=0?vi:lastI());if(p>=0)review(p)};
+$('#hnext').onclick=()=>{const n=nextIdx(vi);n<0?backLive():review(n)};
+$('#hcur').onclick=backLive;
+// דילוג: השאלה עוברת לסוף התור (בלי לחשוף תשובה), ונענית אחרי כל השאלות הרגילות
+function drawSkip(){
+ const b=$('#skip');if(!b)return;
+ b.hidden=!(run&&run.status==='in progress'&&q&&E&&!remedial&&!E.result&&!$('#qcard').hidden&&$('#next').disabled&&cur<list.length-1);
+}
+function skip(){
+ if($('#skip').hidden)return;
+ E.skipped=(E.skipped||0)+1;
+ skp.push({id:q.id,o:q.o,a:q.a});
+ list.push(list.splice(cur,1)[0]);
+ sync();goTo();
+}
+function goTo(){
+ if(skp.length&&!skipPhase&&cur>=list.length-skp.length){
+  const n=skp.length;
+  $('#skipt').textContent=n===1?'נשארה שאלה אחת שדילגת עליה – בוא נשלים אותה':`נשארו ${n} שאלות שדילגת עליהן – בוא נשלים אותן`;
+  $('#skipgo').textContent=n===1?'בוא נשלים אותה ▶':'בוא נשלים אותן ▶';
+  $('#qcard').hidden=true;$('#lesson').hidden=true;$('#skipc').hidden=false;$('#quiz>.nav').hidden=true;
+  $('#pos').textContent=`שאלה ${cur+1} מתוך ${list.length}`;
+  $('#pts').textContent=`נקודות: ${fmt(res.reduce((s,r)=>s+(r?r.s:0),0))} · דילגת: ${n}`;
+  drawNav();scrollTo(0,0);$('#skipgo').focus();return;
+ }
+ load(list[cur]);
+}
+$('#skip').onclick=skip;
+$('#skipgo').onclick=()=>{skipPhase=true;load(list[cur])};
+$('#restart').onclick=restart;$('#restart1').onclick=restart;
+addEventListener('pagehide',persist);
+let redoSel=new Set();
+$('#bytopic').onclick=e=>{const b=e.target.closest('.chip');if(!b)return;const i=+b.dataset.i;redoSel.has(i)?redoSel.delete(i):redoSel.add(i);const on=redoSel.has(i);b.setAttribute('aria-pressed',on);b.textContent=on?'✓ להיבחן שוב':'להיבחן שוב';$('#redo').disabled=!redoSel.size};
+$('#redo').onclick=()=>{sel.clear();redoSel.forEach(i=>sel.add(i));start(Q.filter(x=>sel.has(x.t)))};
+$('#again').onclick=()=>{sel.clear();T.forEach((_,i)=>sel.add(i));start(Q)};
+$('#retry').onclick=()=>{const w=list.filter((x,k)=>!res[k]||res[k].s<1);start(w,w.length,'תרגול טעויות')};
+drawTopics();
+resume();
+}
+</script>
+</body>
+</html>
